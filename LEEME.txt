@@ -1,27 +1,21 @@
-NEXUS AI - versión 9 (para GitHub Pages)
-========================================
+NEXUS AI - versión 11 (para GitHub Pages)
 
-Cómo publicar
-1. Sube index.html a la raíz de tu repositorio público de GitHub.
-2. Settings > Pages > Deploy from a branch > main / (root).
-3. En Firebase > Authentication > Settings > Authorized domains, agrega tu dominio de GitHub Pages (usuario.github.io).
+ANTES DE SUBIR: la clave de YouTube que estaba en index.html fue expuesta en GitHub.
+1. En Google Cloud > APIs y servicios > Credenciales, revoca o regenera la clave "YouTube Nexus".
+2. Crea una clave nueva, restringida a "YouTube Data API v3" y al referente https://dariozambrano221-web.github.io/*
+3. Pega la clave nueva en index.html, en la línea que dice youtubeKey:"PEGA_AQUI_TU_NUEVA_CLAVE_YOUTUBE".
+4. Restringe también la clave de Firebase (apiKey) al mismo dominio.
 
-Cambios de la versión 9
-- Botón de menú (tres líneas) arriba a la izquierda del chat. Abre el panel "Mis chats" con:
-  - Conectores (YouTube conectado; Gmail próximamente).
-  - Fijados (chats con 📌).
-  - Recientes (todos los demás chats). Puedes fijar, quitar fijado y borrar.
-- En escritorio ya no hay lista de chats en la barra lateral; todo está en el panel del menú.
-- Traducciones: se tradujeron los textos de la interfaz que seguían en español (ajustes, herramientas, YouTube, planes, panel de chats, mensajes y nombres de idiomas) en los 10 idiomas. Revisa los textos de tu marca antes de publicar.
-- Planes: precios anuales (Basic US$48.99/año, Pro US$148.99/año, Ultra MAX US$199.99/año) junto a los mensuales (US$5.99, US$14.99, US$19.99), y descripción de cada plan.
-- Corregido: en portugués, "Ajustes" ahora dice "Configurações".
+Cambios de la versión 11
+- Panel de chats: sección "Chats" encima de Fijados y Recientes.
+- Panel de chats: se abre deslizando desde el borde izquierdo hacia la derecha; se cierra deslizando de derecha a izquierda o tocando fuera.
+- Cuadro de escribir: crece mientras escribes (hasta 160 px).
+- Chat: las respuestas siguen el idioma elegido (instrucción de sistema).
+- Consumo: muestra usado / límite, disponible y cuánto falta para restablecerse (días, horas y minutos).
+- Invitado: 1500 palabras (lo que escribes y lo que responde Nexus). Al llegar al límite aparece el aviso para iniciar sesión con Google o con correo.
+- Perfil: apodo, y foto de perfil desde la galería (con opción de quitarla).
 
-Pendiente (no incluido en esta versión)
-- Pagos reales: el cobro con PayPal y la activación automática requieren un servidor verificado (Cloud Functions de Firebase y webhooks de PayPal). Hoy los planes solo registran interés; no se cobra nada.
-- Los límites de uso se controlan en el navegador; deben validarse en el servidor antes de cobrar.
-- Imágenes y documentos en el chat: siguen marcados como "próximamente".
-- Gmail: requiere OAuth de Google y revisión antes de activarse.
-- App Check: la clave reCAPTCHA Enterprise sigue vacía; la protección de la IA está en modo solo supervisión.
-- Restringe la clave de YouTube al dominio de tu sitio en Google Cloud.
+Pendiente
+- Los límites siguen en el navegador; deben validarse en el servidor antes de cobrar.
+- Pagos reales (PayPal + servidor) no incluidos.
 - Revisa las reglas de seguridad de Firestore antes de abrir la app al público.
-- Importante: GitHub Pages es para sitios estáticos y sus políticas no permiten cobrar por servicios de suscripción (SaaS). Para cobrar, conviene un alojamiento o servidor aparte.
