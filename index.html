@@ -28,7 +28,7 @@ textarea{min-height:80px;resize:vertical}.fld{display:flex;flex-direction:column
 .thread{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:90%;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.msg.me{align-self:flex-end;background:var(--soft)}.msg.bot{align-self:flex-start;background:var(--surface);border:1px solid var(--line)}
 .out{overflow-wrap:anywhere}.out p{margin:0 0 7px}.out p:last-child{margin:0}.out ul{margin:0 0 7px;padding-left:19px}
-.composer{display:flex;flex-direction:column;gap:6px}.composer form{display:flex;gap:6px;align-items:flex-end}.composer textarea{min-height:44px;height:44px;resize:none;flex:1}.att{display:flex;gap:8px;align-items:center}
+.composer{display:flex;flex-direction:column;gap:6px}.composer form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:10px 12px}.composer form .primary{margin-left:auto}.composer textarea{order:-1;flex:1 1 100%;width:100%;min-height:24px;height:auto;border:0;background:transparent;padding:6px 4px;resize:none;overflow-y:auto}.att{display:flex;gap:8px;align-items:center}
 .pill{display:inline-block;background:var(--soft);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;align-self:flex-start;max-width:100%;overflow-wrap:anywhere}
 .banner{background:var(--goldbg);color:var(--gold);border-radius:12px;padding:10px 12px;font-weight:600;font-size:13.5px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .art{width:100%;max-height:65vh;object-fit:contain;border-radius:10px}
@@ -99,6 +99,7 @@ body{background:var(--bg)!important}
 .cacts{display:flex;gap:8px;flex:none}
 .chatmain{flex:1;min-width:0}
 .bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--accent)}.use{margin:12px 0}img.avatar{object-fit:cover;padding:0}.grp{margin:0 0 4px;font-size:15px}#msg{resize:none;overflow-y:auto}
+.composer textarea:focus{outline:none}
 </style></head><body>
 <main id="app"></main><nav id="nav" hidden></nav><div id="toast" role="status" hidden></div>
 <script>
@@ -950,7 +951,7 @@ const CONFIG={
   youtubeKey:"PEGA_AQUI_TU_NUEVA_CLAVE_YOUTUBE",    // clave de YouTube Data API v3, restringida a tu sitio
   ownerUid:"hqZr0uicRpPGuTCoMhFAeKrLzRl2",      // tu UID de Firebase, para probar los planes de pago
   models:["gemini-3.5-flash-lite","gemini-3.8-flash"],
-  imageModel:"gemini-3.1-flash-lite-image"
+  imageModel:"gemini-3.1-flash-image-preview"
 };
 const V='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
 const KEY='gz.v1';
@@ -1050,7 +1051,7 @@ async function boot(){
       guest:u.isAnonymous,
       upgrade:()=>U.linkWithPopup(auth.currentUser,new U.GoogleAuthProvider()).then(()=>location.reload()).catch(e=>console.error(e)),
        leave:()=>U.signOut(auth).then(()=>location.reload()),
-      genImage:async(prompt)=>{const model=AI.getGenerativeModel(ai,{model:CONFIG.imageModel,generationConfig:{responseModalities:['IMAGE']}});const r=await model.generateContent(prompt);const part=(r.response.inlineDataParts()||[])[0];if(!part)throw{code:'bad'};return 'data:'+part.inlineData.mimeType+';base64,'+part.inlineData.data},
+      genImage:async(prompt)=>{const model=AI.getGenerativeModel(ai,{model:CONFIG.imageModel,generationConfig:{responseModalities:['IMAGE']}});let r;try{r=await model.generateContent(prompt)}catch(err){throw{code:'fail',msg:String(err&&err.message||err).slice(0,300)}};const part=(r.response.inlineDataParts()||[])[0];if(!part)throw{code:'bad',msg:'La respuesta no trajo imagen'};return 'data:'+part.inlineData.mimeType+';base64,'+part.inlineData.data},
       recent:()=>u.isAnonymous||Date.now()-Date.parse(u.metadata.lastSignInTime)<240000,
       logout:async()=>{leaving=true;await new Promise(r=>setTimeout(r,900));await U.signOut(auth);clearLocal();location.reload()},
       deleteAccount:async()=>{leaving=true;try{await U.deleteUser(u)}catch(e){await U.signOut(auth)}clearLocal();location.reload()}

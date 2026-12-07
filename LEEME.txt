@@ -1,4 +1,4 @@
-NEXUS AI - versión 11 (para GitHub Pages)
+NEXUS AI - versión 12 (para GitHub Pages)
 
 ANTES DE SUBIR: la clave de YouTube que estaba en index.html fue expuesta en GitHub.
 1. En Google Cloud > APIs y servicios > Credenciales, revoca o regenera la clave "YouTube Nexus".
@@ -6,7 +6,7 @@ ANTES DE SUBIR: la clave de YouTube que estaba en index.html fue expuesta en Git
 3. Pega la clave nueva en index.html, en la línea que dice youtubeKey:"PEGA_AQUI_TU_NUEVA_CLAVE_YOUTUBE".
 4. Restringe también la clave de Firebase (apiKey) al mismo dominio.
 
-Cambios de la versión 11
+Cambios de la versión 12
 - Panel de chats: sección "Chats" encima de Fijados y Recientes.
 - Panel de chats: se abre deslizando desde el borde izquierdo hacia la derecha; se cierra deslizando de derecha a izquierda o tocando fuera.
 - Cuadro de escribir: crece mientras escribes (hasta 160 px).
