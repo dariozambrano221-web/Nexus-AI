@@ -1,0 +1,27 @@
+NEXUS AI - versión 9 (para GitHub Pages)
+========================================
+
+Cómo publicar
+1. Sube index.html a la raíz de tu repositorio público de GitHub.
+2. Settings > Pages > Deploy from a branch > main / (root).
+3. En Firebase > Authentication > Settings > Authorized domains, agrega tu dominio de GitHub Pages (usuario.github.io).
+
+Cambios de la versión 9
+- Botón de menú (tres líneas) arriba a la izquierda del chat. Abre el panel "Mis chats" con:
+  - Conectores (YouTube conectado; Gmail próximamente).
+  - Fijados (chats con 📌).
+  - Recientes (todos los demás chats). Puedes fijar, quitar fijado y borrar.
+- En escritorio ya no hay lista de chats en la barra lateral; todo está en el panel del menú.
+- Traducciones: se tradujeron los textos de la interfaz que seguían en español (ajustes, herramientas, YouTube, planes, panel de chats, mensajes y nombres de idiomas) en los 10 idiomas. Revisa los textos de tu marca antes de publicar.
+- Planes: precios anuales (Basic US$48.99/año, Pro US$148.99/año, Ultra MAX US$199.99/año) junto a los mensuales (US$5.99, US$14.99, US$19.99), y descripción de cada plan.
+- Corregido: en portugués, "Ajustes" ahora dice "Configurações".
+
+Pendiente (no incluido en esta versión)
+- Pagos reales: el cobro con PayPal y la activación automática requieren un servidor verificado (Cloud Functions de Firebase y webhooks de PayPal). Hoy los planes solo registran interés; no se cobra nada.
+- Los límites de uso se controlan en el navegador; deben validarse en el servidor antes de cobrar.
+- Imágenes y documentos en el chat: siguen marcados como "próximamente".
+- Gmail: requiere OAuth de Google y revisión antes de activarse.
+- App Check: la clave reCAPTCHA Enterprise sigue vacía; la protección de la IA está en modo solo supervisión.
+- Restringe la clave de YouTube al dominio de tu sitio en Google Cloud.
+- Revisa las reglas de seguridad de Firestore antes de abrir la app al público.
+- Importante: GitHub Pages es para sitios estáticos y sus políticas no permiten cobrar por servicios de suscripción (SaaS). Para cobrar, conviene un alojamiento o servidor aparte.

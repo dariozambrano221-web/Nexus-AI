@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nexus AI: guiones, ganchos e ideas para tus videos</title><meta name="description" content="Crea guiones, ganchos, títulos e ideas para tus videos con inteligencia artificial. Chat, herramientas y análisis de YouTube en 10 idiomas."><meta name="theme-color" content="#0B8A4A">
+<html lang="es" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nexus AI: guiones, ganchos e ideas para tus videos</title><meta name="description" content="Crea guiones, ganchos, títulos e ideas para tus videos con inteligencia artificial. Chat, herramientas y análisis de YouTube en 10 idiomas."><meta name="theme-color" content="#000000">
 <style>
 :root{--bg:#000000;--surface:#0B0B0B;--ink:#F5F5F5;--muted:#8F8F8F;--line:#262626;--accent:#FFFFFF;--on:#000000;--soft:#1C1C1C;--grad:#FFFFFF;--glow:none;--bad:#FF8A7A;--gold:#F3B84B;--goldbg:#2E2410;color-scheme:dark}
 @media (prefers-color-scheme:light){:root:not([data-theme]){--bg:#F4F8F5;--surface:#fff;--ink:#0B0F0C;--muted:#586359;--line:#DCE5DD;--accent:#0B8A4A;--on:#fff;--soft:#E2F4E8;--grad:linear-gradient(135deg,#12A55A,#0B8A4A);--glow:none;--bad:#BE2F1F;--gold:#7A5200;--goldbg:#FBEBC8;color-scheme:light}}
@@ -35,39 +35,69 @@ textarea{min-height:80px;resize:vertical}.fld{display:flex;flex-direction:column
 .vid{display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:8px;overflow-wrap:anywhere}.vid:first-child{border:0;padding:0}a{color:var(--accent);font-weight:600}
 .who{flex-direction:row;align-items:center;overflow-wrap:anywhere}.avatar{width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:22px;flex:none}
 .kv{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px}.kv b{white-space:nowrap}
-#nav{position:fixed;left:0;right:0;top:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));z-index:5}
-#nav button{font:inherit;font-size:11.5px;font-weight:600;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;border-radius:10px;cursor:pointer}
-#nav button[aria-current]{background:var(--soft);color:var(--accent)}#nav .logo{display:none}
+#nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));z-index:5}
+#nav button{font:inherit;font-size:10.5px;font-weight:600;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;border-radius:10px;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nav button[aria-current],#nav button.cur2{background:var(--soft);color:var(--accent)}
+#nav .logo,#nav .dsk,#nav .sbtop,#nav .sbchats{display:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:14px;font-weight:600;z-index:9;width:max-content;max-width:90%;text-align:center}
-@media (min-width:860px){#nav{top:0;right:auto;width:200px;display:flex;flex-direction:column;gap:6px;border:0;border-right:1px solid var(--line);padding:16px 10px}#nav .logo{display:block;margin:0 8px 12px}#nav button{flex-direction:row;gap:10px;font-size:14.5px;padding:11px}body{padding-left:200px}#app.chatv{padding-bottom:14px}#app{padding-bottom:20px}#toast{bottom:20px}}
+@media (min-width:860px){
+ #nav{top:0;right:auto;width:270px;display:flex;flex-direction:column;gap:4px;border:0;border-right:1px solid var(--line);padding:16px 10px;overflow-y:auto}
+ #nav .logo{display:block;margin:0 8px 10px}
+ #nav button{flex-direction:row;gap:10px;font-size:14.5px;padding:10px 11px;overflow:visible}
+ #nav button.dsk{display:flex}#nav .sbtop{display:block}
+ #nav button.cur2{background:none;color:var(--muted)}
+ #nav .sbtop .btn{width:100%;justify-content:center;background:var(--grad);color:var(--on);border-color:transparent;font-size:14.5px;margin-bottom:8px;display:flex;align-items:center}
+ body{padding-left:270px}#app.chatv{padding-bottom:14px}#app{padding-bottom:20px}#toast{bottom:20px}
+ #app.chatv{max-width:860px}
+}
+#nav .sbchats{flex-direction:column;gap:2px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+#nav .sbh{margin:0 8px 4px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+#nav .srow{display:flex;align-items:center;border-radius:10px}
+#nav .srow:hover,#nav .srow.cur{background:var(--soft)}
+#nav .srow .stitle{flex:1;min-width:0;text-align:left;font-size:14px;font-weight:500;color:var(--ink);padding:8px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;cursor:pointer}
+#nav .srow .sact{padding:4px 7px;font-size:13px;color:var(--muted);opacity:.65;display:block;flex:none}
+#nav .srow .sact:hover{opacity:1;color:var(--ink)}
+#nav .snone{margin:0 10px;font-size:13px;color:var(--muted)}
+.conn .top h3{font-size:17px}
+#nav .sbtop{margin:0 4px 8px}
+#nav button.sact{background:none;border:0;padding:4px 6px;font:inherit;font-size:13px;color:var(--muted);flex:none;cursor:pointer;opacity:.7;display:inline-flex;flex-direction:row;align-items:center;min-height:0;overflow:visible}
+#nav button.sact:hover{opacity:1;color:var(--ink)}
+#nav .srow .stitle{cursor:pointer}
+#nav .srow.cur .stitle{font-weight:700}.conn .vid span{font-size:13px}
+
 
 .brand::before,.logo::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-right:8px;box-shadow:0 0 10px var(--accent)}.card,.tool{border-radius:18px}.msg.me{background:var(--soft);border:1px solid var(--line)}input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 .composer textarea{background:var(--surface);color:var(--ink);border-color:var(--line);border-radius:14px}.composer textarea::placeholder{color:var(--muted)}
 .composer textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 body{background:var(--bg)!important}
 .hello h1,.brand,.logo{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--ink)!important}
-/* Franja inferior reservada: la marca de Netlify queda aquí y no tapa la app */
-:root{--strip:72px}
-html,body{background:var(--bg)}
-body{padding-bottom:calc(var(--strip) + env(safe-area-inset-bottom,0px))}
-body::after{content:"Chatea con Nexus AI";position:fixed;left:0;bottom:0;width:46%;height:var(--strip);display:flex;align-items:center;padding-left:16px;box-sizing:border-box;font-size:13px;font-weight:600;color:var(--muted);background:var(--bg);border-top:1px solid var(--line);z-index:4;pointer-events:none}
-body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:var(--strip);background:var(--bg);border-top:1px solid var(--line);z-index:3;pointer-events:none}
-#nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding-top:calc(4px + env(safe-area-inset-top,0px))}
-body{padding-top:calc(64px + env(safe-area-inset-top,0px))}
-#app.chatv{height:calc(100vh - var(--strip) - 64px);height:calc(100dvh - var(--strip) - 64px - env(safe-area-inset-top,0px));padding-bottom:70px}
-#toast{bottom:calc(var(--strip) + 80px)}
-@media (min-width:860px){
- #nav{bottom:var(--strip);top:0}
- body{padding-left:200px;padding-top:0}
- #app.chatv{height:calc(100dvh - var(--strip))}
- body::after{left:200px;width:40%}
- body::before{left:0}
- #app.chatv{padding-bottom:14px}
- #toast{bottom:calc(var(--strip) + 20px)}
-}
 .brand::before,.logo::before{content:none!important;display:none!important}
 :root[data-theme="light"]{--bg:#FFFFFF;--surface:#FFFFFF;--ink:#000000;--muted:#5C5C5C;--line:#D9D9D9;--accent:#000000;--on:#FFFFFF;--soft:#EDEDED;--grad:#000000;--glow:none;color-scheme:light}
 :root[data-theme="blue"]{--bg:#0A2A6B;--surface:#0E3A8C;--ink:#FFFFFF;--muted:#D6E2FF;--line:#2352A8;--accent:#FFD60A;--on:#0A2A6B;--soft:#16479E;--grad:#FFD60A;--glow:none;--bad:#FFB4A8;--gold:#FFD60A;--goldbg:#1E4A9A;color-scheme:dark}
+
+:root[data-theme="navy"]{--bg:#0B1F3A;--surface:#132B4F;--ink:#FFFFFF;--muted:#B8C7E0;--line:#24466E;--accent:#FFFFFF;--on:#0B1F3A;--soft:#1B3A66;--grad:#FFFFFF;--glow:none;--bad:#FFB4A8;--gold:#FFFFFF;--goldbg:#1B3A66;color-scheme:dark}
+:root[data-theme="goldblack"]{--bg:#000000;--surface:#0C0C0C;--ink:#F5F0E1;--muted:#A89A6A;--line:#3A3218;--accent:#D4AF37;--on:#000000;--soft:#1E1A0C;--grad:#D4AF37;--glow:none;--bad:#FF8A7A;--gold:#D4AF37;--goldbg:#1E1A0C;color-scheme:dark}
+:root[data-theme="coffee"]{--bg:#2B1D12;--surface:#3A2716;--ink:#F5E6C8;--muted:#C9B08A;--line:#5A4026;--accent:#D4AF37;--on:#2B1D12;--soft:#4A3320;--grad:#D4AF37;--glow:none;--bad:#FF8A7A;--gold:#D4AF37;--goldbg:#4A3320;color-scheme:dark}
+:root[data-theme="greenblack"]{--bg:#000000;--surface:#0A0F0B;--ink:#F5FFF7;--muted:#8FB59A;--line:#163A22;--accent:#22C55E;--on:#000000;--soft:#0F2A18;--grad:#22C55E;--glow:none;--bad:#FF8A7A;--gold:#22C55E;--goldbg:#0F2A18;color-scheme:dark}
+:root[data-theme="greenwhite"]{--bg:#F7FFF9;--surface:#FFFFFF;--ink:#0B2A14;--muted:#4B6B55;--line:#CFE8D6;--accent:#15803D;--on:#FFFFFF;--soft:#DCF5E4;--grad:#15803D;--glow:none;--bad:#BE2F1F;--gold:#15803D;--goldbg:#DCF5E4;color-scheme:light}
+:root[data-theme="graphite"]{--bg:#111318;--surface:#1A1D24;--ink:#E5E7EB;--muted:#9CA3AF;--line:#2B2F38;--accent:#D1D5DB;--on:#111318;--soft:#262B35;--grad:#D1D5DB;--glow:none;--bad:#FF8A7A;--gold:#D1D5DB;--goldbg:#262B35;color-scheme:dark}
+:root[data-theme="redblack"]{--bg:#000000;--surface:#0F0A0A;--ink:#FFF5F5;--muted:#B59090;--line:#3A1818;--accent:#EF4444;--on:#000000;--soft:#2A1010;--grad:#EF4444;--glow:none;--bad:#FFB4A8;--gold:#EF4444;--goldbg:#2A1010;color-scheme:dark}
+:root[data-theme="teal"]{--bg:#06181A;--surface:#0C2326;--ink:#E8FFFD;--muted:#8CC7C2;--line:#14464B;--accent:#2DD4BF;--on:#06181A;--soft:#103539;--grad:#2DD4BF;--glow:none;--bad:#FFB4A8;--gold:#2DD4BF;--goldbg:#103539;color-scheme:dark}
+:root[data-theme="violet"]{--bg:#140A24;--surface:#1F1135;--ink:#F3E8FF;--muted:#C4B5FD;--line:#3B2366;--accent:#C084FC;--on:#140A24;--soft:#2A1747;--grad:#C084FC;--glow:none;--bad:#FF8A7A;--gold:#C084FC;--goldbg:#2A1747;color-scheme:dark}
+.chatgrid{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px}
+.chatlist{display:none}
+.chatlist.open{display:block;position:fixed;top:0;bottom:0;left:0;width:min(320px,86vw);z-index:60;background:var(--surface);border-right:1px solid var(--line);padding:16px;overflow-y:auto;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sec{margin-top:14px}
+.sec h4{margin:0 0 4px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ham{padding:6px 8px;display:inline-flex;align-items:center}
+.ham svg{width:20px;height:20px}
+.chatmain{display:flex;flex-direction:column;flex:1;min-height:0}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.crow.cur{font-weight:700}
+.ctitle{text-align:left;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cacts{display:flex;gap:8px;flex:none}
+.chatmain{flex:1;min-width:0}
 </style></head><body>
 <main id="app"></main><nav id="nav" hidden></nav><div id="toast" role="status" hidden></div>
 <script>
@@ -281,7 +311,137 @@ No puedes enviar imágenes ni archivos a Nexus: requiere un plan de pago (Chispa
 Desde (fecha)|From (date)|De (data)|Du (date)|Von (Datum)|С (дата)|开始日期|開始日|Dal (data)|시작 날짜
 Hasta (fecha)|To (date)|Até (data)|Au (date)|Bis (Datum)|По (дата)|结束日期|終了日|Al (data)|종료 날짜
 Pega aquí el enlace de tu competidor para analizarlo|Paste your competitor's link here to analyze it|Cole aqui o link do seu concorrente para analisá-lo|Collez ici le lien de votre concurrent pour l’analyser|Füge hier den Link deines Konkurrenten zur Analyse ein|Вставьте сюда ссылку на конкурента для анализа|在此粘贴竞争对手的链接进行分析|競合のリンクをここに貼り付けて分析|Incolla qui il link del tuo concorrente per analizzarlo|분석할 경쟁자 링크를 여기에 붙여넣으세요
-Analizar competidor|Analyze competitor|Analisar concorrente|Analyser un concurrent|Konkurrenten analysieren|Анализ конкурента|分析竞争对手|競合を分析|Analizza concorrente|경쟁자 분석`;
+Analizar competidor|Analyze competitor|Analisar concorrente|Analyser un concurrent|Konkurrenten analysieren|Анализ конкурента|分析竞争对手|競合を分析|Analizza concorrente|경쟁자 분석
+Ajustes|Settings|Configurações|Paramètres|Einstellungen|Настройки|设置|設定|Impostazioni|설정
+Actual|Current|Atual|Actuel|Aktuell|Текущий|当前|現在|Attuale|현재
+Adjuntar documento|Attach document|Anexar documento|Joindre un document|Dokument anhängen|Прикрепить документ|附加文档|ドキュメントを添付|Allega documento|문서 첨부
+Anuncio estilo persona real para vender un producto.|Ad style with a real person to sell a product.|Anúncio no estilo de uma pessoa real para vender um produto.|Publicité style personne réelle pour vendre un produit.|Anzeige im Stil einer echten Person, um ein Produkt zu verkaufen.|Реклама в стиле живого человека для продажи товара.|真人风格的广告，用于销售产品。|実在の人物風の広告で商品を売る。|Annuncio in stile persona reale per vendere un prodotto.|실제 사람 스타일의 광고로 제품 판매.
+Argentina|Argentina|Argentina|Argentine|Argentinien|Аргентина|阿根廷|アルゼンチン|Argentina|아르헨티나
+Azul marino|Navy blue|Azul-marinho|Bleu marine|Marineblau|Тёмно-синий|藏青|ネイビー|Blu navy|네이비
+Azul y amarillo|Blue and yellow|Azul e amarelo|Bleu et jaune|Blau und Gelb|Сине-жёлтый|蓝与黄|青と黄|Blu e giallo|파랑과 노랑
+Aún no tienes chats guardados.|You have no saved chats yet.|Você ainda não tem chats salvos.|Vous n’avez pas encore de chats enregistrés.|Du hast noch keine gespeicherten Chats.|Сохранённых чатов пока нет.|你还没有保存的对话。|まだ保存されたチャットはありません。|Non hai ancora chat salvate.|저장된 채팅이 아직 없습니다.
+Bienvenido|Welcome|Bem-vindo|Bienvenue|Willkommen|Добро пожаловать|欢迎|ようこそ|Benvenuto|환영합니다
+Blanco|White|Branco|Blanc|Weiß|Белый|白色|ホワイト|Bianco|흰색
+Borrar|Delete|Excluir|Supprimer|Löschen|Удалить|删除|削除|Elimina|삭제
+Brasil|Brazil|Brasil|Brésil|Brasilien|Бразилия|巴西|ブラジル|Brasile|브라질
+Café dorado|Golden coffee|Café dourado|Café doré|Goldener Kaffee|Золотой кофе|金咖啡|ゴールドコーヒー|Caffè dorato|골드 커피
+Cerrar la venta|Close the sale|Fechar a venda|Conclure la vente|Verkauf abschließen|Закрыть продажу|促成交易|販売を完了|Chiudi la vendita|판매 마무리
+Chats|Chats|Chats|Chats|Chats|Чаты|对话|チャット|Chat|채팅
+Chile|Chile|Chile|Chili|Chile|Чили|智利|チリ|Cile|칠레
+Colombia|Colombia|Colômbia|Colombie|Kolumbien|Колумбия|哥伦比亚|コロンビア|Colombia|콜롬비아
+Conectado|Connected|Conectado|Connecté|Verbunden|Подключено|已连接|接続済み|Connesso|연결됨
+Conectado: datos públicos de YouTube para buscar y analizar.|Connected: public YouTube data to search and analyze.|Conectado: dados públicos do YouTube para buscar e analisar.|Connecté : données publiques de YouTube pour rechercher et analyser.|Verbunden: öffentliche YouTube-Daten zum Suchen und Analysieren.|Подключено: публичные данные YouTube для поиска и анализа.|已连接：用于搜索和分析的 YouTube 公开数据。|接続済み：検索と分析に使う YouTube の公開データ。|Connesso: dati pubblici di YouTube per cercare e analizzare.|연결됨: 검색 및 분석용 YouTube 공개 데이터.
+Conectores|Connectors|Conectores|Connecteurs|Konnektoren|Коннекторы|连接器|コネクタ|Connettori|커넥터
+Configuración|Settings|Configurações|Paramètres|Einstellungen|Настройки|设置|設定|Impostazioni|설정
+Correo profesional o de venta|Professional or sales email|E-mail profissional ou de vendas|E-mail professionnel ou de vente|Professionelle oder Verkaufs-E-Mail|Деловое или продажное письмо|专业或销售邮件|ビジネスまたは販売メール|Email professionale o di vendita|업무 또는 판매 이메일
+Dar seguimiento|Follow up|Dar seguimento|Faire un suivi|Nachfassen|Сопровождение|跟进|フォローアップ|Dare seguito|후속 연락
+De video largo a cortos|From long video to shorts|De vídeo longo a curtos|De vidéo longue à courtes|Vom langen Video zu Shorts|От длинного видео к коротким|从长视频到短视频|長尺動画からショートへ|Da video lungo a short|긴 영상에서 쇼츠로
+Descargar imagen|Download image|Baixar imagem|Télécharger l’image|Bild herunterladen|Скачать изображение|下载图片|画像をダウンロード|Scarica immagine|이미지 다운로드
+Describe la imagen que quieres crear.|Describe the image you want to create.|Descreva a imagem que você quer criar.|Décrivez l’image que vous voulez créer.|Beschreibe das Bild, das du erstellen möchtest.|Опишите изображение, которое хотите создать.|描述你想创建的图片。|作成したい画像を説明してください。|Descrivi l’immagine che vuoi creare.|만들고 싶은 이미지를 설명하세요.
+Dictar|Dictate|Ditar|Dicter|Diktieren|Диктовать|语音输入|音声入力|Detta|받아쓰기
+Fijados|Pinned|Fixados|Épinglés|Angeheftet|Закреплённые|置顶|ピン留め|Fissati|고정됨
+Recientes|Recent|Recentes|Récents|Zuletzt|Недавние|最近|最近|Recenti|최근
+Grafito|Graphite|Grafite|Graphite|Graphit|Графит|石墨|グラファイト|Grafite|그래파이트
+Guion de anuncio UGC|UGC ad script|Roteiro de anúncio UGC|Script de publicité UGC|UGC-Anzeigenskript|Сценарий UGC-рекламы|UGC广告脚本|UGC広告の台本|Script annuncio UGC|UGC 광고 대본
+Hilos y publicaciones largas|Threads and long posts|Threads e posts longos|Fils et longs posts|Threads und lange Beiträge|Треды и длинные посты|串文与长帖|スレッドと長文投稿|Thread e post lunghi|스레드와 긴 게시물
+La fecha Desde debe ser anterior a Hasta.|The “From” date must be before the “To” date.|A data “Desde” deve ser anterior à “Até”.|La date « Du » doit être antérieure à « Au ».|Das Datum „Von“ muss vor „Bis“ liegen.|Дата «С» должна быть раньше даты «По».|“开始日期”必须早于“结束日期”。|「開始日」は「終了日」より前にしてください。|La data “Dal” deve precedere la data “Al”.|“시작 날짜”는 “종료 날짜”보다 이전이어야 합니다.
+La fecha Hasta no puede ser futura.|The “To” date cannot be in the future.|A data “Até” não pode ser futura.|La date « Au » ne peut pas être future.|Das Datum „Bis“ darf nicht in der Zukunft liegen.|Дата «По» не может быть в будущем.|“结束日期”不能是未来日期。|「終了日」は未来の日付にできません。|La data “Al” non può essere futura.|“종료 날짜”는 미래일 수 없습니다.
+Llegaste al límite de tu plan.|You’ve reached your plan limit.|Você chegou ao limite do seu plano.|Vous avez atteint la limite de votre forfait.|Du hast das Limit deines Tarifs erreicht.|Вы достигли лимита тарифа.|你已达到套餐上限。|プランの上限に達しました。|Hai raggiunto il limite del tuo piano.|요금제 한도에 도달했습니다.
+Los documentos están disponibles en los planes de pago.|Documents are available on paid plans.|Os documentos estão disponíveis nos planos pagos.|Les documents sont disponibles avec les forfaits payants.|Dokumente sind in den Bezahlplänen verfügbar.|Документы доступны на платных тарифах.|文档功能仅限付费套餐。|ドキュメントは有料プランで利用できます。|I documenti sono disponibili nei piani a pagamento.|문서는 유료 요금제에서 이용할 수 있습니다.
+Menos vistos (entre resultados)|Least viewed (among results)|Menos vistos (entre resultados)|Les moins vus (parmi les résultats)|Am wenigsten gesehen (unter den Ergebnissen)|Меньше просмотров (среди результатов)|观看最少（在结果中）|再生数が少ない（結果内）|Meno visti (tra i risultati)|조회수 낮은 순 (결과 중)
+Más interacción (entre resultados)|Most engagement (among results)|Mais interação (entre resultados)|Plus d’interactions (parmi les résultats)|Meiste Interaktion (unter den Ergebnissen)|Больше взаимодействий (среди результатов)|互动最多（在结果中）|エンゲージメントが高い（結果内）|Più interazioni (tra i risultati)|참여 많은 순 (결과 중)
+Mensajes cortos y naturales para vender sin presionar.|Short, natural messages to sell without pressure.|Mensagens curtas e naturais para vender sem pressionar.|Messages courts et naturels pour vendre sans pression.|Kurze, natürliche Nachrichten, um ohne Druck zu verkaufen.|Короткие естественные сообщения для продажи без давления.|简短自然的消息，无压力地促成销售。|押し付けがましくない、短く自然なメッセージ。|Messaggi brevi e naturali per vendere senza pressione.|부담 없이 판매하는 짧고 자연스러운 메시지.
+Mensajes de venta por WhatsApp|WhatsApp sales messages|Mensagens de venda pelo WhatsApp|Messages de vente WhatsApp|WhatsApp-Verkaufsnachrichten|Сообщения для продаж в WhatsApp|WhatsApp 销售消息|WhatsApp の販売メッセージ|Messaggi di vendita su WhatsApp|WhatsApp 판매 메시지
+Mis chats|My chats|Meus chats|Mes chats|Meine Chats|Мои чаты|我的对话|マイチャット|I miei chat|내 채팅
+Muy pronto estará disponible esta herramienta.|This tool will be available soon.|Esta ferramenta estará disponível em breve.|Cet outil sera bientôt disponible.|Dieses Tool ist bald verfügbar.|Этот инструмент скоро будет доступен.|该工具即将推出。|このツールはまもなく利用できます。|Questo strumento sarà presto disponibile.|이 도구는 곧 이용할 수 있습니다.
+Nada aquí todavía.|Nothing here yet.|Nada aqui ainda.|Rien ici pour l’instant.|Noch nichts hier.|Пока ничего нет.|这里还没有内容。|まだ何もありません。|Niente qui per ora.|아직 아무것도 없습니다.
+Negro|Black|Preto|Noir|Schwarz|Чёрный|黑色|ブラック|Nero|검정
+Negro y dorado|Black and gold|Preto e dourado|Noir et doré|Schwarz und Gold|Чёрно-золотой|黑金|黒と金|Nero e oro|검정과 금
+Neutro (toda Latinoamérica)|Neutral (all Latin America)|Neutro (toda a América Latina)|Neutre (toute l’Amérique latine)|Neutral (ganz Lateinamerika)|Нейтрально (вся Латинская Америка)|中立（整个拉丁美洲）|中立（ラテンアメリカ全域）|Neutro (tutta l’America Latina)|중립 (라틴 아메리카 전체)
+Nexus AI|Nexus AI|Nexus AI|Nexus AI|Nexus AI|Nexus AI|Nexus AI|Nexus AI|Nexus AI|Nexus AI
+No se pudo usar el micrófono. Intenta otra vez.|The microphone could not be used. Try again.|Não foi possível usar o microfone. Tente novamente.|Impossible d’utiliser le micro. Réessayez.|Mikrofon konnte nicht verwendet werden. Versuche es erneut.|Не удалось использовать микрофон. Попробуйте ещё раз.|无法使用麦克风，请重试。|マイクを使用できませんでした。もう一度お試しください。|Impossibile usare il microfono. Riprova.|마이크를 사용할 수 없습니다. 다시 시도하세요.
+Palabras clave y SEO|Keywords and SEO|Palavras-chave e SEO|Mots-clés et SEO|Keywords und SEO|Ключевые слова и SEO|关键词与 SEO|キーワードとSEO|Parole chiave e SEO|키워드와 SEO
+Pedir una colaboración|Ask for a collaboration|Pedir uma colaboração|Demander une collaboration|Um Zusammenarbeit bitten|Попросить о сотрудничестве|请求合作|コラボを依頼|Chiedere una collaborazione|협업 요청
+Pega aquí tu guion o la transcripción|Paste your script or transcript here|Cole aqui seu roteiro ou a transcrição|Collez ici votre script ou la transcription|Füge hier dein Skript oder Transkript ein|Вставьте сюда сценарий или расшифровку|在此粘贴你的脚本或字幕|ここに台本または文字起こしを貼り付け|Incolla qui il tuo script o la trascrizione|대본 또는 스크립트를 여기에 붙여넣으세요
+Perú|Peru|Peru|Pérou|Peru|Перу|秘鲁|ペルー|Perù|페루
+Por el momento no está disponible|Not available for now|Não está disponível no momento|Pas encore disponible|Derzeit nicht verfügbar|Пока недоступно|暂不可用|現在利用できません|Non disponibile al momento|현재 이용할 수 없습니다
+Por el momento no está disponible. Muy pronto estará disponible.|Not available for now. It will be available very soon.|Não está disponível no momento. Em breve estará disponível.|Pas encore disponible. Ce sera bientôt le cas.|Derzeit nicht verfügbar. Bald verfügbar.|Пока недоступно. Скоро будет доступно.|暂不可用，即将推出。|現在利用できません。近日公開予定です。|Non disponibile al momento. Sarà presto disponibile.|현재 이용할 수 없습니다. 곧 이용할 수 있습니다.
+Presentarme|Introduce myself|Apresentar-me|Me présenter|Mich vorstellen|Представиться|自我介绍|自己紹介|Presentarmi|자기소개
+Primer contacto|First contact|Primeiro contato|Premier contact|Erstkontakt|Первый контакт|首次联系|初回連絡|Primo contatto|첫 연락
+Producto o servicio|Product or service|Produto ou serviço|Produit ou service|Produkt oder Dienstleistung|Товар или услуга|产品或服务|商品またはサービス|Prodotto o servizio|제품 또는 서비스
+Producto y para quién es|Product and who it is for|Produto e para quem é|Produit et à qui il s’adresse|Produkt und für wen|Товар и для кого|产品及目标人群|商品と対象|Prodotto e per chi è|제품과 대상
+Próximamente|Coming soon|Em breve|Bientôt|Demnächst|Скоро|即将推出|近日公開|Prossimamente|곧 출시
+Próximamente: conecta tu correo con tu permiso para usarlo en tus tareas.|Coming soon: connect your email, with your permission, to use it in your tasks.|Em breve: conecte seu e-mail, com sua permissão, para usá-lo em suas tarefas.|Bientôt : connectez votre e-mail, avec votre accord, pour l’utiliser dans vos tâches.|Demnächst: Verbinde dein E-Mail-Konto mit deiner Erlaubnis, um es für deine Aufgaben zu nutzen.|Скоро: подключите почту с вашего разрешения, чтобы использовать её в задачах.|即将推出：经你授权后连接邮箱，用于处理你的任务。|近日公開：許可のうえメールを接続し、タスクに使えます。|Prossimamente: collega la tua email, con il tuo permesso, per usarla nelle tue attività.|곧 출시: 허락을 받아 이메일을 연결하고 작업에 사용합니다.
+Rango permitido: desde el 14/02/2005 (inicio de YouTube) hasta hoy.|Allowed range: from 02/14/2005 (YouTube’s start) to today.|Intervalo permitido: desde 14/02/2005 (início do YouTube) até hoje.|Plage autorisée : du 14/02/2005 (début de YouTube) à aujourd’hui.|Erlaubter Bereich: vom 14.02.2005 (Start von YouTube) bis heute.|Допустимый период: с 14.02.2005 (начало YouTube) по сегодня.|允许范围：从 2005/02/14（YouTube 开始日期）到今天。|指定可能期間：2005/02/14（YouTube開始日）から今日まで。|Intervallo consentito: dal 14/02/2005 (inizio di YouTube) a oggi.|허용 범위: 2005/02/14 (YouTube 시작일)부터 오늘까지.
+Recuperar un cliente|Win back a customer|Recuperar um cliente|Reconquérir un client|Einen Kunden zurückgewinnen|Вернуть клиента|挽回客户|顧客を取り戻す|Riconquistare un cliente|고객 되찾기
+Rojo y negro|Red and black|Vermelho e preto|Rouge et noir|Rot und Schwarz|Красно-чёрный|红与黑|赤と黒|Rosso e nero|빨강과 검정
+Saca varias ideas de videos cortos de un guion largo.|Pull several short video ideas from a long script.|Tire várias ideias de vídeos curtos de um roteiro longo.|Tirez plusieurs idées de vidéos courtes d’un long script.|Leite mehrere Ideen für kurze Videos aus einem langen Skript ab.|Вытяните несколько идей коротких видео из длинного сценария.|从长脚本中提取多个短视频创意。|長い台本から短い動画のアイデアを複数抽出。|Ricava diverse idee di video brevi da uno script lungo.|긴 대본에서 짧은 영상 아이디어 여러 개를 뽑아냅니다.
+Seguimiento|Follow-up|Acompanhamento|Suivi|Nachfassen|Сопровождение|跟进|フォローアップ|Follow-up|후속
+Tema de tu video|Your video topic|Tema do seu vídeo|Sujet de votre vidéo|Thema deines Videos|Тема вашего видео|你的视频主题|動画のテーマ|Tema del tuo video|영상 주제
+Traducir y adaptar un guion|Translate and adapt a script|Traduzir e adaptar um roteiro|Traduire et adapter un script|Skript übersetzen und anpassen|Перевести и адаптировать сценарий|翻译并改编脚本|台本を翻訳・翻案|Tradurre e adattare uno script|대본 번역 및 각색
+Tu guion en otro idioma, natural y no literal.|Your script in another language, natural and not literal.|Seu roteiro em outro idioma, natural e não literal.|Votre script dans une autre langue, naturel et non littéral.|Dein Skript in einer anderen Sprache, natürlich statt wörtlich.|Ваш сценарий на другом языке, естественно, а не дословно.|你的脚本以另一种语言呈现，自然而非直译。|別の言語の台本を、直訳ではなく自然に。|Il tuo script in un’altra lingua, naturale e non letterale.|다른 언어로 된 대본, 직역이 아닌 자연스럽게.
+Tu navegador no tiene dictado. Prueba con Chrome.|Your browser has no dictation. Try Chrome.|Seu navegador não tem ditado. Tente o Chrome.|Votre navigateur ne dispose pas de dictée. Essayez Chrome.|Dein Browser unterstützt kein Diktat. Probiere Chrome.|В вашем браузере нет диктовки. Попробуйте Chrome.|你的浏览器不支持语音输入，请试试 Chrome。|お使いのブラウザは音声入力に対応していません。Chromeをお試しください。|Il tuo browser non supporta la dettatura. Prova Chrome.|브라우저에서 받아쓰기를 지원하지 않습니다. Chrome을 시도해 보세요.
+Turquesa|Turquoise|Turquesa|Turquoise|Türkis|Бирюзовый|青绿色|ターコイズ|Turchese|터키석
+Título, descripción y etiquetas para que te encuentren.|Title, description and tags so people can find you.|Título, descrição e tags para que te encontrem.|Titre, description et tags pour être trouvé.|Titel, Beschreibung und Tags, damit man dich findet.|Название, описание и теги, чтобы вас находили.|标题、描述和标签，让人们找到你。|見つけてもらうためのタイトル・説明文・タグ。|Titolo, descrizione e tag per farti trovare.|찾을 수 있도록 제목, 설명, 태그.
+Un correo claro, educado y listo para enviar.|A clear, polite email ready to send.|Um e-mail claro, educado e pronto para enviar.|Un e-mail clair, poli et prêt à envoyer.|Eine klare, höfliche E-Mail, bereit zum Senden.|Понятное, вежливое письмо, готовое к отправке.|清晰礼貌、可直接发送的邮件。|明確で丁寧、すぐ送れるメール。|Un’email chiara, cortese e pronta da inviare.|명확하고 정중하며 바로 보낼 수 있는 이메일.
+Un tema convertido en un hilo fácil de leer.|A topic turned into an easy-to-read thread.|Um tema transformado em um fio fácil de ler.|Un sujet transformé en fil facile à lire.|Ein Thema als gut lesbarer Thread.|Тема в виде удобного для чтения треда.|将一个主题整理成易读的串文。|読みやすいスレッドにまとめたテーマ。|Un tema trasformato in un thread facile da leggere.|읽기 쉬운 스레드로 만든 주제.
+Uso actual|Current usage|Uso atual|Utilisation actuelle|Aktuelle Nutzung|Текущее использование|当前用量|現在の使用量|Utilizzo attuale|현재 사용량
+Vender|Sell|Vender|Vendre|Verkaufen|Продавать|销售|販売する|Vendere|판매
+Verde y blanco|Green and white|Verde e branco|Vert et blanc|Grün und Weiß|Зелёно-белый|绿与白|緑と白|Verde e bianco|초록과 흰색
+Verde y negro|Green and black|Verde e preto|Vert et noir|Grün und Schwarz|Зелёно-чёрный|绿与黑|緑と黒|Verde e nero|초록과 검정
+Violeta|Violet|Violeta|Violet|Violett|Фиолетовый|紫色|バイオレット|Viola|보라
+YouTube empezó el 14/02/2005. Elige una fecha desde ahí.|YouTube started on 02/14/2005. Pick a date from there.|O YouTube começou em 14/02/2005. Escolha uma data a partir daí.|YouTube a débuté le 14/02/2005. Choisissez une date à partir de là.|YouTube startete am 14.02.2005. Wähle ein Datum ab da.|YouTube начал работу 14.02.2005. Выберите дату с этого момента.|YouTube 始于 2005/02/14，请从那之后选择日期。|YouTubeは2005/02/14に開始。その日以降の日付を選んでください。|YouTube è iniziato il 14/02/2005. Scegli una data da lì in poi.|YouTube는 2005/02/14에 시작되었습니다. 그 이후 날짜를 선택하세요.
+¿Qué quieres decir y a quién?|What do you want to say and to whom?|O que você quer dizer e para quem?|Que voulez-vous dire et à qui ?|Was möchtest du sagen und an wen?|Что вы хотите сказать и кому?|你想说什么，对谁说？|何を、誰に伝えたいですか？|Cosa vuoi dire e a chi?|무엇을, 누구에게 전하고 싶나요?
+España|Spain|Espanha|Espagne|Spanien|Испания|西班牙|スペイン|Spagna|스페인
+Ecuador|Ecuador|Equador|Équateur|Ecuador|Эквадор|厄瓜多尔|エクアドル|Ecuador|에콰도르
+México|Mexico|México|Mexique|Mexiko|Мексика|墨西哥|メキシコ|Messico|멕시코
+France|France|França|France|Frankreich|Франция|法国|フランス|Francia|프랑스
+Deutschland|Germany|Alemanha|Allemagne|Deutschland|Германия|德国|ドイツ|Germania|독일
+United States|United States|Estados Unidos|États-Unis|Vereinigte Staaten|США|美国|アメリカ|Stati Uniti|미국
+Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX
+Basic|Basic|Basic|Basic|Basic|Basic|Basic|Basic|Basic|Basic
+Pro|Pro|Pro|Pro|Pro|Pro|Pro|Pro|Pro|Pro
+Facebook|Facebook|Facebook|Facebook|Facebook|Facebook|Facebook|Facebook|Facebook|Facebook
+Instagram|Instagram|Instagram|Instagram|Instagram|Instagram|Instagram|Instagram|Instagram|Instagram
+Instagram Reels|Instagram Reels|Instagram Reels|Instagram Reels|Instagram Reels|Instagram Reels|Instagram Reels|Instagram Reels|Instagram Reels|Instagram Reels
+LinkedIn|LinkedIn|LinkedIn|LinkedIn|LinkedIn|LinkedIn|LinkedIn|LinkedIn|LinkedIn|LinkedIn
+TikTok|TikTok|TikTok|TikTok|TikTok|TikTok|TikTok|TikTok|TikTok|TikTok
+YouTube Shorts|YouTube Shorts|YouTube Shorts|YouTube Shorts|YouTube Shorts|YouTube Shorts|YouTube Shorts|YouTube Shorts|YouTube Shorts|YouTube Shorts
+X (Twitter)|X (Twitter)|X (Twitter)|X (Twitter)|X (Twitter)|X (Twitter)|X (Twitter)|X (Twitter)|X (Twitter)|X (Twitter)
+o|or|ou|ou|oder|или|或|または|o|또는
+año|year|ano|an|Jahr|год|年|年|anno|년
+Deutsch|Deutsch|Deutsch|Allemand|Deutsch|Немецкий|德语|ドイツ語|Tedesco|독일어
+English|English|Inglês|Anglais|Englisch|Английский|英语|英語|Inglese|영어
+Español|Spanish|Espanhol|Espagnol|Spanisch|Испанский|西班牙语|スペイン語|Spagnolo|스페인어
+Français|Français|Francês|Français|Französisch|Французский|法语|フランス語|Francese|프랑스어
+Italiano|Italian|Italiano|Italien|Italienisch|Итальянский|意大利语|イタリア語|Italiano|이탈리아어
+Português|Portuguese|Português|Portugais|Portugiesisch|Португальский|葡萄牙语|ポルトガル語|Portoghese|포르투갈어
+alemán|German|alemão|allemand|Deutsch|немецкий|德语|ドイツ語|tedesco|독일어
+chino simplificado|Simplified Chinese|chinês simplificado|chinois simplifié|Vereinfachtes Chinesisch|упрощённый китайский|简体中文|簡体字中国語|cinese semplificato|중국어 간체
+coreano|Korean|coreano|coréen|Koreanisch|корейский|韩语|韓国語|coreano|한국어
+francés|French|francês|français|Französisch|французский|法语|フランス語|francese|프랑스어
+inglés|English|inglês|anglais|Englisch|английский|英语|英語|inglese|영어
+italiano|Italian|italiano|italien|Italienisch|итальянский|意大利语|イタリア語|italiano|이탈리아어
+japonés|Japanese|japonês|japonais|Japanisch|японский|日语|日本語|giapponese|일본어
+portugués|Portuguese|português|portugais|Portugiesisch|португальский|葡萄牙语|ポルトガル語|portoghese|포르투갈어
+ruso|Russian|russo|russe|Russisch|русский|俄语|ロシア語|russo|러시아어
+GANCHO, DESARROLLO con tiempos y CIERRE con llamado a la acción|HOOK, DEVELOPMENT with timings and CLOSE with a call to action|GANCHO, DESENVOLVIMENTO com tempos e FECHAMENTO com chamada para ação|ACCROCHE, DÉVELOPPEMENT avec minutage et CONCLUSION avec appel à l’action|HOOK, ENTWICKLUNG mit Zeitangaben und ABSCHLUSS mit Handlungsaufforderung|ЗАЦЕПКА, РАЗВИТИЕ с таймингами и ФИНАЛ с призывом к действию|开场钩子、带时间点的发展部分，以及带行动号召的结尾|フック、タイミング付きの展開、行動喚起のクロージング|GANCIO, SVILUPPO con tempi e CHIUSURA con invito all’azione|훅, 타이밍이 있는 전개, 행동 유도 마무리
+GANCHO, INICIO, CONFLICTO, GIRO y FINAL, con personajes ficticios|HOOK, BEGINNING, CONFLICT, TWIST and ENDING, with fictional characters|GANCHO, INÍCIO, CONFLITO, REVIRAVOLTA e FINAL, com personagens fictícios|ACCROCHE, DÉBUT, CONFLIT, RETOURNEMENT et FIN, avec des personnages fictifs|HOOK, EINSTIEG, KONFLIKT, WENDUNG und ENDE, mit fiktiven Figuren|ЗАЦЕПКА, НАЧАЛО, КОНФЛИКТ, ПОВОРОТ и ФИНАЛ, с вымышленными персонажами|开场钩子、开端、冲突、转折和结局，使用虚构人物|フック、導入、対立、どんでん返し、結末（架空のキャラクター）|GANCIO, INIZIO, CONFLITTO, SVOLTA e FINALE, con personaggi fittizi|훅, 시작, 갈등, 반전, 결말 (가상의 인물)
+RESULTADO FINAL, QUÉ NECESITAS, PASOS numerados, ERROR COMÚN y CIERRE|FINAL RESULT, WHAT YOU NEED, numbered STEPS, COMMON MISTAKE and CLOSE|RESULTADO FINAL, O QUE VOCÊ PRECISA, PASSOS numerados, ERRO COMUM e FECHAMENTO|RÉSULTAT FINAL, CE DONT VOUS AVEZ BESOIN, ÉTAPES numérotées, ERREUR COURANTE et CONCLUSION|ENDERGEBNIS, WAS DU BRAUCHST, nummerierte SCHRITTE, HÄUFIGER FEHLER und ABSCHLUSS|ИТОГ, ЧТО ПОНАДОБИТСЯ, нумерованные ШАГИ, ЧАСТАЯ ОШИБКА и ФИНАЛ|最终结果、所需条件、编号步骤、常见错误和结尾|最終結果、必要なもの、番号付きステップ、よくあるミス、クロージング|RISULTATO FINALE, COSA TI SERVE, PASSI numerati, ERRORE COMUNE e CHIUSURA|최종 결과, 필요한 것, 번호 매긴 단계, 흔한 실수, 마무리
+Fijar|Pin|Fixar|Épingler|Anheften|Закрепить|置顶|ピン留め|Fissa|고정
+Quitar fijo|Unpin|Desafixar|Désépingler|Lösen|Открепить|取消置顶|ピン解除|Rimuovi fissaggio|고정 해제
+Chat con Nexus AI|Chat with Nexus AI|Chat com Nexus AI|Chat avec Nexus AI|Chat mit Nexus AI|Чат с Nexus AI|与 Nexus AI 聊天|Nexus AI とチャット|Chat con Nexus AI|Nexus AI 채팅
+Herramientas de IA|AI tools|Ferramentas de IA|Outils d’IA|KI-Tools|Инструменты ИИ|AI 工具|AI ツール|Strumenti di IA|AI 도구
+Análisis de YouTube|YouTube analysis|Análise do YouTube|Analyse YouTube|YouTube-Analyse|Анализ YouTube|YouTube 分析|YouTube 分析|Analisi di YouTube|YouTube 분석
+Creación de imágenes|Image creation|Criação de imagens|Création d’images|Bilderstellung|Создание изображений|图片创作|画像作成|Creazione di immagini|이미지 생성
+Enviar imágenes al chat|Send images to chat|Enviar imagens ao chat|Envoyer des images au chat|Bilder an den Chat senden|Отправка изображений в чат|向聊天发送图片|チャットに画像を送信|Invia immagini alla chat|채팅에 이미지 보내기
+Enviar documentos (PDF) al chat|Send documents (PDF) to chat|Enviar documentos (PDF) ao chat|Envoyer des documents (PDF) au chat|Dokumente (PDF) an den Chat senden|Отправка документов (PDF) в чат|向聊天发送文档（PDF）|チャットにドキュメント（PDF）を送信|Invia documenti (PDF) alla chat|채팅에 문서(PDF) 보내기
+Inicia sesión para seguir chateando y usar más funciones.|Sign in to keep chatting and use more features.|Entre para continuar conversando e usar mais funções.|Connectez-vous pour continuer à discuter et utiliser plus de fonctions.|Melde dich an, um weiter zu chatten und mehr Funktionen zu nutzen.|Войдите, чтобы продолжить общение и использовать больше функций.|登录后即可继续聊天并使用更多功能。|ログインして、チャットの続きやより多くの機能をご利用ください。|Accedi per continuare a chattare e usare più funzioni.|로그인하면 대화를 계속하고 더 많은 기능을 이용할 수 있습니다.
+Iniciar sesión|Sign in|Entrar|Se connecter|Anmelden|Войти|登录|ログイン|Accedi|로그인
+Acceso a NEXUS AI con chat de texto, herramientas de IA y análisis de YouTube, con límites semanales. Incluye imágenes y documentos con límite mensual.|Access to NEXUS AI with text chat, AI tools and YouTube analysis, with weekly limits. Includes images and documents with a monthly limit.|Acesso ao NEXUS AI com chat de texto, ferramentas de IA e análise de YouTube, com limites semanais. Inclui imagens e documentos com limite mensal.|Accès à NEXUS AI avec chat texte, outils d’IA et analyse YouTube, avec des limites hebdomadaires. Inclut images et documents avec une limite mensuelle.|Zugang zu NEXUS AI mit Textchat, KI-Tools und YouTube-Analyse, mit wöchentlichen Limits. Enthält Bilder und Dokumente mit monatlichem Limit.|Доступ к NEXUS AI: текстовый чат, инструменты ИИ и анализ YouTube, с недельными лимитами. Включает изображения и документы с месячным лимитом.|使用 NEXUS AI：文字聊天、AI 工具和 YouTube 分析，每周有使用上限。包含每月有上限的图片和文档。|NEXUS AIのテキストチャット、AIツール、YouTube分析を利用できます（週単位の上限あり）。画像とドキュメントは月単位の上限があります。|Accesso a NEXUS AI con chat di testo, strumenti di IA e analisi di YouTube, con limiti settimanali. Include immagini e documenti con limite mensile.|텍스트 채팅, AI 도구, YouTube 분석을 제공하는 NEXUS AI 이용(주간 한도). 이미지와 문서는 월간 한도가 있습니다.
+Más uso que Basic en chat, herramientas y YouTube, con límites semanales. Más imágenes y documentos por mes.|More usage than Basic in chat, tools and YouTube, with weekly limits. More images and documents per month.|Mais uso que o Basic em chat, ferramentas e YouTube, com limites semanais. Mais imagens e documentos por mês.|Plus d’usage que Basic pour le chat, les outils et YouTube, avec des limites hebdomadaires. Plus d’images et de documents par mois.|Mehr Nutzung als Basic bei Chat, Tools und YouTube, mit wöchentlichen Limits. Mehr Bilder und Dokumente pro Monat.|Больше возможностей, чем в Basic, для чата, инструментов и YouTube, с недельными лимитами. Больше изображений и документов в месяц.|聊天、工具和 YouTube 的用量高于 Basic，每周有使用上限。每月可用的图片和文档更多。|チャット、ツール、YouTubeでBasicより多く利用できます（週単位の上限あり）。画像とドキュメントも月により多く使えます。|Più utilizzo di Basic in chat, strumenti e YouTube, con limiti settimanali. Più immagini e documenti al mese.|채팅, 도구, YouTube를 Basic보다 많이 사용할 수 있습니다(주간 한도). 월간 이미지와 문서도 더 많습니다.
+El plan con más uso de NEXUS AI, con límites semanales y mensuales para chat, herramientas, YouTube, imágenes y documentos.|The plan with the most usage of NEXUS AI, with weekly and monthly limits for chat, tools, YouTube, images and documents.|O plano com mais uso do NEXUS AI, com limites semanais e mensais para chat, ferramentas, YouTube, imagens e documentos.|Le forfait le plus complet de NEXUS AI, avec des limites hebdomadaires et mensuelles pour le chat, les outils, YouTube, les images et les documents.|Der Tarif mit der meisten Nutzung von NEXUS AI, mit wöchentlichen und monatlichen Limits für Chat, Tools, YouTube, Bilder und Dokumente.|Тариф с максимальным использованием NEXUS AI: недельные и месячные лимиты для чата, инструментов, YouTube, изображений и документов.|NEXUS AI 用量最高的套餐，聊天、工具、YouTube、图片和文档均有每周和每月上限。|NEXUS AIで最も多く使えるプラン。チャット、ツール、YouTube、画像、ドキュメントに週単位と月単位の上限があります。|Il piano con più utilizzo di NEXUS AI, con limiti settimanali e mensili per chat, strumenti, YouTube, immagini e documenti.|NEXUS AI에서 가장 많이 사용할 수 있는 요금제. 채팅, 도구, YouTube, 이미지, 문서에 주간 및 월간 한도가 있습니다.
+Cerrar|Close|Fechar|Fermer|Schließen|Закрыть|关闭|閉じる|Chiudi|닫기`;
 const TR={};TRS.split('\n').forEach(l=>{const p=l.split('|');TR[p[0]]=p.slice(1)});
 const KEY='gz.v1';
 const LANGS=[['es','Español','español'],['en','English','inglés'],['pt','Português','portugués'],['fr','Français','francés'],['de','Deutsch','alemán'],['ru','Русский','ruso'],['zh','中文','chino simplificado'],['ja','日本語','japonés'],['it','Italiano','italiano'],['ko','한국어','coreano']];
@@ -306,9 +466,9 @@ function md(t){
 const PLANS=[
  {id:'invitado',name:'Invitado',price:0,lim:{chat:1500,tool:0,yt:0,img:0,chimg:0,chdoc:0}},
  {id:'gratis',name:'Gratis',price:0,lim:{chat:20000,tool:5,yt:2,img:1,chimg:0,chdoc:0}},
- {id:'basic',name:'Basic',price:5.99,lim:{chat:60000,tool:30,yt:10,img:20,chimg:30,chdoc:20}},
- {id:'pro',name:'Pro',price:14.99,lim:{chat:150000,tool:100,yt:30,img:80,chimg:100,chdoc:80}},
- {id:'ultra',name:'Ultra MAX',price:19.99,lim:{chat:400000,tool:300,yt:80,img:250,chimg:250,chdoc:200}}
+ {id:'basic',name:'Basic',price:5.99,year:48.99,desc:'Acceso a NEXUS AI con chat de texto, herramientas de IA y análisis de YouTube, con límites semanales. Incluye imágenes y documentos con límite mensual.',lim:{chat:60000,tool:30,yt:10,img:20,chimg:30,chdoc:20}},
+ {id:'pro',name:'Pro',price:14.99,year:148.99,desc:'Más uso que Basic en chat, herramientas y YouTube, con límites semanales. Más imágenes y documentos por mes.',lim:{chat:150000,tool:100,yt:30,img:80,chimg:100,chdoc:80}},
+ {id:'ultra',name:'Ultra MAX',price:19.99,year:199.99,desc:'El plan con más uso de NEXUS AI, con límites semanales y mensuales para chat, herramientas, YouTube, imágenes y documentos.',lim:{chat:400000,tool:300,yt:80,img:250,chimg:250,chdoc:200}}
 ];
 const LIMTXT={chat:'chat (esta semana, en palabras)',tool:'herramientas (esta semana)',yt:'YouTube (esta semana)',img:'imágenes (este mes)',chimg:'imágenes al chat (este mes)',chdoc:'documentos al chat (este mes)'};
 const FEAT={chat:'Chat con Nexus AI',tool:'Herramientas de IA',yt:'Análisis de YouTube',img:'Creación de imágenes',chimg:'Enviar imágenes al chat',chdoc:'Enviar documentos (PDF) al chat'};
@@ -347,7 +507,14 @@ const TOOLS=[
  {id:'bio',cat:'Marca',name:'Biografía y nombre de perfil',desc:'Bios y nombres para tu perfil.',fields:[area('¿A qué te dedicas?'),sel('plat','Plataforma',NETS),FT],task:v=>'Escribe 5 biografías para '+v.plat+', tono '+v.tono+', y 8 nombres de usuario para: '+v.tema},
  {id:'respuestas',cat:'Marca',name:'Respuestas a mensajes',desc:'Responde comentarios y mensajes.',fields:[area('Mensaje que recibiste'),FT],task:v=>'Escribe 3 respuestas, tono '+v.tono+', sin inventar precios ni plazos (usa [corchetes]), para: '+v.tema},
  {id:'publicaciones',cat:'Marca',name:'Publicaciones y anuncios',desc:'Textos para publicar o promocionar.',fields:[area('Tema'),sel('fmt','Formato',['Publicación','Anuncio']),sel('plat','Plataforma',NETS),FT],task:v=>'Escribe 3 variantes de '+v.fmt+' para '+v.plat+', tono '+v.tono+', sin inventar testimonios ni resultados: '+v.tema},
- {id:'historiamarca',cat:'Marca',name:'Historia de mi marca',desc:'Tu historia en video, perfil y post.',fields:[area('Quién eres y por qué empezaste'),FT],task:v=>'Escribe la historia de marca (video de 30 segundos, "sobre mí" y post), tono '+v.tono+', usando solo estos datos: '+v.tema}
+ {id:'historiamarca',cat:'Marca',name:'Historia de mi marca',desc:'Tu historia en video, perfil y post.',fields:[area('Quién eres y por qué empezaste'),FT],task:v=>'Escribe la historia de marca (video de 30 segundos, "sobre mí" y post), tono '+v.tono+', usando solo estos datos: '+v.tema},
+ {id:'ugc',cat:'Guiones',name:'Guion de anuncio UGC',desc:'Anuncio estilo persona real para vender un producto.',fields:[area('Producto y para quién es'),sel('dur','Duración',['15 segundos','30 segundos','1 minuto'],'30 segundos'),FT],task:v=>'Escribe un guion de anuncio estilo UGC (una persona real habla a cámara) de '+v.dur+', tono '+v.tono+'. Estructura: GANCHO con el problema, PRODUCTO, máximo 3 BENEFICIOS reales, DEMOSTRACIÓN y LLAMADO A LA ACCIÓN. Sin promesas garantizadas ni testimonios inventados; usa [corchetes] para lo que se ve. Producto y público: '+v.tema},
+ {id:'traducir',cat:'Guiones',name:'Traducir y adaptar un guion',desc:'Tu guion en otro idioma, natural y no literal.',fields:[area('Tu texto o guion'),sel('idioma','Idioma de destino',['Español','English','Português','Français','Deutsch','Italiano','Русский','中文','日本語','한국어']),FT],task:v=>'Traduce y adapta este guion a '+v.idioma+', tono '+v.tono+'. Que suene natural para hablantes de ese idioma (no literal), conserva la estructura, los tiempos y lo que va entre [corchetes]. Guion: '+v.tema},
+ {id:'reciclar',cat:'Contenido',name:'De video largo a cortos',desc:'Saca varias ideas de videos cortos de un guion largo.',fields:[area('Pega aquí tu guion o la transcripción'),sel('cant','Cantidad de cortos',['3','5','7'],'5')],task:v=>'De este guion o transcripción saca '+v.cant+' videos cortos de 30 a 60 segundos. Para cada uno: título, GANCHO, el fragmento o idea que se usa y cierre. Guion: '+v.tema},
+ {id:'seo',cat:'Contenido',name:'Palabras clave y SEO',desc:'Título, descripción y etiquetas para que te encuentren.',fields:[area('Tema de tu video'),sel('plat','Plataforma',['YouTube','TikTok','Instagram','Facebook'])],task:v=>'Para '+v.plat+', propón 10 palabras clave (de más a menos específicas), 3 títulos con la palabra clave principal, una descripción de 3 líneas y 10 etiquetas. No inventes cifras de búsquedas. Tema: '+v.tema},
+ {id:'hilo',cat:'Contenido',name:'Hilos y publicaciones largas',desc:'Un tema convertido en un hilo fácil de leer.',fields:[area('Tema'),sel('plat','Plataforma',['X (Twitter)','Facebook','LinkedIn','Instagram']),FT],task:v=>'Escribe un hilo de 7 partes para '+v.plat+', tono '+v.tono+': primera parte con gancho, partes cortas y claras, y cierre con llamado a la acción. Tema: '+v.tema},
+ {id:'whatsapp',cat:'Marca',name:'Mensajes de venta por WhatsApp',desc:'Mensajes cortos y naturales para vender sin presionar.',fields:[area('Producto o servicio'),sel('obj','Objetivo',['Primer contacto','Seguimiento','Cerrar la venta','Recuperar un cliente']),FT],task:v=>'Escribe 3 mensajes cortos de WhatsApp, tono '+v.tono+', con objetivo: '+v.obj+'. Sin presionar, sin inventar precios, plazos ni ofertas (usa [corchetes]). Producto o servicio: '+v.tema},
+ {id:'correo',cat:'Marca',name:'Correo profesional o de venta',desc:'Un correo claro, educado y listo para enviar.',fields:[area('¿Qué quieres decir y a quién?'),sel('obj','Objetivo',['Presentarme','Vender','Dar seguimiento','Pedir una colaboración']),FT],task:v=>'Escribe un correo con asunto, saludo, cuerpo breve y despedida, tono '+v.tono+', con objetivo: '+v.obj+'. No inventes datos (usa [corchetes]). Detalle: '+v.tema}
 ];
 const CATS=['Guiones','Ganchos','Contenido','Visual','Marca'];
 
@@ -384,8 +551,9 @@ function toggleMic(){
   try{REC.start();recOn=true;render()}catch(err){recOn=false;toast(T('No se pudo usar el micrófono. Intenta otra vez.'))}
 }
 const chatTitle=m=>{const f=(m||[]).find(x=>x.role==='user'&&x.content);return f?f.content.replace(/\s+/g,' ').trim().slice(0,40):T('Nuevo chat')};
-function archiveChat(){if(!S.chat.length)return;const id=S.chatId||String(Date.now());S.convs=[{id,title:chatTitle(S.chat),ts:Date.now(),m:S.chat.slice(-40)}].concat((S.convs||[]).filter(c=>c.id!==id)).slice(0,20)}
-function chatsPanel(){const cur=S.chat.length?'<div class="kv"><span>'+esc(chatTitle(S.chat))+'</span><b>'+T('Actual')+'</b></div>':'';const rows=(S.convs||[]).map(c=>'<div class="kv"><button class="link" data-act="openchat" data-id="'+esc(c.id)+'">'+esc(c.title)+'</button><button class="link" data-act="delchat" data-id="'+esc(c.id)+'">'+T('Borrar')+'</button></div>').join('');return '<div class="card"><h3>'+T('Chats guardados')+'</h3>'+cur+(rows||(!cur?'<p class="muted">'+T('Aún no tienes chats guardados.')+'</p>':''))+'</div>'}
+function archiveChat(){if(!S.chat.length)return;const id=S.chatId||String(Date.now());S.convs=[{id,title:chatTitle(S.chat),ts:Date.now(),pin:!!S.chatPin,m:S.chat.slice(-40)}].concat((S.convs||[]).filter(c=>c.id!==id)).slice(0,20)}
+function convList(){const cur=S.chat.length?[{id:S.chatId,title:chatTitle(S.chat),ts:S.chatTs||Date.now(),pin:!!S.chatPin,current:true}]:[];const all=(S.convs||[]).map(c=>Object.assign({current:false},c));return cur.concat(all).sort((a,b)=>(!!b.pin-!!a.pin)||(b.ts-a.ts))}
+function chatsPanel(){const all=convList();const row=c=>'<div class="crow'+(c.current?' cur':'')+'"><button class="link ctitle" data-act="'+(c.current?'togglechats':'openchat')+'" data-id="'+esc(c.id)+'">'+(c.pin?'📌 ':'')+esc(c.title)+'</button><span class="cacts"><button class="link" data-act="pinchat" data-id="'+esc(c.id)+'">'+T(c.pin?'Quitar fijo':'Fijar')+'</button>'+(c.current?'':'<button class="link" data-act="delchat" data-id="'+esc(c.id)+'">'+T('Borrar')+'</button>')+'</span></div>';const pinned=all.filter(c=>c.pin).map(row).join('');const rec=all.filter(c=>!c.pin).map(row).join('');const conn='<div class="sec"><h4>'+T('Conectores')+'</h4><div class="crow"><span>YouTube</span><span class="muted">'+T('Conectado')+'</span></div><div class="crow"><span>Gmail</span><span class="muted">'+T('Próximamente')+'</span></div></div>';return '<div class="panelhead"><h3>'+T('Mis chats')+'</h3><button class="link" data-act="togglechats" aria-label="'+T('Cerrar')+'">×</button></div>'+conn+'<div class="sec"><h4>'+T('Fijados')+'</h4>'+(pinned||'<p class="muted">'+T('Nada aquí todavía.')+'</p>')+'</div><div class="sec"><h4>'+T('Recientes')+'</h4>'+(rec||'<p class="muted">'+T('Aún no tienes chats guardados.')+'</p>')+'</div>'}
 const wordsOf=t=>Math.max(1,(t||'').split(/\s+/).filter(Boolean).length);
 const attKind=a=>a&&a.blob&&a.blob.type==='application/pdf'?'chdoc':'chimg';
 const limitBox=()=>{const g=window.NXH&&window.NXH.guest;return '<div class="banner">'+T(g?'Inicia sesión para seguir chateando y usar más funciones.':'Llegaste al límite de tu plan. Se restablece pronto.')+' <button class="btn sm" data-act="'+(g?'upgrade':'go')+'" data-id="planes">'+T(g?'Iniciar sesión':'Ver planes')+'</button></div>'};
@@ -408,16 +576,15 @@ const errText=e=>(e&&e.msg?'['+e.msg+'] ':'')+T(e&&e.code==='quota'?'Se alcanzó
 const opts=(list,val)=>list.map(o=>'<option value="'+esc(o)+'"'+(o===val?' selected':'')+'>'+esc(T(o))+'</option>').join('');
 const head=(title,back)=>(back?'<button class="back" data-act="go" data-id="'+back+'">‹ '+T('Volver')+'</button>':'')+'<h1>'+esc(title)+'</h1>';
 const stopBtn=()=>'<button class="btn sm" type="button" data-act="stop">'+T('Detener')+'</button>';
-function greeting(){const h=new Date().getHours();const g=h<5?'¿Trasnochando?':h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';const n=S.settings.name||(ACC&&ACC.name?ACC.name.split(' ')[0]:'');return h<5?T(g)+(n?' '+n:''):T(g)+(n?', '+n:'')}
+function greeting(){const n=S.settings.name||(ACC&&ACC.name?ACC.name.split(' ')[0]:'');return T('Bienvenido')+(n?', '+n:'')}
 function bubbles(){return S.chat.map((m,i)=>'<div class="msg '+(m.role==='user'?'me':'bot')+'">'+(m.img?'<span class="pill">'+esc(m.img)+'</span>':'')+'<div class="out">'+(m.content?md(m.content):'<span class="muted">'+T('Pensando…')+'</span>')+'</div>'+(m.role==='assistant'&&m.content?'<button class="link" data-act="copy-msg" data-id="'+i+'">'+T('Copiar')+'</button>':'')+'</div>').join('')}
 const VIEWS={
  chat(){
-  let h='<header class="top"><b class="brand">'+T('Chat Nexus AI')+'</b><span class="row2"><select id="lang" aria-label="'+T('Idioma')+'">'+LANGS.map(l=>'<option value="'+l[0]+'"'+(l[0]===S.lang?' selected':'')+'>'+l[1]+'</option>').join('')+'</select>'+'<button class="btn sm" data-act="togglechats">'+T('Chats')+'</button>'+(S.chat.length?'<button class="btn sm" data-act="newchat">'+T('Nuevo chat')+'</button>':'')+'</span></header>';
-  if(st.showList)h+=chatsPanel();
+  let h='<header class="top"><span class="row2"><button class="btn sm ham" data-act="togglechats" aria-label="'+T('Chats')+'">'+ICON_MENU+'</button><b class="brand">'+T('Chat Nexus AI')+'</b></span><span class="row2"><select id="lang" aria-label="'+T('Idioma')+'">'+LANGS.map(l=>'<option value="'+l[0]+'"'+(l[0]===S.lang?' selected':'')+'>'+l[1]+'</option>').join('')+'</select>'+(S.chat.length?'<button class="btn sm" data-act="newchat">'+T('Nuevo chat')+'</button>':'')+'</span></header>';
   if(!S.chat.length)h+='<div class="hello"><h1>'+esc(greeting())+'</h1><p>'+T('¿Qué creamos hoy?')+'</p><div class="chips">'+['Dame 5 ideas de videos','Ayúdame a escribir un guion','¿Cómo vendo más?'].map(x=>'<button class="chip" data-act="suggest" data-id="'+esc(x)+'">'+T(x)+'</button>').join('')+'</div></div>';
   else h+='<div class="thread" id="thread">'+bubbles()+'</div>';
   h+='<div class="composer">'+(left('chat')?'':limitBox())+(st.att?'<div class="att"><span class="pill">'+esc(st.att.name)+'</span><button class="link" data-act="unattach">'+T('Quitar')+'</button></div>':'')+''+'<form data-form="chat"><button type="button" class="btn clipb" data-act="attach" aria-label="'+T('Adjuntar imagen')+'">+</button><button type="button" class="btn clipb" data-act="pick-doc" aria-label="'+T('Adjuntar documento')+'">'+ICON_DOC+'</button><button type="button" class="btn clipb'+(recOn?' primary':'')+'" data-act="mic" aria-label="'+T('Dictar')+'">'+ICON_MIC+'</button><input type="file" id="file" accept="image/*" hidden><textarea id="msg" rows="1" placeholder="'+T('Escribe tu mensaje')+'">'+esc(st.draft||'')+'</textarea>'+(st.busy?stopBtn():'<button class="btn primary" type="submit">'+T('Enviar')+'</button>')+'</form></div>';
-  return h;
+  return '<div class="chatgrid"><aside class="chatlist'+(st.showList?' open':'')+'">'+chatsPanel()+'</aside><section class="chatmain">'+h+'</section></div>';
  },
  crear(){
   return head(T('Herramientas'))+'<input id="search" type="search" placeholder="'+T('Busca una herramienta')+'" value="'+esc(st.q)+'"><div class="grid" id="grid">'+grid()+'</div>';
@@ -454,13 +621,13 @@ const VIEWS={
  },
   config(){
    const a=ACC||{},s=S.settings,p=plan();
-   return head(T('Configuración'),'perfil')+'<form class="card" data-form="profile"><label class="fld"><span>'+T('Apodo')+'</span><input id="pname" value="'+esc(s.name)+'" maxlength="30"></label><label class="fld"><span>'+T('Idioma')+'</span><select id="plang">'+LANGS.map(l=>'<option value="'+l[0]+'"'+(l[0]===S.lang?' selected':'')+'>'+l[1]+'</option>').join('')+'</select></label><label class="fld"><span>'+T('Tu nicho o negocio')+'</span><input id="pniche" value="'+esc(s.niche)+'"></label><label class="fld"><span>'+T('País de tu audiencia')+'</span><select id="pcountry">'+opts(['Neutro (toda Latinoamérica)','Ecuador','Colombia','México','Perú','Chile','Argentina','España','Brasil','France','Deutschland','United States'],s.country)+'</select></label><label class="fld"><span>'+T('Apariencia')+'</span><select id="ptheme">'+[['dark','Negro'],['blue','Azul y amarillo'],['light','Blanco']].map(x=>'<option value="'+x[0]+'"'+(S.theme===x[0]?' selected':'')+'>'+T(x[1])+'</option>').join('')+'</select></label><button class="btn primary full" type="submit">'+T('Guardar')+'</button></form>'+'<div class="card stack"><h3>'+T('Cuenta')+'</h3><button class="btn" data-act="logout">'+T('Cerrar sesión')+'</button><button class="btn" data-act="pause">'+T('Pausar cuenta temporalmente')+'</button><button class="btn danger" data-act="wipe">'+T('Eliminar cuenta permanentemente')+'</button><p class="note">'+T('Esto borra tu historial, chat y ajustes de Nexus AI.')+'</p></div><p class="note">'+T('La IA puede equivocarse. Revisa antes de publicar. No compartas contraseñas.')+'</p>'+'';
+   return head(T('Configuración'),'perfil')+'<form class="card" data-form="profile"><label class="fld"><span>'+T('Apodo')+'</span><input id="pname" value="'+esc(s.name)+'" maxlength="30"></label><label class="fld"><span>'+T('Idioma')+'</span><select id="plang">'+LANGS.map(l=>'<option value="'+l[0]+'"'+(l[0]===S.lang?' selected':'')+'>'+l[1]+'</option>').join('')+'</select></label><label class="fld"><span>'+T('Tu nicho o negocio')+'</span><input id="pniche" value="'+esc(s.niche)+'"></label><label class="fld"><span>'+T('País de tu audiencia')+'</span><select id="pcountry">'+opts(['Neutro (toda Latinoamérica)','Ecuador','Colombia','México','Perú','Chile','Argentina','España','Brasil','France','Deutschland','United States'],s.country)+'</select></label><label class="fld"><span>'+T('Apariencia')+'</span><select id="ptheme">'+[['dark','Negro'],['light','Blanco'],['navy','Azul marino'],['blue','Azul y amarillo'],['goldblack','Negro y dorado'],['coffee','Café dorado'],['greenblack','Verde y negro'],['greenwhite','Verde y blanco'],['graphite','Grafito'],['violet','Violeta'],['redblack','Rojo y negro'],['teal','Turquesa']].map(x=>'<option value="'+x[0]+'"'+(S.theme===x[0]?' selected':'')+'>'+T(x[1])+'</option>').join('')+'</select></label><button class="btn primary full" type="submit">'+T('Guardar')+'</button></form>'+'<div class="card stack"><h3>'+T('Cuenta')+'</h3><button class="btn" data-act="logout">'+T('Cerrar sesión')+'</button><button class="btn" data-act="pause">'+T('Pausar cuenta temporalmente')+'</button><button class="btn danger" data-act="wipe">'+T('Eliminar cuenta permanentemente')+'</button><p class="note">'+T('Esto borra tu historial, chat y ajustes de Nexus AI.')+'</p></div><div class="card conn"><h3>'+T('Conectores')+'</h3><div class="vid"><b>YouTube</b><span class="muted">'+T('Conectado: datos públicos de YouTube para buscar y analizar.')+'</span></div><div class="vid"><b>Gmail</b><span class="muted">'+T('Próximamente: conecta tu correo con tu permiso para usarlo en tus tareas.')+'</span><button class="btn sm" disabled>'+T('Próximamente')+'</button></div></div><p class="note">'+T('La IA puede equivocarse. Revisa antes de publicar. No compartas contraseñas.')+'</p>'+'';
   },
  historial(){
   return head(T('Historial'),'perfil')+(S.hist.length?S.hist.map(x=>{const t=TOOLS.find(y=>y.id===x.tool);return'<details class="card"><summary><b>'+esc(x.title||'')+'</b><span class="muted"> · '+esc(T(t?t.name:'Guiones'))+'</span></summary><div class="out">'+md(x.text)+'</div><div class="chips"><button class="btn sm" data-act="copy-h" data-id="'+esc(x.id)+'">'+T('Copiar')+'</button><button class="btn sm" data-act="del-h" data-id="'+esc(x.id)+'">'+T('Eliminar')+'</button></div></details>'}).join(''):'<p class="muted">'+T('Aún no has creado nada')+'</p>');
  },
  planes(){
-  return head(T('Planes'),'perfil')+'<div class="banner">'+T('Todavía no se cobra nada. Los pagos aún no están conectados.')+'</div>'+PLANS.filter(p=>p.id!=='invitado').map(p=>{const on=plan().id===p.id;return'<div class="card'+(on?' on':'')+'"><div class="top"><h3>'+T(p.name)+'</h3><b class="price">'+(p.price?'US$'+p.price.toFixed(2)+' / '+T('mes'):'US$0')+'</b></div><ul>'+featsHTML(p)+'</ul>'+(on?'<span class="pill">'+T('Plan actual')+'</span>':OWNER?'<button class="btn full" data-act="testplan" data-id="'+p.id+'">'+T('Probar como dueño')+'</button>':p.price?'<button class="btn primary full" data-act="interest" data-id="'+p.id+'">'+T(S.interest===p.id?'Anotado':'Me interesa')+'</button>':'')+'</div>'}).join('');
+  return head(T('Planes'),'perfil')+'<div class="banner">'+T('Todavía no se cobra nada. Los pagos aún no están conectados.')+'</div>'+PLANS.filter(p=>p.id!=='invitado').map(p=>{const on=plan().id===p.id;return'<div class="card'+(on?' on':'')+'"><div class="top"><h3>'+T(p.name)+'</h3><b class="price">'+(p.price?'US$'+p.price.toFixed(2)+' / '+T('mes'):'US$0')+'</b>'+(p.year?'<small class="muted">'+T('o')+' US$'+p.year.toFixed(2)+' / '+T('año')+'</small>':'')+'</div>'+(p.desc?'<p class="muted">'+T(p.desc)+'</p>':'')+'<ul>'+featsHTML(p)+'</ul>'+(on?'<span class="pill">'+T('Plan actual')+'</span>':OWNER?'<button class="btn full" data-act="testplan" data-id="'+p.id+'">'+T('Probar como dueño')+'</button>':p.price?'<button class="btn primary full" data-act="interest" data-id="'+p.id+'">'+T(S.interest===p.id?'Anotado':'Me interesa')+'</button>':'')+'</div>'}).join('');
  }
 };
 function grid(){const q=st.q.toLowerCase();
@@ -473,6 +640,7 @@ function resHTML(r){if(!r)return'';return'<div class="card"><h3>'+T('Resultado')
 const SV=(d,f)=>'<svg viewBox="0 0 24 24" width="22" height="22" '+(f?'':'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ')+'aria-hidden="true">'+d+'</svg>';
 const ICON_DOC=SV('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>');
 const ICON_MIC=SV('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>');
+const ICON_MENU=SV('<path d="M4 6h16M4 12h16M4 18h16"/>');
 const ICONS={chat:SV('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),crear:SV('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),imagen:SV('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'),youtube:SV('<rect x="2" y="5" width="20" height="14" rx="4" fill="#FF0000"/><path d="M10 9l5 3-5 3z" fill="#FFFFFF"/>',true),perfil:SV('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),config:SV('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')};
 function render(){
   document.documentElement.lang=S.lang;
@@ -482,7 +650,7 @@ function render(){
   $('#app').innerHTML=VIEWS[st.view]();
   $('#app').className=st.view==='chat'?'chatv':'';
   const cur={tool:'crear',historial:'perfil',planes:'perfil'}[st.view]||st.view;
-  $('#nav').innerHTML='<b class="logo">Nexus AI</b>'+[['chat','Chat'],['crear','Herramientas'],['imagen','Imagen'],['youtube','YouTube'],['perfil','Perfil'],['config','Configuración']].map(n=>'<button data-act="go" data-id="'+n[0]+'"'+(cur===n[0]?' aria-current="page"':'')+'><span aria-hidden="true">'+ICONS[n[0]]+'</span>'+T(n[1])+'</button>').join('');
+  $('#nav').innerHTML='<b class="logo">Nexus AI</b><div class="sbtop"><button class="btn" data-act="newchat">+ '+T('Nuevo chat')+'</button></div>'+[['chat','Chat'],['crear','Herramientas'],['imagen','Imagen'],['youtube','YouTube'],['perfil','Perfil'],['config','Ajustes']].map(n=>'<button data-act="go" data-id="'+n[0]+'"'+(cur===n[0]?' aria-current="page"':'')+'><span aria-hidden="true">'+ICONS[n[0]]+'</span>'+T(n[1])+'</button>').join('');
   if(st.view==='chat'){const th=$('#thread');if(th)th.scrollTop=th.scrollHeight}
   if(st.view==='imagen'&&st.ed)draw();
 }
@@ -500,6 +668,7 @@ async function sendChat(text){
   const hist=S.chat.filter(m=>m.content).slice(-12);S.chat.push(user,bot);
   const msgs=hist.concat(user).map(m=>({role:m.role,content:m.content}));
   while(msgs[0].role!=='user')msgs.shift();
+  const lastM=msgs[msgs.length-1];if(lastM!==msgs[0])lastM.content='[Idioma obligatorio: responde solo en '+langName()+', aunque el usuario escriba en otro idioma.] '+lastM.content;
   msgs[0].content='[Eres el asistente Nexus AI. '+context()+' Si te piden crear una imagen, indica que use la sección Imagen. Si preguntan cómo usar Nexus AI, explica sus secciones: Chat, Crear (herramientas), Imagen, YouTube y Perfil.]\n\n'+msgs[0].content;
   const chat=S.chat;
   const paint=()=>{if(st.view==='chat'&&S.chat===chat){const th=$('#thread');if(th){th.innerHTML=bubbles();th.scrollTop=th.scrollHeight}}};
@@ -683,10 +852,11 @@ const ACT={
  go:id=>go(id),open:id=>{st.tool=id;go('tool')},cat:id=>{st.cat=id;render()},
  stop:()=>{if(st.busy)st.busy.abort()},
  suggest:id=>sendChat(T(id)),
- newchat:()=>{if(st.busy)st.busy.abort();archiveChat();S.chat=[];S.chatId=String(Date.now());S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
+ newchat:()=>{if(st.busy)st.busy.abort();archiveChat();S.chat=[];S.chatId=String(Date.now());S.chatPin=false;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
   'mic':()=>toggleMic(),
   'togglechats':()=>{st.showList=!st.showList;render()},
-  'openchat':id=>{if(st.busy)st.busy.abort();const c=(S.convs||[]).find(x=>x.id===id);if(!c)return;archiveChat();S.convs=(S.convs||[]).filter(x=>x.id!==id);S.chat=c.m;S.chatId=c.id;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
+  'pinchat':id=>{if(id===S.chatId){S.chatPin=!S.chatPin}else{const c=(S.convs||[]).find(x=>x.id===id);if(c)c.pin=!c.pin}persist();saveChat();render()},
+  'openchat':id=>{if(st.busy)st.busy.abort();const c=(S.convs||[]).find(x=>x.id===id);if(!c)return;archiveChat();S.convs=(S.convs||[]).filter(x=>x.id!==id);S.chat=c.m;S.chatId=c.id;S.chatPin=!!c.pin;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
   'delchat':id=>{S.convs=(S.convs||[]).filter(x=>x.id!==id);persist();saveChat();render()},
  attach:()=>{if(COMING_SOON){toast(T('Por el momento no está disponible. Muy pronto estará disponible.'));return}if(!plan().lim.chimg){toast(T('Enviar imágenes está disponible en los planes de pago.'));return}if(!canImg){toast(T('Esta vista no permite enviar imágenes.'));return}if(!left('chimg')){toast(T('Llegaste al límite de hoy de tu plan.'));return}st.menu=!st.menu;render()},
  'upgrade':()=>window.NXH.upgrade(),
