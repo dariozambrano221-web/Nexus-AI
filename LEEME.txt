@@ -1,9 +1,12 @@
-NEXUS AI - VERSIÓN 24
+NEXUS AI - VERSIÓN 26
 
 Cambios
-1. Logos oficiales de Google Gmail y Google Drive (del paquete oficial de Google Workspace).
-2. Nuevo icono de enchufe con cable largo al lado de "Conectores / Plugins".
+1. Los iconos de YouTube, Gmail y Google Drive ahora están sobre fondo negro (sin cuadro blanco).
+2. El icono de YouTube es el oficial (solo la caja roja con el triángulo, sin la palabra).
+3. El botón "+" del chat abre directamente la galería para elegir una imagen.
+   Antes solo cambiaba un menú que no existía, por eso no respondía.
+4. Enviar documentos PDF sigue igual.
 
-Pendiente
-- Logo oficial de YouTube (sigue aproximado; sube el archivo oficial para reemplazarlo).
-- Las conexiones de Gmail y Drive siguen durando solo lo que dura el permiso de Google.
+Límites por plan
+- Enviar imágenes al chat: planes Basic, Pro y Ultra MAX (el plan Gratis no lo incluye).
+- Enviar documentos PDF: planes de pago.
