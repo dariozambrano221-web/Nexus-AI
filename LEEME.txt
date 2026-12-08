@@ -19,3 +19,10 @@ Nexus AI v27
 Nexus AI v28
 - El cuadradito de dictado ahora tiene un anillo y un cuadrado del color de acento del diseño, para que se vea en cada tema.
 - La caja de texto crece en alto mientras dictas y mientras escribes, hasta unas 8 líneas.
+
+Nexus AI v29
+- Plan gratis: 2 documentos leídos (PDF o Word) y 2 documentos creados (PDF o Word) cada 5 horas.
+- Planes de pago: documentos por mes (Basic 20, Pro 80, Ultra MAX 200).
+- Botones Descargar PDF y Descargar Word debajo de las respuestas con documento.
+- Word se descarga como .doc (HTML que Word abre). Verifica en tu teléfono cuántas hojas ocupa.
+- Las librerías (jsPDF y mammoth) se cargan desde CDN solo cuando se usan. Requieren internet.
