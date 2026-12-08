@@ -28,7 +28,7 @@ textarea{min-height:80px;resize:vertical}.fld{display:flex;flex-direction:column
 .thread{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:100%;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.msg.me{align-self:flex-end;background:var(--soft)}.msg.bot{align-self:stretch;background:none;border:0;padding:4px 0}
 .out{overflow-wrap:anywhere}.out p{margin:0 0 7px}.out p:last-child{margin:0}.out ul{margin:0 0 7px;padding-left:19px}
-.composer{display:flex;flex-direction:column;gap:6px}.composer form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:10px 12px}.composer form .primary{margin-left:auto}.composer textarea{order:-1;flex:1 1 100%;width:100%;min-height:24px;height:auto;border:0;background:transparent;padding:6px 4px;resize:none;overflow-y:auto}.att{display:flex;gap:8px;align-items:center}
+.composer{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%;max-width:100%}.composer form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:10px 12px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}.chatmain,.chatgrid>section{min-width:0;max-width:100%}.sendbtn{width:44px;min-width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}.sendbtn svg{width:20px;height:20px;display:block}.composer form .primary{margin-left:auto}.composer textarea{order:-1;flex:1 1 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:24px;height:auto;border:0;background:transparent;padding:6px 4px;resize:none;overflow-y:auto}.att{display:flex;gap:8px;align-items:center}
 .pill{display:inline-block;background:var(--soft);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;align-self:flex-start;max-width:100%;overflow-wrap:anywhere}
 .banner{background:var(--goldbg);color:var(--gold);border-radius:12px;padding:10px 12px;font-weight:600;font-size:13.5px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .art{width:100%;max-height:65vh;object-fit:contain;border-radius:10px}
@@ -141,6 +141,8 @@ Buenas noches|Good evening|Boa noite|Bonsoir|Guten Abend|Добрый вечер
 ¿Qué creamos hoy?|What are we creating today?|O que vamos criar hoje?|Que créons-nous aujourd’hui ?|Was erschaffen wir heute?|Что создадим сегодня?|今天创作什么？|今日は何を作りますか？|Cosa creiamo oggi?|오늘은 무엇을 만들까요?
 Escribe tu mensaje|Type your message|Escreva sua mensagem|Écrivez votre message|Nachricht schreiben|Напишите сообщение|输入消息|メッセージを入力|Scrivi un messaggio|메시지를 입력하세요
 Enviar|Send|Enviar|Envoyer|Senden|Отправить|发送|送信|Invia|보내기
+Enviar mensaje|Send message|Enviar mensagem|Envoyer le message|Nachricht senden|Отправить сообщение|发送消息|メッセージを送信|Invia messaggio|메시지 보내기
+Descartar dictado|Discard dictation|Descartar ditado|Annuler la dictée|Diktat verwerfen|Отменить диктовку|放弃听写|听写を破棄|Annulla dettatura|받아쓰기 취소
 Adjuntar imagen|Attach image|Anexar imagem|Joindre une image|Bild anhängen|Прикрепить фото|添加图片|画像を添付|Allega immagine|이미지 첨부
 Nuevo chat|New chat|Novo chat|Nouveau chat|Neuer Chat|Новый чат|新对话|新しいチャット|Nuova chat|새 채팅
 Pensando…|Thinking…|Pensando…|Réflexion…|Denke nach…|Думаю…|思考中…|考え中…|Sto pensando…|생각 중…
@@ -643,7 +645,7 @@ function used(k){return bucket(k).n[k]||0}
 const left=k=>Math.max(0,plan().lim[k]-used(k));
 function spend(k,c){const b=bucket(k);b.n[k]=(b.n[k]||0)+(c||1);persist();saveProfile()}
 const COMING_SOON=true;const ATTACH_ON=true;const IMAGE_ON=true;
-let REC=null,recOn=false,recBase='';
+let REC=null,recOn=false,recBase='',recOrig='',recCancel=false,recSend=false;
 const BCP={es:'es-419',en:'en-US',pt:'pt-BR',fr:'fr-FR',de:'de-DE',it:'it-IT',ru:'ru-RU',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR'};
 function toggleMic(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -651,9 +653,10 @@ function toggleMic(){
   if(recOn){if(REC)REC.stop();return}
   REC=new SR();REC.lang=BCP[S.lang]||'es-419';REC.continuous=true;REC.interimResults=true;
   const el=$('#msg');recBase=el?el.value:(st.draft||'');
+  recOrig=recBase;recCancel=false;recSend=false;
   if(recBase&&!/\s$/.test(recBase))recBase+=' ';
-  REC.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;const full=recBase+t;st.draft=full;const x=$('#msg');if(x)x.value=full};
-  REC.onend=()=>{recOn=false;render()};
+  REC.onresult=e=>{if(recCancel)return;let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;const full=recBase+t;st.draft=full;const x=$('#msg');if(x)x.value=full};
+  REC.onend=()=>{recOn=false;const go=recSend&&!recCancel;recSend=false;render();if(go){const v=(st.draft||'').trim();if(v)sendChat(v)}recCancel=false};
   REC.onerror=e=>{recOn=false;toast(T(e.error==='not-allowed'||e.error==='service-not-allowed'?'Permite el uso del micrófono en tu navegador.':'No se pudo usar el micrófono. Intenta otra vez.'))};
   try{REC.start();recOn=true;render()}catch(err){recOn=false;toast(T('No se pudo usar el micrófono. Intenta otra vez.'))}
 }
@@ -863,7 +866,7 @@ const VIEWS={
   h+=connBanner();
   if(!S.chat.length)h+='<div class="hello"><h1>'+esc(greeting())+'</h1><p>'+T('¿Qué creamos hoy?')+'</p><div class="chips">'+['Dame 5 ideas de videos','Ayúdame a escribir un guion','¿Cómo vendo más?'].map(x=>'<button class="chip" data-act="suggest" data-id="'+esc(x)+'">'+T(x)+'</button>').join('')+'</div></div>';
   else h+='<div class="thread" id="thread">'+bubbles()+'</div>';
-  h+='<div class="composer">'+(left('chat')?'':limitBox())+(st.att?'<div class="att"><span class="pill">'+esc(st.att.name)+'</span><button class="link" data-act="unattach">'+T('Quitar')+'</button></div>':'')+''+'<form data-form="chat"><button type="button" class="btn clipb" data-act="attach" aria-label="'+T('Adjuntar imagen')+'">+</button><button type="button" class="btn clipb" data-act="pick-doc" aria-label="'+T('Adjuntar documento')+'">'+ICON_DOC+'</button><button type="button" class="btn clipb'+(recOn?' primary':'')+'" data-act="mic" aria-label="'+T(recOn?'Detener dictado':'Dictar')+'">'+(recOn?ICON_STOP:ICON_MIC)+'</button><input type="file" id="file" accept="image/*" hidden><textarea id="msg" rows="1" placeholder="'+T('Escribe tu mensaje')+'">'+esc(st.draft||'')+'</textarea>'+(st.busy?'<button class="btn primary sendstop" type="button" data-act="stop" aria-label="'+T('Detener')+'">'+ICON_STOP+'</button>':'<button class="btn primary" type="submit">'+T('Enviar')+'</button>')+'</form></div>';
+  h+='<div class="composer">'+(left('chat')?'':limitBox())+(st.att?'<div class="att"><span class="pill">'+esc(st.att.name)+'</span><button class="link" data-act="unattach">'+T('Quitar')+'</button></div>':'')+''+'<form data-form="chat">'+(recOn?'<button type="button" class="btn clipb" data-act="rec-cancel" aria-label="'+T('Descartar dictado')+'">'+ICON_X+'</button>':'<button type="button" class="btn clipb" data-act="attach" aria-label="'+T('Adjuntar imagen')+'">+</button><button type="button" class="btn clipb" data-act="pick-doc" aria-label="'+T('Adjuntar documento')+'">'+ICON_DOC+'</button><button type="button" class="btn clipb" data-act="mic" aria-label="'+T('Dictar')+'">'+ICON_MIC+'</button>')+'<input type="file" id="file" accept="image/*" hidden><textarea id="msg" rows="1" placeholder="'+T('Escribe tu mensaje')+'">'+esc(st.draft||'')+'</textarea>'+(recOn?'<button type="button" class="btn clipb" data-act="mic" style="margin-left:auto" aria-label="'+T('Detener dictado')+'">'+ICON_STOP+'</button><button class="btn primary sendbtn" type="button" data-act="rec-send" style="margin-left:0" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>':(st.busy?'<button class="btn primary sendstop" type="button" data-act="stop" aria-label="'+T('Detener')+'">'+ICON_STOP+'</button>':'<button class="btn primary sendbtn" type="submit" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>'))+'</form></div>';
   return '<div class="chatgrid"><aside class="chatlist'+(st.showList?' open':'')+'">'+chatsPanel()+'</aside><section class="chatmain">'+h+'</section></div>';
  },
  crear(){
@@ -924,6 +927,8 @@ const ICON_DOC=SV('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 
 const ICON_PLUG='<svg viewBox="0 0 24 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M9.6 1.6v4M14.4 1.6v4"/><path d="M6.6 5.6h10.8v5.4a5.4 5.4 0 0 1-10.8 0z"/></g><path d="M8.2 15.4c-1.6 0.9-1.9 2.3-0.9 3.5s1.3 2.4-0.1 3.6c-1.2 1-1.4 2.3-0.3 3.4s1.2 2.3-0.4 3.5c-1 0.8-1.2 2-0.4 3.1"/></svg>';
 const ICON_STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>';
 const ICON_MIC=SV('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>');
+const ICON_UP=SV('<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>');
+const ICON_X=SV('<path d="M6 6l12 12M18 6L6 18"/>');
 const ICON_MENU=SV('<path d="M4 6h16M4 12h16M4 18h16"/>');
 const ICON_NEW=SV('<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/>');
 const ICON_DOTS=SV('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5" stroke-linecap="round"/>');
@@ -1143,6 +1148,8 @@ const ACT={
  suggest:id=>sendChat(T(id)),
  newchat:()=>{if(st.busy)st.busy.abort();archiveChat();S.chat=[];S.chatName=null;st.cmenu=false;st.docs=false;S.chatId=String(Date.now());S.chatPin=false;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
   'mic':()=>toggleMic(),
+  'rec-cancel':()=>{recCancel=true;st.draft=recOrig;const x=$('#msg');if(x)x.value=recOrig;if(REC&&recOn)REC.stop();recOn=false;render()},
+  'rec-send':()=>{recSend=true;if(REC&&recOn)REC.stop()},
   'togglechats':()=>{st.showList=!st.showList;render()},
   'chatmenu':()=>{st.cmenu=!st.cmenu;st.docs=false;render()},
  'docs':()=>{st.docs=!st.docs;st.cmenu=false;render()},

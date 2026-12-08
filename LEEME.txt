@@ -10,3 +10,8 @@ Cambios
 Límites por plan
 - Enviar imágenes al chat: planes Basic, Pro y Ultra MAX (el plan Gratis no lo incluye).
 - Enviar documentos PDF: planes de pago.
+
+Nexus AI v27
+- Dictado: al pulsar el micrófono aparecen X (descarta lo dictado), cuadrado (detiene) y flecha hacia arriba (envía). Ya no aparece la palabra "Enviar".
+- El compositor conserva su ancho y solo crece en alto al escribir o dictar.
+- Nota: la pantalla blanca y negra que aparece al dictar es la del sistema Android (Google/Samsung), no de la página; Nexus no puede cambiar sus colores. Pruébalo en tu teléfono y dime si aún aparece.
