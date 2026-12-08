@@ -1,22 +1,51 @@
-NEXUS AI - VERSION 19
+NEXUS AI - VERSIÓN 20
 
-CAMBIOS
-- Conector de Gmail en el panel de Conectores.
-  - Botón "Conectar": pide permiso para leer, redactar y enviar correos (gmail.readonly, gmail.compose, gmail.send).
-  - "Últimos correos": muestra en el chat los 10 correos más recientes (asunto y remitente).
-  - "Redactar correo": pide Para, Asunto y Mensaje. Después pregunta si enviar ahora. Aceptar envía el correo; Cancelar lo guarda como borrador en Gmail.
-- El envío siempre pide tu confirmación. Nexus no envía correos sin que lo decidas.
-- Los textos nuevos están traducidos a los 10 idiomas.
+Qué cambia en esta versión
 
-ANTES DE PROBAR
-1. En Google Cloud, en Acceso a los datos, deben estar guardados gmail.readonly, gmail.compose y gmail.send.
-2. La API de Gmail debe estar habilitada (ya lo está).
-3. Sube index.html a la raíz del repositorio Nexus-AI y espera un par de minutos. Luego recarga la app.
+1. Botón "Utilizar conector" en cada conector (YouTube, Gmail, Google Drive).
+   Abre una pantalla de chat dedicada a ese conector, con un aviso arriba
+   ("Conector: Gmail") y un botón para salir. Ahí le pides a Nexus lo que
+   quieres hacer, en tus palabras.
 
-LIMITACIONES
-- Al conectar, Google mostrará la advertencia de app no verificada. Es normal mientras la marca no esté aprobada.
-- Mientras la app esté sin verificar, solo pueden dar permiso hasta 100 usuarios.
-- La conexión no se guarda al recargar la página. Hay que volver a tocar Conectar.
-- Todavía no es un asistente: el chat no usa Gmail por su cuenta. Eso será la versión 20.
-- Antes de abrir Gmail a otros usuarios hay que actualizar la política de privacidad y las condiciones.
-- Esta versión no se probó en el celular. Revisa Conectar, Últimos correos y Redactar correo, y dime qué pasa.
+2. Nexus ahora usa las herramientas de cada conector:
+   - Gmail: buscar correos, leer un correo y preparar un correo nuevo.
+   - Google Drive: crear un documento de Google Docs con un contenido.
+   - YouTube: buscar videos.
+
+3. Correos con confirmación. Nexus NUNCA envía un correo por su cuenta.
+   Cuando prepara uno, aparece una tarjeta con Para, Asunto y Mensaje, y
+   los botones "Enviar ahora", "Guardar borrador" y "Cancelar".
+
+4. Ya no aparecen las ventanas emergentes del navegador para redactar
+   correos. La redacción se hace en el modo conector.
+
+5. Las conexiones de Gmail y Google Drive se guardan en este navegador
+   durante una hora (el tiempo que dura el permiso de Google). Si vuelves
+   a abrir la app dentro de ese tiempo, siguen conectadas. Al cerrar sesión
+   se borran.
+
+6. Todas las etiquetas nuevas están traducidas a los 10 idiomas de la app.
+
+Limitaciones que debes conocer
+
+- Google Drive (permiso drive.file) solo puede ver y modificar los
+  archivos que cree la propia app. No ve tus otros documentos.
+- Gmail y Drive siguen en modo de prueba de Google hasta completar la
+  verificación. Mientras tanto, solo pueden conectar las cuentas de
+  prueba autorizadas (máximo 100 usuarios para permisos sensibles).
+- Los permisos de Gmail son restringidos. Google exige una verificación
+  completa y, probablemente, una evaluación de seguridad antes de abrirlo
+  al público.
+- Antes de publicar Gmail, actualiza la política de privacidad y las
+  condiciones para describir el uso de los datos de Gmail.
+- Las respuestas con herramientas dependen de la IA de Google. Prueba cada
+  conector en el teléfono antes de darlo por bueno.
+
+Cómo probar
+
+1. Abre Conectores, conecta Gmail y pulsa "Utilizar conector".
+2. Escribe: "Lee mis últimos 5 correos".
+3. Escribe: "Redáctame un correo para [nombre] con [contenido]" y revisa
+   la tarjeta antes de pulsar "Enviar ahora".
+4. Prueba Google Drive: "Crea un documento con un resumen de este chat".
+5. Prueba YouTube: "Busca videos sobre ganchos virales".
