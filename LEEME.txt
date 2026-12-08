@@ -1,21 +1,31 @@
-NEXUS AI - versión 12 (para GitHub Pages)
+NEXUS AI - VERSIÓN 14
+=====================
 
-ANTES DE SUBIR: la clave de YouTube que estaba en index.html fue expuesta en GitHub.
-1. En Google Cloud > APIs y servicios > Credenciales, revoca o regenera la clave "YouTube Nexus".
-2. Crea una clave nueva, restringida a "YouTube Data API v3" y al referente https://dariozambrano221-web.github.io/*
-3. Pega la clave nueva en index.html, en la línea que dice youtubeKey:"PEGA_AQUI_TU_NUEVA_CLAVE_YOUTUBE".
-4. Restringe también la clave de Firebase (apiKey) al mismo dominio.
+ANTES DE PUBLICAR (OBLIGATORIO)
+-------------------------------
+1. La clave de YouTube que estaba en index.html quedó expuesta en GitHub.
+   Entra a Google Cloud > APIs y servicios > Credenciales.
+   Elimina o regenera la clave "YouTube Nexus".
+2. Crea una clave nueva, restringida a "YouTube Data API v3" y con
+   restricción de sitio web: dariozambrano221-web.github.io/*
+3. Pega la clave nueva en index.html, en la línea que dice
+   PEGA_AQUI_TU_NUEVA_CLAVE_YOUTUBE.
+4. Restringe también la clave de Firebase al mismo dominio.
 
-Cambios de la versión 12
-- Panel de chats: sección "Chats" encima de Fijados y Recientes.
-- Panel de chats: se abre deslizando desde el borde izquierdo hacia la derecha; se cierra deslizando de derecha a izquierda o tocando fuera.
-- Cuadro de escribir: crece mientras escribes (hasta 160 px).
-- Chat: las respuestas siguen el idioma elegido (instrucción de sistema).
-- Consumo: muestra usado / límite, disponible y cuánto falta para restablecerse (días, horas y minutos).
-- Invitado: 1500 palabras (lo que escribes y lo que responde Nexus). Al llegar al límite aparece el aviso para iniciar sesión con Google o con correo.
-- Perfil: apodo, y foto de perfil desde la galería (con opción de quitarla).
+CAMBIOS EN ESTA VERSIÓN
+-----------------------
+- Encabezado en una sola fila: a la izquierda, las 2 líneas (chats) y el
+  nombre; a la derecha, documentos (hoja), nuevo chat (hoja con lápiz) y
+  tres puntos (renombrar, fijar o eliminar chat).
+- El selector de idioma está ahora en Ajustes.
+- Deslizar desde el borde izquierdo abre "Mis chats"; deslizar de
+  derecha a izquierda lo cierra. Tocar fuera también lo cierra.
+- Perfil: botón "Cambiar foto" junto a tu nombre (y "Quitar foto" si ya
+  tienes una), además del botón de subir foto.
+- Adjuntar foto y documento PDF habilitados.
+- Cuadro de texto que crece a lo ancho y a lo alto mientras escribes.
 
-Pendiente
-- Los límites siguen en el navegador; deben validarse en el servidor antes de cobrar.
-- Pagos reales (PayPal + servidor) no incluidos.
-- Revisa las reglas de seguridad de Firestore antes de abrir la app al público.
+PUBLICAR
+--------
+Sube index.html reemplazando el archivo anterior en GitHub Pages.
+Espera 1-2 minutos y recarga la página sin caché.

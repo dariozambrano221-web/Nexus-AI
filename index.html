@@ -100,6 +100,9 @@ body{background:var(--bg)!important}
 .chatmain{flex:1;min-width:0}
 .bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--accent)}.use{margin:12px 0}img.avatar{object-fit:cover;padding:0}.grp{margin:0 0 4px;font-size:15px}#msg{resize:none;overflow-y:auto}
 .composer textarea:focus{outline:none}
+.chead{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;position:relative}.chead .hl{display:flex;align-items:center;gap:8px;min-width:0;flex:1}.chead .hr{display:flex;align-items:center;gap:6px;flex:none}.chead .ham{flex:none}.chead .brand{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.chead select{width:auto;padding:6px 8px;font-size:13px}
+html,body{touch-action:pan-y}.ico{padding:6px 8px;display:inline-flex;align-items:center}.ico svg{width:20px;height:20px}
+.pop{position:absolute;right:10px;top:58px;z-index:70;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:220px;box-shadow:0 8px 24px rgba(0,0,0,.4)}.cmenu{display:flex;flex-direction:column;gap:4px}.cmenu .danger{color:#ff8a8a}.docs{width:min(320px,90vw)}
 </style></head><body>
 <main id="app"></main><nav id="nav" hidden></nav><div id="toast" role="status" hidden></div>
 <script>
@@ -107,7 +110,7 @@ window.startNexus=function(){
 'use strict';
 const TRS=`Chat|Chat|Chat|Chat|Chat|Чат|聊天|チャット|Chat|채팅
 Crear|Create|Criar|Créer|Erstellen|Создать|创作|作成|Crea|만들기
-Imagen|Image|Imagem|Image|Bild|Картинка|图片|画像|Immagine|이미지
+Imagen|Image|Imagem|Image|Bild|Изображение|图片|画像|Immagine|이미지
 YouTube|YouTube|YouTube|YouTube|YouTube|YouTube|YouTube|YouTube|YouTube|YouTube
 Perfil|Profile|Perfil|Profil|Profil|Профиль|我的|プロフィール|Profilo|프로필
 Chat Nexus AI|Nexus AI Chat|Chat Nexus AI|Chat Nexus AI|Nexus AI Chat|Чат Nexus AI|Nexus AI 聊天|Nexus AI チャット|Chat Nexus AI|Nexus AI 채팅
@@ -447,6 +450,7 @@ Cerrar|Close|Fechar|Fermer|Schließen|Закрыть|关闭|閉じる|Chiudi|닫
 Basic_desc|Access to NEXUS AI with text chat, AI tools and YouTube analysis, with weekly limits. Includes images and documents with a monthly limit.|Acesso ao NEXUS AI com chat de texto, ferramentas de IA e análise de YouTube, com limites semanais. Inclui imagens e documentos com limite mensal.|Accès à NEXUS AI avec chat texte, outils d’IA et analyse YouTube, avec des limites hebdomadaires. Inclut images et documents avec une limite mensuelle.|Zugang zu NEXUS AI mit Textchat, KI-Tools und YouTube-Analyse, mit wöchentlichen Limits. Enthält Bilder und Dokumente mit monatlichem Limit.|Доступ к NEXUS AI: текстовый чат, инструменты ИИ и анализ YouTube, с недельными лимитами. Включает изображения и документы с месячным лимитом.|使用 NEXUS AI：文字聊天、AI 工具和 YouTube 分析，每周有使用上限。包含每月有上限的图片和文档。|NEXUS AIのテキストチャット、AIツール、YouTube分析を利用できます（週単位の上限あり）。画像とドキュメントは月単位の上限があります。|Accesso a NEXUS AI con chat di testo, strumenti di IA e analisi di YouTube, con limiti settimanali. Include immagini e documenti con limite mensile.|텍스트 채팅, AI 도구, YouTube 분석을 제공하는 NEXUS AI 이용(주간 한도). 이미지와 문서는 월간 한도가 있습니다.
 Pro_desc|More usage than Basic in chat, tools and YouTube, with weekly limits. More images and documents per month.|Mais uso que o Basic em chat, ferramentas e YouTube, com limites semanais. Mais imagens e documentos por mês.|Plus d’usage que Basic pour le chat, les outils et YouTube, avec des limites hebdomadaires. Plus d’images et de documents par mois.|Mehr Nutzung als Basic bei Chat, Tools und YouTube, mit wöchentlichen Limits. Mehr Bilder und Dokumente pro Monat.|Больше возможностей, чем в Basic, для чата, инструментов и YouTube, с недельными лимитами. Больше изображений и документов в месяц.|聊天、工具和 YouTube 的用量高于 Basic，每周有使用上限。每月可用的图片和文档更多。|チャット、ツール、YouTubeでBasicより多く利用できます（週単位の上限あり）。画像とドキュメントも月により多く使えます。|Più utilizzo di Basic in chat, strumenti e YouTube, con limiti settimanali. Più immagini e documenti al mese.|채팅, 도구, YouTube를 Basic보다 많이 사용할 수 있습니다(주간 한도). 월간 이미지와 문서도 더 많습니다.
 Ultra_desc|The plan with the most usage of NEXUS AI, with weekly and monthly limits for chat, tools, YouTube, images and documents.|O plano com mais uso do NEXUS AI, com limites semanais e mensais para chat, ferramentas, YouTube, imagens e documentos.|Le forfait le plus complet de NEXUS AI, avec des limites hebdomadaires et mensuelles pour le chat, les outils, YouTube, les images et les documents.|Der Tarif mit der meisten Nutzung von NEXUS AI, mit wöchentlichen und monatlichen Limits für Chat, Tools, YouTube, Bilder und Dokumente.|Тариф с максимальным использованием NEXUS AI: недельные и месячные лимиты для чата, инструментов, YouTube, изображений и документов.|NEXUS AI 用量最高的套餐，聊天、工具、YouTube、图片和文档均有每周和每月上限。|NEXUS AIで最も多く使えるプラン。チャット、ツール、YouTube、画像、ドキュメントに週単位と月単位の上限があります。|Il piano con più utilizzo di NEXUS AI, con limiti settimanali e mensili per chat, strumenti, YouTube, immagini e documenti.|NEXUS AI에서 가장 많이 사용할 수 있는 요금제. 채팅, 도구, YouTube, 이미지, 문서에 주간 및 월간 한도가 있습니다.
+Cambiar foto|Change photo|Trocar foto|Changer la photo|Foto ändern|Сменить фото|更换头像|写真を変更|Cambia foto|사진 변경
 Subir foto de perfil|Upload profile photo|Enviar foto de perfil|Importer une photo de profil|Profilfoto hochladen|Загрузить фото профиля|上传头像|プロフィール写真をアップロード|Carica foto profilo|프로필 사진 업로드
 Quitar foto|Remove photo|Remover foto|Supprimer la photo|Foto entfernen|Удалить фото|移除头像|写真を削除|Rimuovi foto|사진 삭제
 Cómo quieres que te llamemos|What should we call you?|Como você quer ser chamado?|Comment voulez-vous être appelé ?|Wie sollen wir dich nennen?|Как вас называть?|你希望我们怎么称呼你？|どう呼べばいいですか？|Come vuoi essere chiamato?|어떻게 불러드릴까요?
@@ -465,7 +469,18 @@ herramientas (esta semana)|tools (this week)|ferramentas (esta semana)|outils (c
 YouTube (esta semana)|YouTube (this week)|YouTube (esta semana)|YouTube (cette semaine)|YouTube (diese Woche)|YouTube (за неделю)|YouTube（本周）|YouTube（今週）|YouTube (questa settimana)|YouTube (이번 주)
 imágenes (este mes)|images (this month)|imagens (este mês)|images (ce mois-ci)|Bilder (diesen Monat)|изображения (за месяц)|图片（本月）|画像（今月）|immagini (questo mese)|이미지 (이번 달)
 imágenes al chat (este mes)|images in chat (this month)|imagens no chat (este mês)|images dans le chat (ce mois-ci)|Bilder im Chat (diesen Monat)|изображения в чате (за месяц)|聊天中的图片（本月）|チャットの画像（今月）|immagini in chat (questo mese)|채팅 이미지 (이번 달)
-documentos al chat (este mes)|documents in chat (this month)|documentos no chat (este mês)|documents dans le chat (ce mois-ci)|Dokumente im Chat (diesen Monat)|документы в чате (за месяц)|聊天中的文档（本月）|チャットのドキュメント（今月）|documenti in chat (questo mese)|채팅 문서 (이번 달)`;
+documentos al chat (este mes)|documents in chat (this month)|documentos no chat (este mês)|documents dans le chat (ce mois-ci)|Dokumente im Chat (diesen Monat)|документы в чате (за месяц)|聊天中的文档（本月）|チャットのドキュメント（今月）|documenti in chat (questo mese)|채팅 문서 (이번 달)
+Renombrar chat|Rename chat|Renomear chat|Renommer le chat|Chat umbenennen|Переименовать чат|重命名对话|チャット名を変更|Rinomina chat|채팅 이름 바꾸기
+Eliminar chat|Delete chat|Excluir chat|Supprimer le chat|Chat löschen|Удалить чат|删除对话|チャットを削除|Elimina chat|채팅 삭제
+Fijar chat|Pin chat|Fixar chat|Épingler le chat|Chat anheften|Закрепить чат|置顶对话|チャットをピン留め|Fissa chat|채팅 고정
+Nuevo nombre|New name|Novo nome|Nouveau nom|Neuer Name|Новое название|新名称|新しい名前|Nuovo nome|새 이름
+¿Eliminar este chat?|Delete this chat?|Excluir este chat?|Supprimer ce chat ?|Diesen Chat löschen?|Удалить этот чат?|删除此对话？|このチャットを削除しますか？|Eliminare questa chat?|이 채팅을 삭제할까요?
+Documentos del chat|Chat files|Arquivos do chat|Fichiers du chat|Dateien im Chat|Файлы чата|对话文件|チャットのファイル|File della chat|채팅 파일
+Aún no hay archivos en este chat.|There are no files in this chat yet.|Ainda não há arquivos neste chat.|Aucun fichier dans ce chat pour l’instant.|In diesem Chat gibt es noch keine Dateien.|В этом чате пока нет файлов.|这个对话还没有文件。|このチャットにはまだファイルがありません。|Non ci sono ancora file in questa chat.|이 채팅에는 아직 파일이 없습니다.
+Solo se guarda el nombre del archivo.|Only the file name is saved.|Só o nome do arquivo é salvo.|Seul le nom du fichier est enregistré.|Nur der Dateiname wird gespeichert.|Сохраняется только имя файла.|仅保存文件名。|ファイル名のみ保存されます。|Viene salvato solo il nome del file.|파일 이름만 저장됩니다.
+Documentos|Documents|Documentos|Documents|Dokumente|Документы|文档|ドキュメント|Documenti|문서
+Documento|Document|Documento|Document|Dokument|Документ|文档|ドキュメント|Documento|문서
+Opciones del chat|Chat options|Opções do chat|Options du chat|Chat-Optionen|Параметры чата|对话选项|チャットの設定|Opzioni della chat|채팅 옵션`;
 const TR={};TRS.split('\n').forEach(l=>{const p=l.split('|');TR[p[0]]=p.slice(1)});
 const KEY='gz.v1';
 const LANGS=[['es','Español','español'],['en','English','inglés'],['pt','Português','portugués'],['fr','Français','francés'],['de','Deutsch','alemán'],['ru','Русский','ruso'],['zh','中文','chino simplificado'],['ja','日本語','japonés'],['it','Italiano','italiano'],['ko','한국어','coreano']];
@@ -559,7 +574,7 @@ function bucket(k){const p=PERIODO(k);const guest=window.NXH&&window.NXH.guest;c
 function used(k){return bucket(k).n[k]||0}
 const left=k=>Math.max(0,plan().lim[k]-used(k));
 function spend(k,c){const b=bucket(k);b.n[k]=(b.n[k]||0)+(c||1);persist();saveProfile()}
-const COMING_SOON=true;const IMAGE_ON=true;
+const COMING_SOON=true;const ATTACH_ON=true;const IMAGE_ON=true;
 let REC=null,recOn=false,recBase='';
 const BCP={es:'es-419',en:'en-US',pt:'pt-BR',fr:'fr-FR',de:'de-DE',it:'it-IT',ru:'ru-RU',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR'};
 function toggleMic(){
@@ -574,9 +589,11 @@ function toggleMic(){
   REC.onerror=e=>{recOn=false;toast(T(e.error==='not-allowed'||e.error==='service-not-allowed'?'Permite el uso del micrófono en tu navegador.':'No se pudo usar el micrófono. Intenta otra vez.'))};
   try{REC.start();recOn=true;render()}catch(err){recOn=false;toast(T('No se pudo usar el micrófono. Intenta otra vez.'))}
 }
+const chatMenu=()=>'<div class="pop cmenu"><button class="link" data-act="ren-chat">'+T('Renombrar chat')+'</button><button class="link" data-act="pin-chat">'+T(S.chatPin?'Quitar fijo':'Fijar chat')+'</button><button class="link danger" data-act="del-chat">'+T('Eliminar chat')+'</button></div>';
+const docsPanel=()=>{const items=S.chat.filter(m=>m.kind);return '<div class="pop docs"><div class="panelhead"><b>'+T('Documentos del chat')+'</b><button class="link" data-act="docs">×</button></div>'+(items.length?items.map(m=>'<div class="crow"><span>'+esc(m.img||'')+'</span><span class="muted">'+T(m.kind==='chdoc'?'Documento':'Imagen')+'</span></div>').join(''):'<p class="muted">'+T('Aún no hay archivos en este chat.')+'</p>')+'<p class="note">'+T('Solo se guarda el nombre del archivo.')+'</p></div>'};
 const chatTitle=m=>{const f=(m||[]).find(x=>x.role==='user'&&x.content);return f?f.content.replace(/\s+/g,' ').trim().slice(0,40):T('Nuevo chat')};
-function archiveChat(){if(!S.chat.length)return;const id=S.chatId||String(Date.now());S.convs=[{id,title:chatTitle(S.chat),ts:Date.now(),pin:!!S.chatPin,m:S.chat.slice(-40)}].concat((S.convs||[]).filter(c=>c.id!==id)).slice(0,20)}
-function convList(){const cur=S.chat.length?[{id:S.chatId,title:chatTitle(S.chat),ts:S.chatTs||Date.now(),pin:!!S.chatPin,current:true}]:[];const all=(S.convs||[]).map(c=>Object.assign({current:false},c));return cur.concat(all).sort((a,b)=>(!!b.pin-!!a.pin)||(b.ts-a.ts))}
+function archiveChat(){if(!S.chat.length)return;const id=S.chatId||String(Date.now());S.convs=[{id,title:S.chatName||chatTitle(S.chat),name:S.chatName||null,ts:Date.now(),pin:!!S.chatPin,m:S.chat.slice(-40)}].concat((S.convs||[]).filter(c=>c.id!==id)).slice(0,20)}
+function convList(){const cur=S.chat.length?[{id:S.chatId,title:S.chatName||chatTitle(S.chat),ts:S.chatTs||Date.now(),pin:!!S.chatPin,current:true}]:[];const all=(S.convs||[]).map(c=>Object.assign({current:false},c));return cur.concat(all).sort((a,b)=>(!!b.pin-!!a.pin)||(b.ts-a.ts))}
 function chatsPanel(){const all=convList();const row=c=>'<div class="crow'+(c.current?' cur':'')+'"><button class="link ctitle" data-act="'+(c.current?'togglechats':'openchat')+'" data-id="'+esc(c.id)+'">'+(c.pin?'📌 ':'')+esc(c.title)+'</button><span class="cacts"><button class="link" data-act="pinchat" data-id="'+esc(c.id)+'">'+T(c.pin?'Quitar fijo':'Fijar')+'</button>'+(c.current?'':'<button class="link" data-act="delchat" data-id="'+esc(c.id)+'">'+T('Borrar')+'</button>')+'</span></div>';const pinned=all.filter(c=>c.pin).map(row).join('');const rec=all.filter(c=>!c.pin).map(row).join('');const conn='<div class="sec"><h4>'+T('Conectores')+'</h4><div class="crow"><span>YouTube</span><span class="muted">'+T('Conectado')+'</span></div><div class="crow"><span>Gmail</span><span class="muted">'+T('Próximamente')+'</span></div></div>';return '<div class="panelhead"><h3>'+T('Mis chats')+'</h3><button class="link" data-act="togglechats" aria-label="'+T('Cerrar')+'">×</button></div>'+conn+'<div class="sec"><h3 class="grp">'+T('Chats')+'</h3><h4>'+T('Fijados')+'</h4>'+(pinned||'<p class="muted">'+T('Nada aquí todavía.')+'</p>')+'</div><div class="sec"><h4>'+T('Recientes')+'</h4>'+(rec||'<p class="muted">'+T('Aún no tienes chats guardados.')+'</p>')+'</div>'}
 const resetTxt=k=>{if(window.NXH&&window.NXH.guest)return T('Nunca se restablece');const d=new Date();let r;if(PERIODO(k)==='m'){r=new Date(d.getFullYear(),d.getMonth()+1,1)}else{const dow=(d.getDay()+6)%7;r=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(7-dow))}const ms=Math.max(0,r-d);const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);return T('Se restablece en')+' '+(dd?dd+' '+T('días')+' ':'')+hh+' '+T('horas')+' '+mm+' '+T('minutos')};
 const usageRow=(k,p)=>{const u=used(k),l=p.lim[k];return '<div class="use"><div class="kv"><span>'+T(LIMTXT[k])+'</span><b>'+u.toLocaleString()+' / '+l.toLocaleString()+'</b></div><div class="bar"><i style="width:'+Math.min(100,Math.round(u/l*100))+'%"></i></div><p class="muted">'+T('Disponible')+': '+Math.max(0,l-u).toLocaleString()+' · '+resetTxt(k)+'</p></div>'};
@@ -607,7 +624,7 @@ function greeting(){const n=S.settings.name||(ACC&&ACC.name?ACC.name.split(' ')[
 function bubbles(){return S.chat.map((m,i)=>'<div class="msg '+(m.role==='user'?'me':'bot')+'">'+(m.img?'<span class="pill">'+esc(m.img)+'</span>':'')+'<div class="out">'+(m.content?md(m.content):'<span class="muted">'+T('Pensando…')+'</span>')+'</div>'+(m.role==='assistant'&&m.content?'<button class="link" data-act="copy-msg" data-id="'+i+'">'+T('Copiar')+'</button>':'')+'</div>').join('')}
 const VIEWS={
  chat(){
-  let h='<header class="top"><span class="row2"><button class="btn sm ham" data-act="togglechats" aria-label="'+T('Chats')+'">'+ICON_MENU+'</button><b class="brand">'+T('Chat Nexus AI')+'</b></span><span class="row2"><select id="lang" aria-label="'+T('Idioma')+'">'+LANGS.map(l=>'<option value="'+l[0]+'"'+(l[0]===S.lang?' selected':'')+'>'+l[1]+'</option>').join('')+'</select>'+(S.chat.length?'<button class="btn sm" data-act="newchat">'+T('Nuevo chat')+'</button>':'')+'</span></header>';
+  let h='<header class="top chead"><span class="hl"><button class="btn sm ham" data-act="togglechats" aria-label="'+T('Chats')+'">'+ICON_MENU+'</button><b class="brand">'+T('Chat Nexus AI')+'</b></span><span class="hr"><button class="btn sm ico" data-act="docs" aria-label="'+T('Documentos')+'">'+ICON_DOC+'</button><button class="btn sm ico" data-act="newchat" aria-label="'+T('Nuevo chat')+'">'+ICON_NEW+'</button><button class="btn sm ico" data-act="chatmenu" aria-label="'+T('Opciones del chat')+'">'+ICON_DOTS+'</button></span></header>'+(st.cmenu?chatMenu():'')+(st.docs?docsPanel():'');
   if(!S.chat.length)h+='<div class="hello"><h1>'+esc(greeting())+'</h1><p>'+T('¿Qué creamos hoy?')+'</p><div class="chips">'+['Dame 5 ideas de videos','Ayúdame a escribir un guion','¿Cómo vendo más?'].map(x=>'<button class="chip" data-act="suggest" data-id="'+esc(x)+'">'+T(x)+'</button>').join('')+'</div></div>';
   else h+='<div class="thread" id="thread">'+bubbles()+'</div>';
   h+='<div class="composer">'+(left('chat')?'':limitBox())+(st.att?'<div class="att"><span class="pill">'+esc(st.att.name)+'</span><button class="link" data-act="unattach">'+T('Quitar')+'</button></div>':'')+''+'<form data-form="chat"><button type="button" class="btn clipb" data-act="attach" aria-label="'+T('Adjuntar imagen')+'">+</button><button type="button" class="btn clipb" data-act="pick-doc" aria-label="'+T('Adjuntar documento')+'">'+ICON_DOC+'</button><button type="button" class="btn clipb'+(recOn?' primary':'')+'" data-act="mic" aria-label="'+T('Dictar')+'">'+ICON_MIC+'</button><input type="file" id="file" accept="image/*" hidden><textarea id="msg" rows="1" placeholder="'+T('Escribe tu mensaje')+'">'+esc(st.draft||'')+'</textarea>'+(st.busy?stopBtn():'<button class="btn primary" type="submit">'+T('Enviar')+'</button>')+'</form></div>';
@@ -642,7 +659,7 @@ const VIEWS={
  perfil(){
   const a=ACC||{},s=S.settings,p=plan();
   const av=s.avatar?'<img class="avatar" src="'+esc(s.avatar)+'" alt="">':'<span class="avatar">'+esc((s.name||a.name||'N').charAt(0).toUpperCase())+'</span>';
-  return head(T('Perfil'))+'<div class="card who">'+av+'<div><b>'+esc(s.name||a.name||T('Invitado'))+'</b>'+(s.name&&a.name?'<div class="muted">'+esc(a.name)+'</div>':'')+'<div class="muted">'+T('Correo')+': '+esc(a.email||T('No disponible'))+'</div></div></div>'
+  return head(T('Perfil'))+'<div class="card who">'+av+'<div><b>'+esc(s.name||a.name||T('Invitado'))+'</b>'+(s.name&&a.name?'<div class="muted">'+esc(a.name)+'</div>':'')+'<div class="muted">'+T('Correo')+': '+esc(a.email||T('No disponible'))+'</div><div class="row2" style="margin-top:8px"><button class="btn sm" data-act="pick-avatar">'+T('Cambiar foto')+'</button>'+(s.avatar?'<button class="btn sm" data-act="rm-avatar">'+T('Quitar foto')+'</button>':'')+'</div></div></div>'
   +'<form class="card stack" data-form="nick"><label class="fld"><span>'+T('Apodo')+'</span><input id="nick" value="'+esc(s.name||'')+'" maxlength="30" placeholder="'+T('Cómo quieres que te llamemos')+'"></label><button class="btn primary full" type="submit">'+T('Guardar')+'</button></form>'
   +'<div class="card stack"><button class="btn full" data-act="pick-avatar">'+T('Subir foto de perfil')+'</button><input type="file" id="avfile" accept="image/*" hidden>'+(s.avatar?'<button class="btn full" data-act="rm-avatar">'+T('Quitar foto')+'</button>':'')+'</div>'
   +'<div class="two"><button class="btn" data-act="go" data-id="historial">'+T('Historial')+'</button><button class="btn primary" data-act="go" data-id="planes">'+T('Planes')+'</button></div>'
@@ -667,9 +684,11 @@ function resHTML(r){if(!r)return'';return'<div class="card"><h3>'+T('Resultado')
 
 /* navegación */
 const SV=(d,f)=>'<svg viewBox="0 0 24 24" width="22" height="22" '+(f?'':'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ')+'aria-hidden="true">'+d+'</svg>';
-const ICON_DOC=SV('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>');
+const ICON_DOC=SV('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>');
 const ICON_MIC=SV('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>');
 const ICON_MENU=SV('<path d="M4 6h16M4 12h16M4 18h16"/>');
+const ICON_NEW=SV('<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/>');
+const ICON_DOTS=SV('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5" stroke-linecap="round"/>');
 const ICONS={chat:SV('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),crear:SV('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),imagen:SV('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'),youtube:SV('<rect x="2" y="5" width="20" height="14" rx="4" fill="#FF0000"/><path d="M10 9l5 3-5 3z" fill="#FFFFFF"/>',true),perfil:SV('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),config:SV('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')};
 function grow(el){if(!el)return;el.style.height='auto';el.style.height=Math.min(el.scrollHeight,160)+'px'}
 function render(){render0();grow($('#msg'))}
@@ -694,7 +713,7 @@ async function sendChat(text){
   if(recOn&&REC)REC.stop();text=text.trim();if((!text&&!st.att)||st.busy||st.sending)return;
   if(!left('chat')||(st.att&&!left(attKind(st.att)))){toast(T('Llegaste al límite de tu plan.'));return}
   st.sending=true;const att=st.att;st.att=null;st.draft='';
-  const user={role:'user',content:text||T('Analiza este archivo')};if(att)user.img=att.name.slice(0,40);
+  const user={role:'user',content:text||T('Analiza este archivo')};if(att){user.img=att.name.slice(0,40);user.kind=attKind(att)}
   const bot={role:'assistant',content:''};
   const hist=S.chat.filter(m=>m.content).slice(-12);S.chat.push(user,bot);
   const msgs=hist.concat(user).map(m=>({role:m.role,content:m.content}));
@@ -841,7 +860,7 @@ const fail=()=>{};
 let pT;
 function saveProfile(){if(!CL)return;clearTimeout(pT);pT=setTimeout(()=>ref().set({settings:S.settings,lang:S.lang,theme:S.theme,interest:S.interest,testPlan:S.testPlan,paused:S.paused,use:S.use,del:S.del,ts:S.ts}).catch(fail),700)}
 function touch(){S.ts=Date.now();persist();saveProfile()}
-function saveChat(){if(CL)ref().collection('chat').doc('main').set({m:S.chat.slice(-40).map(m=>Object.assign({},m,{content:m.content.slice(0,4000)})),ts:S.chatTs,chatId:S.chatId,convs:(S.convs||[]).slice(0,20).map(c=>({id:c.id,title:c.title,ts:c.ts,m:c.m.slice(-12).map(m=>Object.assign({},m,{content:(m.content||'').slice(0,2000)}))}))}).catch(fail)}
+function saveChat(){if(CL)ref().collection('chat').doc('main').set({m:S.chat.slice(-40).map(m=>Object.assign({},m,{content:m.content.slice(0,4000)})),ts:S.chatTs,chatId:S.chatId,convs:(S.convs||[]).slice(0,20).map(c=>({id:c.id,title:c.title,name:c.name||null,ts:c.ts,m:c.m.slice(-12).map(m=>Object.assign({},m,{content:(m.content||'').slice(0,2000)}))}))}).catch(fail)}
 function saveItem(tool,title,text){const it={id:uid(),tool,title:String(title).slice(0,70),text,ts:Date.now(),fav:false};S.hist.unshift(it);while(S.hist.length>60)removeItem(S.hist[S.hist.length-1].id);persist();if(CL)ref().collection('hist').doc(it.id).set(it).catch(fail)}
 function removeItem(id){S.hist=S.hist.filter(h=>h.id!==id);S.del[id]=Date.now();persist();saveProfile();if(CL)ref().collection('hist').doc(id).delete().catch(fail)}
 async function initCloud(){
@@ -883,19 +902,24 @@ const ACT={
  go:id=>go(id),open:id=>{st.tool=id;go('tool')},cat:id=>{st.cat=id;render()},
  stop:()=>{if(st.busy)st.busy.abort()},
  suggest:id=>sendChat(T(id)),
- newchat:()=>{if(st.busy)st.busy.abort();archiveChat();S.chat=[];S.chatId=String(Date.now());S.chatPin=false;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
+ newchat:()=>{if(st.busy)st.busy.abort();archiveChat();S.chat=[];S.chatName=null;st.cmenu=false;st.docs=false;S.chatId=String(Date.now());S.chatPin=false;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
   'mic':()=>toggleMic(),
   'togglechats':()=>{st.showList=!st.showList;render()},
-  'pinchat':id=>{if(id===S.chatId){S.chatPin=!S.chatPin}else{const c=(S.convs||[]).find(x=>x.id===id);if(c)c.pin=!c.pin}persist();saveChat();render()},
-  'openchat':id=>{if(st.busy)st.busy.abort();const c=(S.convs||[]).find(x=>x.id===id);if(!c)return;archiveChat();S.convs=(S.convs||[]).filter(x=>x.id!==id);S.chat=c.m;S.chatId=c.id;S.chatPin=!!c.pin;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
+  'chatmenu':()=>{st.cmenu=!st.cmenu;st.docs=false;render()},
+ 'docs':()=>{st.docs=!st.docs;st.cmenu=false;render()},
+ 'ren-chat':()=>{const v=window.prompt(T('Nuevo nombre'),S.chatName||chatTitle(S.chat));if(v&&v.trim()){S.chatName=v.trim().slice(0,40);st.cmenu=false;persist();saveChat();render()}},
+ 'pin-chat':()=>{S.chatPin=!S.chatPin;st.cmenu=false;persist();saveChat();render()},
+ 'del-chat':()=>{if(!window.confirm(T('¿Eliminar este chat?')))return;S.chat=[];S.chatName=null;S.chatPin=false;S.chatId=String(Date.now());st.cmenu=false;persist();saveChat();render()},
+ 'pinchat':id=>{if(id===S.chatId){S.chatPin=!S.chatPin}else{const c=(S.convs||[]).find(x=>x.id===id);if(c)c.pin=!c.pin}persist();saveChat();render()},
+  'openchat':id=>{if(st.busy)st.busy.abort();const c=(S.convs||[]).find(x=>x.id===id);if(!c)return;archiveChat();S.convs=(S.convs||[]).filter(x=>x.id!==id);S.chat=c.m;S.chatId=c.id;S.chatName=c.name||null;S.chatPin=!!c.pin;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
   'delchat':id=>{S.convs=(S.convs||[]).filter(x=>x.id!==id);persist();saveChat();render()},
- attach:()=>{if(COMING_SOON){toast(T('Por el momento no está disponible. Muy pronto estará disponible.'));return}if(!plan().lim.chimg){toast(T('Enviar imágenes está disponible en los planes de pago.'));return}if(!canImg){toast(T('Esta vista no permite enviar imágenes.'));return}if(!left('chimg')){toast(T('Llegaste al límite de hoy de tu plan.'));return}st.menu=!st.menu;render()},
+ attach:()=>{if(!ATTACH_ON){toast(T('Por el momento no está disponible. Muy pronto estará disponible.'));return}if(!plan().lim.chimg){toast(T('Enviar imágenes está disponible en los planes de pago.'));return}if(!canImg){toast(T('Esta vista no permite enviar imágenes.'));return}if(!left('chimg')){toast(T('Llegaste al límite de hoy de tu plan.'));return}st.menu=!st.menu;render()},
  'upgrade':()=>window.NXH.upgrade(),
   'leave-guest':()=>window.NXH.leave(),
   'pick-avatar':()=>$('#avfile').click(),
   'rm-avatar':()=>{delete S.settings.avatar;touch();render()},
   'pick-img':()=>{st.menu=false;render();const f=$('#file');f.accept='image/*';f.click()},
- 'pick-doc':()=>{if(COMING_SOON){toast(T('Por el momento no está disponible. Muy pronto estará disponible.'));return}if(!plan().lim.chdoc){toast(T('Los documentos están disponibles en los planes de pago.'));return}st.menu=false;render();const f=$('#file');f.accept='application/pdf,text/plain';f.click()},
+ 'pick-doc':()=>{if(!ATTACH_ON){toast(T('Por el momento no está disponible. Muy pronto estará disponible.'));return}if(!plan().lim.chdoc){toast(T('Los documentos están disponibles en los planes de pago.'));return}st.menu=false;render();const f=$('#file');f.accept='application/pdf';f.click()},
  unattach:()=>{st.att=null;render()},
  'copy-msg':id=>copyText(S.chat[+id].content),'copy-res':()=>copyText(st.run.text),'copy-yt':()=>copyText(st.yt.text),
  'copy-h':id=>{const x=S.hist.find(h=>h.id===id);if(x)copyText(x.text)},
@@ -923,7 +947,11 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.dataset.f)(st.vals[st.tool]=st.vals[st.tool]||{})[t.dataset.f]=t.value;
   else if(t.dataset.ed){st.ed[t.dataset.ed]=+t.value;draw()}
 });
-let swX=null,swEdge=false;document.addEventListener('touchstart',e=>{const x=e.touches[0].clientX;swEdge=x<28&&!st.showList&&st.view==='chat';swX=(e.target.closest('.chatlist')||swEdge)?x:null},{passive:true});document.addEventListener('touchend',e=>{const dx=swX==null?0:e.changedTouches[0].clientX-swX;if(swX!=null&&st.showList&&dx<-50){st.showList=false;render()}else if(swX!=null&&swEdge&&dx>60){st.showList=true;render()}swX=null;swEdge=false},{passive:true});
+let swD=null;
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;swD={x:e.clientX,y:e.clientY,edge:e.clientX<150&&!st.showList&&st.view==='chat',inPanel:!!e.target.closest('.chatlist')}},{passive:true});
+function endSwipe(e){const d=swD;swD=null;if(!d||e.pointerType==='mouse')return;const dx=e.clientX-d.x,dy=Math.abs(e.clientY-d.y);if(dy>70)return;if(d.edge&&dx>50){st.showList=true;render()}else if(st.showList&&d.inPanel&&dx<-50){st.showList=false;render()}}
+document.addEventListener('pointerup',endSwipe,{passive:true});
+document.addEventListener('pointercancel',e=>{swD=null},{passive:true});
 document.addEventListener('pointerdown',e=>{if(st.showList&&!e.target.closest('.chatlist')&&!e.target.closest('.ham')){st.showList=false;render()}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='lang'){S.lang=t.value;touch();render()}
