@@ -1,18 +1,22 @@
-NEXUS AI - VERSION 18
+NEXUS AI - VERSION 19
 
 CAMBIOS
-- Nuevo conector de Google Drive en el panel de Conectores (después de Gmail).
-  - Botón "Conectar": pide permiso a Google para crear archivos con Nexus (permiso drive.file).
-  - Botón "Guardar chat en Drive": guarda la conversación actual como Documento de Google en tu Drive y la abre en una pestaña nueva.
-- El ID de cliente de OAuth está en CONFIG (googleClientId). No es un secreto; el secreto no se usa en la app.
+- Conector de Gmail en el panel de Conectores.
+  - Botón "Conectar": pide permiso para leer, redactar y enviar correos (gmail.readonly, gmail.compose, gmail.send).
+  - "Últimos correos": muestra en el chat los 10 correos más recientes (asunto y remitente).
+  - "Redactar correo": pide Para, Asunto y Mensaje. Después pregunta si enviar ahora. Aceptar envía el correo; Cancelar lo guarda como borrador en Gmail.
+- El envío siempre pide tu confirmación. Nexus no envía correos sin que lo decidas.
 - Los textos nuevos están traducidos a los 10 idiomas.
 
 ANTES DE PROBAR
-1. En Google Cloud, en Acceso a los datos, debe estar agregado el permiso drive.file.
-2. La API de Google Drive debe estar habilitada (ya lo está).
-3. Sube index.html a la raíz del repositorio Nexus-AI y espera un par de minutos.
+1. En Google Cloud, en Acceso a los datos, deben estar guardados gmail.readonly, gmail.compose y gmail.send.
+2. La API de Gmail debe estar habilitada (ya lo está).
+3. Sube index.html a la raíz del repositorio Nexus-AI y espera un par de minutos. Luego recarga la app.
 
 LIMITACIONES
-- La conexión con Drive no se guarda al recargar la página. Hay que volver a tocar Conectar.
-- Gmail sigue como "Próximamente". Todavía no está conectado.
-- Esta versión no pasó por prueba en el celular. Revisa el botón Conectar y guarda un chat de prueba.
+- Al conectar, Google mostrará la advertencia de app no verificada. Es normal mientras la marca no esté aprobada.
+- Mientras la app esté sin verificar, solo pueden dar permiso hasta 100 usuarios.
+- La conexión no se guarda al recargar la página. Hay que volver a tocar Conectar.
+- Todavía no es un asistente: el chat no usa Gmail por su cuenta. Eso será la versión 20.
+- Antes de abrir Gmail a otros usuarios hay que actualizar la política de privacidad y las condiciones.
+- Esta versión no se probó en el celular. Revisa Conectar, Últimos correos y Redactar correo, y dime qué pasa.

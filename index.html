@@ -489,6 +489,20 @@ No se pudo conectar Google Drive.|Could not connect Google Drive.|Não foi poss�
 No se pudo guardar en Drive.|Could not save to Drive.|Não foi possível salvar no Drive.|Impossible d'enregistrer dans Drive.|Speichern in Drive fehlgeschlagen.|Не удалось сохранить в Drive.|无法保存到 Drive。|Drive に保存できませんでした。|Impossibile salvare su Drive.|Drive에 저장할 수 없습니다.
 Google Drive todavía no está disponible.|Google Drive is not available yet.|O Google Drive ainda não está disponível.|Google Drive n'est pas encore disponible.|Google Drive ist noch nicht verfügbar.|Google Drive пока недоступен.|Google Drive 暂不可用。|Google ドライブはまだ利用できません。|Google Drive non è ancora disponibile.|Google Drive는 아직 사용할 수 없습니다.
 Aún no hay mensajes para guardar.|There are no messages to save yet.|Ainda não há mensagens para salvar.|Il n'y a pas encore de messages à enregistrer.|Noch keine Nachrichten zum Speichern.|Пока нет сообщений для сохранения.|还没有可保存的消息。|保存するメッセージがまだありません。|Non ci sono ancora messaggi da salvare.|저장할 메시지가 아직 없습니다.
+Últimos correos|Latest emails|Últimos e-mails|Derniers e-mails|Letzte E-Mails|Последние письма|最新邮件|最新のメール|Ultime email|최근 메일
+Redactar correo|Compose email|Escrever e-mail|Rédiger un e-mail|E-Mail verfassen|Написать письмо|撰写邮件|メールを作成|Scrivi email|메일 작성
+Para:|To:|Para:|À :|An:|Кому:|收件人：|宛先:|A:|받는 사람:
+Asunto:|Subject:|Assunto:|Objet :|Betreff:|Тема:|主题：|件名:|Oggetto:|제목:
+Mensaje:|Message:|Mensagem:|Message :|Nachricht:|Сообщение:|内容：|本文:|Messaggio:|내용:
+¿Enviar este correo ahora?|Send this email now?|Enviar este e-mail agora?|Envoyer cet e-mail maintenant ?|Diese E-Mail jetzt senden?|Отправить это письмо сейчас?|现在发送这封邮件？|このメールを今すぐ送信しますか？|Inviare ora questa email?|지금 이 메일을 보낼까요?
+Aceptar: enviar ahora. Cancelar: guardar como borrador.|OK: send now. Cancel: save as draft.|OK: enviar agora. Cancelar: salvar como rascunho.|OK : envoyer. Annuler : enregistrer comme brouillon.|OK: jetzt senden. Abbrechen: als Entwurf speichern.|ОК: отправить. Отмена: сохранить как черновик.|确定：立即发送。取消：保存为草稿。|OK：今すぐ送信。キャンセル：下書きに保存。|OK: invia ora. Annulla: salva come bozza.|확인: 지금 보내기. 취소: 임시저장.
+Correo enviado.|Email sent.|E-mail enviado.|E-mail envoyé.|E-Mail gesendet.|Письмо отправлено.|邮件已发送。|メールを送信しました。|Email inviata.|메일을 보냈습니다.
+Borrador guardado en Gmail.|Draft saved in Gmail.|Rascunho salvo no Gmail.|Brouillon enregistré dans Gmail.|Entwurf in Gmail gespeichert.|Черновик сохранён в Gmail.|草稿已保存到 Gmail。|Gmailに下書きを保存しました。|Bozza salvata in Gmail.|Gmail에 임시저장했습니다.
+No se pudo enviar el correo.|Could not send the email.|Não foi possível enviar o e-mail.|Impossible d'envoyer l'e-mail.|E-Mail konnte nicht gesendet werden.|Не удалось отправить письмо.|无法发送邮件。|メールを送信できませんでした。|Impossibile inviare l'email.|메일을 보낼 수 없습니다.
+No se pudo leer Gmail.|Could not read Gmail.|Não foi possível ler o Gmail.|Impossible de lire Gmail.|Gmail konnte nicht gelesen werden.|Не удалось прочитать Gmail.|无法读取 Gmail。|Gmailを読み込めませんでした。|Impossibile leggere Gmail.|Gmail을 읽을 수 없습니다.
+No se pudo conectar Gmail.|Could not connect Gmail.|Não foi possível conectar o Gmail.|Impossible de connecter Gmail.|Gmail konnte nicht verbunden werden.|Не удалось подключить Gmail.|无法连接 Gmail。|Gmailに接続できませんでした。|Impossibile connettere Gmail.|Gmail을 연결할 수 없습니다.
+Gmail todavía no está disponible.|Gmail is not available yet.|O Gmail ainda não está disponível.|Gmail n'est pas encore disponible.|Gmail ist noch nicht verfügbar.|Gmail пока недоступен.|Gmail 暂不可用。|Gmailはまだ利用できません。|Gmail non è ancora disponibile.|Gmail은 아직 사용할 수 없습니다.
+Aún no hay correos.|There are no emails yet.|Ainda não há e-mails.|Il n'y a pas encore d'e-mails.|Noch keine E-Mails.|Пока нет писем.|还没有邮件。|メールはまだありません。|Non ci sono ancora email.|아직 메일이 없습니다.
 `;
 const TR={};TRS.split('\n').forEach(l=>{const p=l.split('|');TR[p[0]]=p.slice(1)});
 const KEY='gz.v1';
@@ -627,7 +641,50 @@ async function driveSave(){
   if(f.webViewLink)window.open(f.webViewLink,'_blank');
  }catch(e){toast(T('No se pudo guardar en Drive.'))}
 }
-function chatsPanel(){const all=convList();const row=c=>'<div class="crow'+(c.current?' cur':'')+'"><button class="link ctitle" data-act="'+(c.current?'togglechats':'openchat')+'" data-id="'+esc(c.id)+'">'+(c.pin?'📌 ':'')+esc(c.title)+'</button><span class="cacts"><button class="link" data-act="pinchat" data-id="'+esc(c.id)+'">'+T(c.pin?'Quitar fijo':'Fijar')+'</button>'+(c.current?'':'<button class="link" data-act="delchat" data-id="'+esc(c.id)+'">'+T('Borrar')+'</button>')+'</span></div>';const pinned=all.filter(c=>c.pin).map(row).join('');const rec=all.filter(c=>!c.pin).map(row).join('');const conn='<div class="sec"><div class="crow"><span>YouTube</span><span class="muted">'+T('Conectado')+'</span></div><div class="crow"><span>Gmail</span><span class="muted">'+T('Próximamente')+'</span></div><div class="crow"><span>'+T('Google Drive')+'</span>'+(driveOK()?'<button class="link" data-act="drive-save">'+T('Guardar chat en Drive')+'</button>':'<button class="link" data-act="drive-connect">'+T('Conectar')+'</button>')+'</div></div>';return '<div class="panelhead"><h3>'+T('Conectores')+'</h3><button class="link" data-act="togglechats" aria-label="'+T('Cerrar')+'">×</button></div>'+conn+'<div class="sec"><h3 class="grp">'+T('Mis chats')+'</h3><h4>'+T('Fijados')+'</h4>'+(pinned||'<p class="muted">'+T('Nada aquí todavía.')+'</p>')+'</div><div class="sec"><h4>'+T('Recientes')+'</h4>'+(rec||'<p class="muted">'+T('Aún no tienes chats guardados.')+'</p>')+'</div>'}
+var GML=null;
+function gmlOK(){return !!(GML&&GML.exp>Date.now())}
+function gmlConnect(){
+ const id=window.NXH&&window.NXH.googleClientId;
+ if(!window.google||!google.accounts||!id){toast(T('Gmail todavía no está disponible.'));return}
+ const sc='https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose https://www.googleapis.com/auth/gmail.send';
+ const c=google.accounts.oauth2.initTokenClient({client_id:id,scope:sc,callback:r=>{if(!r||r.error){toast(T('No se pudo conectar Gmail.'));return}GML={tok:r.access_token,exp:Date.now()+(Number(r.expires_in)||3600)*1000-60000};render()}});
+ c.requestAccessToken({prompt:''});
+}
+function gmlAuth(){return {Authorization:'Bearer '+GML.tok}}
+const gmlB64=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const gmlSubj=t=>'=?UTF-8?B?'+btoa(unescape(encodeURIComponent(t)))+'?=';
+async function gmlList(){
+ if(!gmlOK()){gmlConnect();return}
+ try{
+  const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=10',{headers:gmlAuth()});
+  if(!r.ok)throw new Error(String(r.status));
+  const ids=(await r.json()).messages||[];
+  if(!ids.length){toast(T('Aún no hay correos.'));return}
+  const items=await Promise.all(ids.map(async m=>{
+   const q=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/'+m.id+'?format=metadata&metadataHeaders=From&metadataHeaders=Subject',{headers:gmlAuth()});
+   const j=await q.json();const h=n=>((j.payload&&j.payload.headers)||[]).find(x=>x.name===n);
+   return '- **'+((h('Subject')||{}).value||'(sin asunto)')+'** · '+((h('From')||{}).value||'')}));
+  S.chat.push({role:'assistant',content:'**'+T('Últimos correos')+'**\n\n'+items.join('\n')});
+  render();
+ }catch(e){toast(T('No se pudo leer Gmail.'))}
+}
+async function gmlCompose(){
+ if(!gmlOK()){gmlConnect();return}
+ const to=prompt(T('Para:'));if(!to)return;
+ const subj=prompt(T('Asunto:'))||'';
+ const body=prompt(T('Mensaje:'))||'';
+ const raw=gmlB64('To: '+to+'\r\nSubject: '+gmlSubj(subj)+'\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n'+body);
+ const send=confirm(T('¿Enviar este correo ahora?')+'\n\n'+to+'\n'+subj+'\n\n'+T('Aceptar: enviar ahora. Cancelar: guardar como borrador.'));
+ const h=Object.assign({'Content-Type':'application/json'},gmlAuth());
+ try{
+  const r=send
+   ?await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send',{method:'POST',headers:h,body:JSON.stringify({raw:raw})})
+   :await fetch('https://gmail.googleapis.com/gmail/v1/users/me/drafts',{method:'POST',headers:h,body:JSON.stringify({message:{raw:raw}})});
+  if(!r.ok)throw new Error(String(r.status));
+  toast(send?T('Correo enviado.'):T('Borrador guardado en Gmail.'));
+ }catch(e){toast(T('No se pudo enviar el correo.'))}
+}
+function chatsPanel(){const all=convList();const row=c=>'<div class="crow'+(c.current?' cur':'')+'"><button class="link ctitle" data-act="'+(c.current?'togglechats':'openchat')+'" data-id="'+esc(c.id)+'">'+(c.pin?'📌 ':'')+esc(c.title)+'</button><span class="cacts"><button class="link" data-act="pinchat" data-id="'+esc(c.id)+'">'+T(c.pin?'Quitar fijo':'Fijar')+'</button>'+(c.current?'':'<button class="link" data-act="delchat" data-id="'+esc(c.id)+'">'+T('Borrar')+'</button>')+'</span></div>';const pinned=all.filter(c=>c.pin).map(row).join('');const rec=all.filter(c=>!c.pin).map(row).join('');const conn='<div class="sec"><div class="crow"><span>YouTube</span><span class="muted">'+T('Conectado')+'</span></div><div class="crow"><span>Gmail</span>'+(gmlOK()?'<span class="cacts"><button class="link" data-act="gmail-list">'+T('Últimos correos')+'</button><button class="link" data-act="gmail-compose">'+T('Redactar correo')+'</button></span>':'<button class="link" data-act="gmail-connect">'+T('Conectar')+'</button>')+'</div><div class="crow"><span>'+T('Google Drive')+'</span>'+(driveOK()?'<button class="link" data-act="drive-save">'+T('Guardar chat en Drive')+'</button>':'<button class="link" data-act="drive-connect">'+T('Conectar')+'</button>')+'</div></div>';return '<div class="panelhead"><h3>'+T('Conectores')+'</h3><button class="link" data-act="togglechats" aria-label="'+T('Cerrar')+'">×</button></div>'+conn+'<div class="sec"><h3 class="grp">'+T('Mis chats')+'</h3><h4>'+T('Fijados')+'</h4>'+(pinned||'<p class="muted">'+T('Nada aquí todavía.')+'</p>')+'</div><div class="sec"><h4>'+T('Recientes')+'</h4>'+(rec||'<p class="muted">'+T('Aún no tienes chats guardados.')+'</p>')+'</div>'}
 const resetTxt=k=>{if(window.NXH&&window.NXH.guest)return T('Nunca se restablece');const d=new Date();let r;if(PERIODO(k)==='h4'){r=new Date((h4()+1)*4*36e5)}else if(PERIODO(k)==='m'){r=new Date(d.getFullYear(),d.getMonth()+1,1)}else{const dow=(d.getDay()+6)%7;r=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(7-dow))}const ms=Math.max(0,r-d);const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);return T('Se restablece en')+' '+(dd?dd+' '+T('días')+' ':'')+hh+' '+T('horas')+' '+mm+' '+T('minutos')};
 const usageRow=(k,p)=>{const u=used(k),l=p.lim[k];return '<div class="use"><div class="kv"><span>'+T(k==='yt'&&p.id==='gratis'?'YouTube (cada 4 horas)':LIMTXT[k])+'</span><b>'+u.toLocaleString()+' / '+l.toLocaleString()+'</b></div><div class="bar"><i style="width:'+Math.min(100,Math.round(u/l*100))+'%"></i></div><p class="muted">'+T('Disponible')+': '+Math.max(0,l-u).toLocaleString()+' · '+resetTxt(k)+'</p></div>'};
 function setAvatar(f){const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const c=document.createElement('canvas');const s=256/Math.max(i.width,i.height,1);c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);S.settings.avatar=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);touch();render();toast(T('Foto guardada'))};i.onerror=()=>toast(T('No se pudo usar esa imagen'));i.src=u}
@@ -942,6 +999,9 @@ const ACT={
  'docs':()=>{st.docs=!st.docs;st.cmenu=false;render()},
  'drive-connect':()=>driveConnect(),
  'drive-save':()=>driveSave(),
+ 'gmail-connect':()=>gmlConnect(),
+ 'gmail-list':()=>gmlList(),
+ 'gmail-compose':()=>gmlCompose(),
  'ren-chat':()=>{const v=window.prompt(T('Nuevo nombre'),S.chatName||chatTitle(S.chat));if(v&&v.trim()){S.chatName=v.trim().slice(0,40);st.cmenu=false;persist();saveChat();render()}},
  'pin-chat':()=>{S.chatPin=!S.chatPin;st.cmenu=false;persist();saveChat();render()},
  'del-chat':()=>{if(!window.confirm(T('¿Eliminar este chat?')))return;S.chat=[];S.chatName=null;S.chatPin=false;S.chatId=String(Date.now());st.cmenu=false;persist();saveChat();render()},
