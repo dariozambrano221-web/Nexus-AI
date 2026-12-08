@@ -1,31 +1,31 @@
-NEXUS AI - VERSIÓN 14
+NEXUS AI - VERSIÓN 15
 =====================
 
-ANTES DE PUBLICAR (OBLIGATORIO)
--------------------------------
-1. La clave de YouTube que estaba en index.html quedó expuesta en GitHub.
-   Entra a Google Cloud > APIs y servicios > Credenciales.
-   Elimina o regenera la clave "YouTube Nexus".
-2. Crea una clave nueva, restringida a "YouTube Data API v3" y con
-   restricción de sitio web: dariozambrano221-web.github.io/*
-3. Pega la clave nueva en index.html, en la línea que dice
-   PEGA_AQUI_TU_NUEVA_CLAVE_YOUTUBE.
-4. Restringe también la clave de Firebase al mismo dominio.
+CLAVE DE YOUTUBE
+----------------
+La clave ya está puesta en index.html (línea 979, "youtubeKey").
+Es la clave "YouTube nexus nueva", restringida a YouTube Data API v3.
+No tienes que pegar nada más.
+
+Si YouTube dice "API key not valid" después de publicar:
+1. Espera 2-3 minutos después de subir el archivo.
+2. Recarga sin caché (en Chrome: menú > Configuración > Privacidad >
+   Borrar datos de navegación, o abre el sitio en una pestaña nueva).
+3. Si sigue igual, revisa en Google Cloud > Credenciales que la clave
+   "YouTube nexus nueva" exista y que YouTube Data API v3 esté habilitada
+   en Biblioteca.
 
 CAMBIOS EN ESTA VERSIÓN
 -----------------------
-- Encabezado en una sola fila: a la izquierda, las 2 líneas (chats) y el
-  nombre; a la derecha, documentos (hoja), nuevo chat (hoja con lápiz) y
-  tres puntos (renombrar, fijar o eliminar chat).
-- El selector de idioma está ahora en Ajustes.
-- Deslizar desde el borde izquierdo abre "Mis chats"; deslizar de
-  derecha a izquierda lo cierra. Tocar fuera también lo cierra.
-- Perfil: botón "Cambiar foto" junto a tu nombre (y "Quitar foto" si ya
-  tienes una), además del botón de subir foto.
-- Adjuntar foto y documento PDF habilitados.
-- Cuadro de texto que crece a lo ancho y a lo alto mientras escribes.
+- Cuadro de texto: crece a lo ancho y hacia arriba mientras escribes,
+  hasta unas 12 líneas. Luego se desplaza.
+- Encabezado: a la derecha, documentos (hoja), nuevo chat (hoja con lápiz)
+  y tres puntos (renombrar, fijar o eliminar chat).
+- Deslizar desde el borde izquierdo abre "Mis chats"; de derecha a
+  izquierda lo cierra.
+- Perfil: "Cambiar foto" junto a tu nombre.
+- Adjuntar foto y PDF habilitados.
 
 PUBLICAR
 --------
 Sube index.html reemplazando el archivo anterior en GitHub Pages.
-Espera 1-2 minutos y recarga la página sin caché.
