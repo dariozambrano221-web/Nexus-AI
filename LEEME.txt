@@ -1,31 +1,18 @@
-NEXUS AI - VERSIÓN 15
-=====================
+NEXUS AI - VERSION 18
 
-CLAVE DE YOUTUBE
-----------------
-La clave ya está puesta en index.html (línea 979, "youtubeKey").
-Es la clave "YouTube nexus nueva", restringida a YouTube Data API v3.
-No tienes que pegar nada más.
+CAMBIOS
+- Nuevo conector de Google Drive en el panel de Conectores (después de Gmail).
+  - Botón "Conectar": pide permiso a Google para crear archivos con Nexus (permiso drive.file).
+  - Botón "Guardar chat en Drive": guarda la conversación actual como Documento de Google en tu Drive y la abre en una pestaña nueva.
+- El ID de cliente de OAuth está en CONFIG (googleClientId). No es un secreto; el secreto no se usa en la app.
+- Los textos nuevos están traducidos a los 10 idiomas.
 
-Si YouTube dice "API key not valid" después de publicar:
-1. Espera 2-3 minutos después de subir el archivo.
-2. Recarga sin caché (en Chrome: menú > Configuración > Privacidad >
-   Borrar datos de navegación, o abre el sitio en una pestaña nueva).
-3. Si sigue igual, revisa en Google Cloud > Credenciales que la clave
-   "YouTube nexus nueva" exista y que YouTube Data API v3 esté habilitada
-   en Biblioteca.
+ANTES DE PROBAR
+1. En Google Cloud, en Acceso a los datos, debe estar agregado el permiso drive.file.
+2. La API de Google Drive debe estar habilitada (ya lo está).
+3. Sube index.html a la raíz del repositorio Nexus-AI y espera un par de minutos.
 
-CAMBIOS EN ESTA VERSIÓN
------------------------
-- Cuadro de texto: crece a lo ancho y hacia arriba mientras escribes,
-  hasta unas 12 líneas. Luego se desplaza.
-- Encabezado: a la derecha, documentos (hoja), nuevo chat (hoja con lápiz)
-  y tres puntos (renombrar, fijar o eliminar chat).
-- Deslizar desde el borde izquierdo abre "Mis chats"; de derecha a
-  izquierda lo cierra.
-- Perfil: "Cambiar foto" junto a tu nombre.
-- Adjuntar foto y PDF habilitados.
-
-PUBLICAR
---------
-Sube index.html reemplazando el archivo anterior en GitHub Pages.
+LIMITACIONES
+- La conexión con Drive no se guarda al recargar la página. Hay que volver a tocar Conectar.
+- Gmail sigue como "Próximamente". Todavía no está conectado.
+- Esta versión no pasó por prueba en el celular. Revisa el botón Conectar y guarda un chat de prueba.
