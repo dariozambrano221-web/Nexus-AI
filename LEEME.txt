@@ -15,3 +15,7 @@ Nexus AI v27
 - Dictado: al pulsar el micrófono aparecen X (descarta lo dictado), cuadrado (detiene) y flecha hacia arriba (envía). Ya no aparece la palabra "Enviar".
 - El compositor conserva su ancho y solo crece en alto al escribir o dictar.
 - Nota: la pantalla blanca y negra que aparece al dictar es la del sistema Android (Google/Samsung), no de la página; Nexus no puede cambiar sus colores. Pruébalo en tu teléfono y dime si aún aparece.
+
+Nexus AI v28
+- El cuadradito de dictado ahora tiene un anillo y un cuadrado del color de acento del diseño, para que se vea en cada tema.
+- La caja de texto crece en alto mientras dictas y mientras escribes, hasta unas 8 líneas.
