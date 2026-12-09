@@ -975,7 +975,7 @@ const ACT_RE=/\b(crea|crear|cr[eé]ame|haz|hazme|genera|generar|redacta|redactar
 const LIBS={};
 function loadScript(u){if(LIBS[u])return LIBS[u];LIBS[u]=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=u;sc.async=true;sc.onload=()=>ok();sc.onerror=()=>{delete LIBS[u];ko(new Error('lib'))};document.head.appendChild(sc)});return LIBS[u]}
 function pagesOf(t){const n=String(t||'').match(/(\d+)\s*(?:hojas?|p[aá]ginas?)/i);if(n)return Math.min(+n[1],5);if(/\buna\s+(?:hoja|p[aá]gina)\b/i.test(t||''))return 1;return 0}
-function docRule(pages,text){const cv=/curr[ií]culum|\bcv\b|hoja de vida/i.test(text||'');const lim=pages?'Debe caber en '+pages+(pages===1?' hoja':' hojas')+' A4: máximo '+(pages*420)+' palabras. ':'';return cv?'[Modo documento CV: responde SOLO con un objeto JSON válido, sin texto antes ni después, con este formato: {"tipo":"cv","nombre":"","puesto":"","contacto":["..."],"perfil":"","experiencia":[{"puesto":"","empresa":"","periodo":"","puntos":["..."]}],"educacion":[{"titulo":"","institucion":"","periodo":""}],"habilidades":["..."],"cursos":["..."],"referencias":["..."]}. Usa solo datos reales del usuario o del archivo adjunto; no inventes empresas, fechas ni títulos. Perfil de 2 a 3 líneas. De 3 a 5 puntos por experiencia, cada uno de una línea y empezando con verbo de acción. Máximo 1 página. Si pide arreglar, mejora la redacción y la estructura conservando los datos. Sin emojis.]':'[Modo documento: responde SOLO con JSON válido con este formato: {"tipo":"doc","titulo":"","secciones":[{"titulo":"","parrafos":["..."],"lista":["..."]}]}. '+lim+'Títulos claros, lenguaje profesional, sin relleno ni frases de cortesía. Si pide arreglar un archivo adjunto, entrega la versión corregida completa.]'}
+function docRule(pages,text){const cv=/curr[ií]culum|\bcv\b|hoja de vida/i.test(text||'');const lim=pages?'Debe caber en '+pages+(pages===1?' hoja':' hojas')+' A4: máximo '+(pages*420)+' palabras. ':'';return cv?'[Modo documento CV: responde SOLO con un objeto JSON válido, sin texto antes ni después, con este formato: {"tipo":"cv","paleta":"","nombre":"","puesto":"","contacto":["..."],"perfil":"","experiencia":[{"puesto":"","empresa":"","periodo":"","puntos":["..."]}],"educacion":[{"titulo":"","institucion":"","periodo":""}],"habilidades":["..."],"cursos":["..."],"referencias":["..."]}. "paleta" es el color pedido: azul, cafe, amarillo_azul, rosa, lila, verde o gris; si no piden color, azul. Incluye TODAS las habilidades, cursos, referencias y experiencias que aparezcan en el archivo adjunto o en el mensaje, sin omitir ninguna, aunque las reformules. Usa solo datos reales; no inventes empresas, fechas ni títulos. Perfil de 3 a 4 líneas. De 3 a 5 puntos por experiencia, cada uno de una o dos líneas, empezando con verbo de acción. Formato A4 vertical, una página. Sin emojis.]':'[Modo documento: responde SOLO con JSON válido con este formato: {"tipo":"doc","titulo":"","secciones":[{"titulo":"","parrafos":["..."],"lista":["..."]}]}. '+lim+'Títulos claros, lenguaje profesional, sin relleno ni frases de cortesía. Si pide arreglar un archivo adjunto, entrega la versión corregida completa.]'}
 const plain=s=>s.replace(/\*\*(.+?)\*\*/g,'$1').replace(/\*(.+?)\*/g,'$1').replace(/\[(.+?)\]\((.+?)\)/g,'$1 ($2)');
 const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
 function mdLines(md){return String(md||'').split('\n').map(r=>{const s=r.replace(/\s+$/,'');if(!s.trim())return{gap:1,t:'',r:''};const h=s.match(/^(#{1,6})\s+(.*)$/);if(h)return{t:plain(h[2]),r:h[2],h:h[1].length};const b=s.match(/^\s*[-*•]\s+(.*)$/);if(b)return{t:plain(b[1]),r:b[1],b:1};return{t:plain(s),r:s}})}
@@ -994,59 +994,64 @@ function docToMd(D){const A=x=>Array.isArray(x)?x:[];
     return o}
   let o='# '+(D.titulo||'Documento')+'\n\n';for(const sec of A(D.secciones)){if(sec.titulo)o+='## '+sec.titulo+'\n';for(const p of A(sec.parrafos))o+=p+'\n\n';for(const x of A(sec.lista))o+='- '+x+'\n';o+='\n'}return o}
 function docData(m){const D=(m.docOut&&m.docOut.data)||docFromMd(m.content);return D}
-/* CV: barra lateral azul marino + columna principal, una hoja */
-function cvRun(d,D,s,draw){const NAVY=[31,42,68],ACC=[47,111,176],INK=[30,30,30],WH=[255,255,255],LT=[210,220,235],SL=[160,180,210],MUTE=[90,90,90];const A=x=>Array.isArray(x)?x:[];
+/* Paletas de color */
+const PALETAS={azul:{side:'1F2A44',acc:'2F6FB0',tit:'2F6FB0',dark:'1F2A44',light:'A0B4D2',sub:'D2DCEB'},cafe:{side:'4A3426',acc:'B07A3A',tit:'8A5A2B',dark:'3B2A1E',light:'C9AD8C',sub:'E6D5C0'},amarillo_azul:{side:'1B3A7A',acc:'F2B705',tit:'1B3A7A',dark:'1B3A7A',light:'F2D26B',sub:'DCE6FA'},rosa:{side:'7A2E55',acc:'E0689A',tit:'B8447A',dark:'7A2E55',light:'F2B8D0',sub:'FBE3EE'},lila:{side:'4B3B7A',acc:'9B7FD6',tit:'6F55B5',dark:'4B3B7A',light:'C8B8F0',sub:'EEE8FA'},verde:{side:'1E5B3A',acc:'2E9E5B',tit:'1E7A45',dark:'1E5B3A',light:'A8D8B9',sub:'E2F4E8'},gris:{side:'2B2B2B',acc:'6B6B6B',tit:'333333',dark:'1A1A1A',light:'B0B0B0',sub:'E5E5E5'}};
+function paletaOf(text){const t=String(text||'').toLowerCase();if(/amarillo/.test(t)&&/azul/.test(t))return'amarillo_azul';if(/caf[eé]|marr[oó]n/.test(t))return'cafe';if(/rosa|rosado|rosada/.test(t))return'rosa';if(/lila|morado|violeta|p[uú]rpura/.test(t))return'lila';if(/verde/.test(t))return'verde';if(/negro|gris/.test(t))return'gris';return'azul'}
+const PAL=k=>PALETAS[k]||PALETAS.azul;
+const rgb=h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
+/* CV: barra lateral + columna principal, crece para llenar la hoja */
+function cvRun(d,D,s,draw,P){const C={side:rgb(P.side),acc:rgb(P.acc),tit:rgb(P.tit),dark:rgb(P.dark),light:rgb(P.light),sub:rgb(P.sub)};const WH=[255,255,255],INK=[40,40,40],MUTE=[90,90,90];const A=x=>Array.isArray(x)?x:[];
   const lh=z=>z*s*0.46;
-  if(draw){d.setFillColor(...NAVY);d.rect(0,0,68,297,'F')}
+  if(draw){d.setFillColor(...C.side);d.rect(0,0,68,297,'F')}
   const txt=(x,y,w,t,z,o={})=>{d.setFont('helvetica',o.b?'bold':(o.i?'italic':'normal'));d.setFontSize(z*s);d.setTextColor(...(o.c||INK));const L=d.splitTextToSize(String(t||''),w);const h=lh(z);if(draw)L.forEach((ln,j)=>d.text(ln,x,y+h*(j+0.85)));return y+L.length*h+(o.g==null?1:o.g)};
   const bl=(x,y,w,items,z,c)=>{let yy=y;for(const it of A(items)){d.setFont('helvetica','normal');d.setFontSize(z*s);d.setTextColor(...c);const L=d.splitTextToSize(String(it),w-3);const h=lh(z);if(draw){d.text('•',x,yy+h*0.85);L.forEach((ln,j)=>d.text(ln,x+3,yy+h*(j+0.85)))}yy+=L.length*h+0.8*s}return yy};
   const head=(x,y,w,t,c,lc)=>{if(draw){d.setFont('helvetica','bold');d.setFontSize(10*s);d.setTextColor(...c);d.text(String(t).toUpperCase(),x,y+3.4*s);d.setDrawColor(...lc);d.setLineWidth(0.3);d.line(x,y+4.8*s,x+w,y+4.8*s)}return y+7*s};
   let S=16;
-  S=head(8,S,52,'Contacto',WH,SL);for(const c of A(D.contacto))S=txt(8,S,52,c,9,{c:WH,g:1.2});S+=3*s;
-  S=head(8,S,52,'Habilidades',WH,SL);S=bl(8,S,52,D.habilidades,9,WH)+2*s;
-  S=head(8,S,52,'Educación',WH,SL);for(const e of A(D.educacion)){S=txt(8,S,52,e.titulo,9,{b:1,c:WH,g:0.3});S=txt(8,S,52,[e.institucion,e.periodo].filter(Boolean).join(' · '),8.5,{c:LT,g:2*s})}S+=2*s;
-  if(A(D.cursos).length){S=head(8,S,52,'Cursos',WH,SL);S=bl(8,S,52,D.cursos,9,WH)+2*s}
-  if(A(D.referencias).length){S=head(8,S,52,'Referencias',WH,SL);for(const r of A(D.referencias))S=txt(8,S,52,r,8.5,{c:WH,g:1.2})}
+  S=head(8,S,52,'Contacto',WH,C.light);for(const c of A(D.contacto))S=txt(8,S,52,c,9,{c:WH,g:1.2});S+=3*s;
+  S=head(8,S,52,'Habilidades',WH,C.light);S=bl(8,S,52,D.habilidades,9,WH)+2*s;
+  S=head(8,S,52,'Educación',WH,C.light);for(const e of A(D.educacion)){S=txt(8,S,52,e.titulo,9,{b:1,c:WH,g:0.3});S=txt(8,S,52,[e.institucion,e.periodo].filter(Boolean).join(' · '),8.5,{c:C.sub,g:2*s})}S+=2*s;
+  if(A(D.cursos).length){S=head(8,S,52,'Cursos',WH,C.light);S=bl(8,S,52,D.cursos,9,WH)+2*s}
+  if(A(D.referencias).length){S=head(8,S,52,'Referencias',WH,C.light);for(const r of A(D.referencias))S=txt(8,S,52,r,8.5,{c:WH,g:1.2})}
   let M=18;
-  M=txt(78,M,122,D.nombre,22,{b:1,c:NAVY,g:0.5});
-  M=txt(78,M,122,(D.puesto||'').toUpperCase(),10.5,{b:1,c:ACC,g:1.5});
-  if(draw){d.setDrawColor(...ACC);d.setLineWidth(0.8);d.line(78,M,200,M)}
+  M=txt(78,M,122,D.nombre,22,{b:1,c:C.dark,g:0.5});
+  M=txt(78,M,122,(D.puesto||'').toUpperCase(),10.5,{b:1,c:C.acc,g:1.5});
+  if(draw){d.setDrawColor(...C.acc);d.setLineWidth(0.8);d.line(78,M,200,M)}
   M+=4*s;
-  M=head(78,M,122,'Perfil profesional',NAVY,ACC);M=txt(78,M,122,D.perfil,9.5,{g:3*s});
-  M=head(78,M,122,'Experiencia laboral',NAVY,ACC);
-  for(const e of A(D.experiencia)){M=txt(78,M,122,e.puesto,10.5,{b:1,c:NAVY,g:0.2});M=txt(78,M,122,[e.empresa,e.periodo].filter(Boolean).join(' · '),9,{i:1,c:MUTE,g:0.8});M=bl(78,M,122,e.puntos,9,INK)+3*s}
+  M=head(78,M,122,'Perfil profesional',C.tit,C.acc);M=txt(78,M,122,D.perfil,9.5,{g:3*s});
+  M=head(78,M,122,'Experiencia laboral',C.tit,C.acc);
+  for(const e of A(D.experiencia)){M=txt(78,M,122,e.puesto,10.5,{b:1,c:C.dark,g:0.2});M=txt(78,M,122,[e.empresa,e.periodo].filter(Boolean).join(' · '),9,{i:1,c:MUTE,g:0.8});M=bl(78,M,122,e.puntos,9,INK)+3*s}
   return Math.max(S,M)}
-function cvPdf(D){const {jsPDF}=window.jspdf;let s=1;for(let k=0;k<=6;k++){s=1-0.05*k;const d=new jsPDF({unit:'mm',format:'a4'});if(cvRun(d,D,s,false)<=283)break}const d=new jsPDF({unit:'mm',format:'a4'});cvRun(d,D,s,true);return d}
-/* Documento general: encabezado de color, secciones con título y viñetas */
-function docRun(d,D,s,draw,target){const NAVY=[31,42,68],ACC=[47,111,176],INK=[30,30,30];const W=170;const lh=z=>z*s*0.46;let pgs=1,y=46;const A=x=>Array.isArray(x)?x:[];
+function cvPdf(D,P){const {jsPDF}=window.jspdf;let best=0.7;for(let k=0;k<=10;k++){const s=1.2-0.05*k;const d=new jsPDF({unit:'mm',format:'a4'});if(cvRun(d,D,s,false,P)<=283){best=s;break}}const d=new jsPDF({unit:'mm',format:'a4'});cvRun(d,D,best,true,P);return d}
+/* Documento general */
+function docRun(d,D,s,draw,target,P){const C={side:rgb(P.side),tit:rgb(P.tit),acc:rgb(P.acc)};const W=170;const lh=z=>z*s*0.46;let pgs=1,y=46;const A=x=>Array.isArray(x)?x:[];
   const brk=h=>{if(y+h>282){pgs++;y=20;if(draw)d.addPage()}};
-  if(draw){d.setFillColor(...NAVY);d.rect(0,0,210,34,'F');d.setFont('helvetica','bold');d.setFontSize(20*s);d.setTextColor(255,255,255);d.text(d.splitTextToSize(String(D.titulo||'Documento'),W)[0],20,22)}
+  if(draw){d.setFillColor(...C.side);d.rect(0,0,210,34,'F');d.setFont('helvetica','bold');d.setFontSize(20*s);d.setTextColor(255,255,255);d.text(d.splitTextToSize(String(D.titulo||'Documento'),W)[0],20,22)}
   for(const sec of A(D.secciones)){
-    if(sec.titulo){brk(14);if(draw){d.setFont('helvetica','bold');d.setFontSize(12*s);d.setTextColor(...ACC);d.text(String(sec.titulo),20,y+4*s);d.setDrawColor(...ACC);d.setLineWidth(0.4);d.line(20,y+6*s,190,y+6*s)}y+=9*s}
+    if(sec.titulo){brk(14);if(draw){d.setFont('helvetica','bold');d.setFontSize(12*s);d.setTextColor(...C.tit);d.text(String(sec.titulo),20,y+4*s);d.setDrawColor(...C.acc);d.setLineWidth(0.4);d.line(20,y+6*s,190,y+6*s)}y+=9*s}
     for(const t of A(sec.parrafos)){d.setFont('helvetica','normal');d.setFontSize(10.5*s);const L=d.splitTextToSize(String(t),W);const h=lh(10.5);brk(L.length*h);if(draw)L.forEach((ln,j)=>d.text(ln,20,y+h*(j+0.85)));y+=L.length*h+2*s}
     for(const t of A(sec.lista)){d.setFont('helvetica','normal');d.setFontSize(10.5*s);const L=d.splitTextToSize(String(t),W-5);const h=lh(10.5);brk(L.length*h);if(draw){d.text('•',20,y+h*0.85);L.forEach((ln,j)=>d.text(ln,25,y+h*(j+0.85)))}y+=L.length*h+1.2*s}
     y+=3*s}
   return{y,pgs}}
-function docPdf(D,pg){const {jsPDF}=window.jspdf;const target=pg||99;let s=1;for(let k=0;k<=6;k++){s=1-0.05*k;const d=new jsPDF({unit:'mm',format:'a4'});if(docRun(d,D,s,false,target).pgs<=target)break}const d=new jsPDF({unit:'mm',format:'a4'});docRun(d,D,s,true,target);return d}
-async function makePdf(i){const m=S.chat[i];if(!m)return;try{await loadScript(JSPDF_URL);const D=docData(m);const pg=(m.docOut&&m.docOut.pages)||0;const doc=D.tipo==='cv'?cvPdf(D):docPdf(D,pg);dlBlob(doc.output('blob'),docName(m.content)+'.pdf')}catch(e){toast(T('No se pudo crear el documento. Intenta otra vez.'))}}
+function docPdf(D,pg,P){const {jsPDF}=window.jspdf;const target=pg||99;let s=1;for(let k=0;k<=6;k++){s=1-0.05*k;const d=new jsPDF({unit:'mm',format:'a4'});if(docRun(d,D,s,false,target,P).pgs<=target)break}const d=new jsPDF({unit:'mm',format:'a4'});docRun(d,D,s,true,target,P);return d}
+async function makePdf(i){const m=S.chat[i];if(!m)return;try{await loadScript(JSPDF_URL);const D=docData(m);const P=PAL(D.paleta||(m.docOut&&m.docOut.paleta));const pg=(m.docOut&&m.docOut.pages)||0;const doc=D.tipo==='cv'?cvPdf(D,P):docPdf(D,pg,P);dlBlob(doc.output('blob'),docName(m.content)+'.pdf')}catch(e){toast(T('No se pudo crear el documento. Intenta otra vez.'))}}
 const ulW=(arr,c)=>(arr&&arr.length?'<ul style="margin:0 0 4pt 14pt;color:'+c+'">'+arr.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'');
-function cvHtml(D){const A=x=>Array.isArray(x)?x:[];const h3=(t,c,b)=>'<h3 style="color:'+c+';font-size:10pt;margin:10pt 0 4pt;border-bottom:1px solid '+b+'">'+t+'</h3>';
-  const side=h3('CONTACTO','#fff','#A0B4D2')+A(D.contacto).map(c=>'<p style="color:#fff;margin:0 0 3pt">'+esc(c)+'</p>').join('')
-   +h3('HABILIDADES','#fff','#A0B4D2')+ulW(A(D.habilidades),'#fff')
-   +h3('EDUCACIÓN','#fff','#A0B4D2')+A(D.educacion).map(e=>'<p style="color:#fff;margin:0"><b>'+esc(e.titulo||'')+'</b></p><p style="color:#D2DCEB;margin:0 0 4pt">'+esc([e.institucion,e.periodo].filter(Boolean).join(' · '))+'</p>').join('')
-   +(A(D.cursos).length?h3('CURSOS','#fff','#A0B4D2')+ulW(A(D.cursos),'#fff'):'')
-   +(A(D.referencias).length?h3('REFERENCIAS','#fff','#A0B4D2')+A(D.referencias).map(r=>'<p style="color:#fff;margin:0 0 3pt">'+esc(r)+'</p>').join(''):'');
-  const main='<h1 style="color:#1F2A44;font-size:22pt;margin:0">'+esc(D.nombre||'')+'</h1><p style="color:#2F6FB0;font-weight:bold;margin:2pt 0 8pt">'+esc((D.puesto||'').toUpperCase())+'</p>'
-   +h3('PERFIL PROFESIONAL','#1F2A44','#2F6FB0')+'<p style="margin:0 0 6pt">'+esc(D.perfil||'')+'</p>'
-   +h3('EXPERIENCIA LABORAL','#1F2A44','#2F6FB0')+A(D.experiencia).map(e=>'<p style="margin:6pt 0 0"><b style="color:#1F2A44">'+esc(e.puesto||'')+'</b></p><p style="color:#5A5A5A;font-style:italic;margin:0">'+esc([e.empresa,e.periodo].filter(Boolean).join(' · '))+'</p>'+ulW(A(e.puntos),'#1E1E1E')).join('');
-  return '<table style="width:100%;border-collapse:collapse" cellspacing="0" cellpadding="0"><tr><td style="width:32%;background:#1F2A44;vertical-align:top;padding:14pt 12pt">'+side+'</td><td style="width:68%;vertical-align:top;padding:14pt 16pt">'+main+'</td></tr></table>'}
-function docHtml(D){let o='<h1 style="background:#1F2A44;color:#fff;padding:8pt 10pt;font-size:18pt;margin:0 0 10pt">'+esc(D.titulo||'Documento')+'</h1>';
-  for(const sec of (Array.isArray(D.secciones)?D.secciones:[])){if(sec.titulo)o+='<h2 style="color:#2F6FB0;font-size:13pt;border-bottom:1px solid #2F6FB0;margin:10pt 0 4pt">'+esc(sec.titulo)+'</h2>';
+function cvHtml(D,P){const A=x=>Array.isArray(x)?x:[];const H=(k)=>'#'+P[k];const h3=(t,c,b)=>'<h3 style="color:'+c+';font-size:10pt;margin:10pt 0 4pt;border-bottom:1px solid '+b+'">'+t+'</h3>';
+  const side=h3('CONTACTO','#fff',H('light'))+A(D.contacto).map(c=>'<p style="color:#fff;margin:0 0 3pt">'+esc(c)+'</p>').join('')
+   +h3('HABILIDADES','#fff',H('light'))+ulW(A(D.habilidades),'#fff')
+   +h3('EDUCACIÓN','#fff',H('light'))+A(D.educacion).map(e=>'<p style="color:#fff;margin:0"><b>'+esc(e.titulo||'')+'</b></p><p style="color:'+H('sub')+';margin:0 0 4pt">'+esc([e.institucion,e.periodo].filter(Boolean).join(' · '))+'</p>').join('')
+   +(A(D.cursos).length?h3('CURSOS','#fff',H('light'))+ulW(A(D.cursos),'#fff'):'')
+   +(A(D.referencias).length?h3('REFERENCIAS','#fff',H('light'))+A(D.referencias).map(r=>'<p style="color:#fff;margin:0 0 3pt">'+esc(r)+'</p>').join(''):'');
+  const main='<h1 style="color:'+H('dark')+';font-size:22pt;margin:0">'+esc(D.nombre||'')+'</h1><p style="color:'+H('acc')+';font-weight:bold;margin:2pt 0 8pt">'+esc((D.puesto||'').toUpperCase())+'</p>'
+   +h3('PERFIL PROFESIONAL',H('tit'),H('acc'))+'<p style="margin:0 0 6pt">'+esc(D.perfil||'')+'</p>'
+   +h3('EXPERIENCIA LABORAL',H('tit'),H('acc'))+A(D.experiencia).map(e=>'<p style="margin:6pt 0 0"><b style="color:'+H('dark')+'">'+esc(e.puesto||'')+'</b></p><p style="color:#5A5A5A;font-style:italic;margin:0">'+esc([e.empresa,e.periodo].filter(Boolean).join(' · '))+'</p>'+ulW(A(e.puntos),'#1E1E1E')).join('');
+  return '<table style="width:100%;border-collapse:collapse" cellspacing="0" cellpadding="0"><tr><td style="width:32%;background:'+H('side')+';vertical-align:top;padding:14pt 12pt">'+side+'</td><td style="width:68%;vertical-align:top;padding:14pt 16pt">'+main+'</td></tr></table>'}
+function docHtml(D,P){const H=k=>'#'+P[k];let o='<h1 style="background:'+H('side')+';color:#fff;padding:8pt 10pt;font-size:18pt;margin:0 0 10pt">'+esc(D.titulo||'Documento')+'</h1>';
+  for(const sec of (Array.isArray(D.secciones)?D.secciones:[])){if(sec.titulo)o+='<h2 style="color:'+H('tit')+';font-size:13pt;border-bottom:1px solid '+H('acc')+';margin:10pt 0 4pt">'+esc(sec.titulo)+'</h2>';
     for(const p of (sec.parrafos||[]))o+='<p>'+esc(p)+'</p>';o+=ulW(sec.lista||[],'#1E1E1E')}
   return o}
-function makeWord(i){const m=S.chat[i];if(!m)return;try{const D=docData(m);const pg=(m.docOut&&m.docOut.pages)||0;const one=pg===1||D.tipo==='cv';
+function makeWord(i){const m=S.chat[i];if(!m)return;try{const D=docData(m);const P=PAL(D.paleta||(m.docOut&&m.docOut.paleta));const pg=(m.docOut&&m.docOut.pages)||0;const one=pg===1||D.tipo==='cv';
   const css='@page{size:A4;margin:'+(one?'1.2cm':'2cm')+'}body{font-family:Calibri,Arial,sans-serif;font-size:'+(one?'10pt':'11pt')+'}p,li{margin:0 0 3pt}ul{margin:0 0 4pt 0}';
-  const body=D.tipo==='cv'?cvHtml(D):docHtml(D);
+  const body=D.tipo==='cv'?cvHtml(D,P):docHtml(D,P);
   const html='﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+body+'</body></html>';
   dlBlob(new Blob([html],{type:'application/msword'}),docName(m.content)+'.doc')}catch(e){toast(T('No se pudo crear el documento. Intenta otra vez.'))}}
 async function sendChat(text){
@@ -1059,7 +1064,7 @@ async function sendChat(text){
   const docPages=pagesOf(text);
   st.sending=true;const att=st.att;st.att=null;st.draft='';
   const user={role:'user',content:text||T('Analiza este archivo')};if(att){user.img=att.name.slice(0,40);user.kind=attKind(att)}
-  const bot={role:'assistant',content:''};if(isDoc)bot.docOut={pages:docPages};
+  const bot={role:'assistant',content:''};if(isDoc)bot.docOut={pages:docPages,paleta:paletaOf(text)};
   const hist=S.chat.filter(m=>m.content).slice(-12);S.chat.push(user,bot);
   const msgs=hist.concat(user).map(m=>({role:m.role,content:m.content}));
   while(msgs[0].role!=='user')msgs.shift();
