@@ -929,7 +929,20 @@ const VIEWS={
   return head(T('Historial'),'perfil')+(S.hist.length?S.hist.map(x=>{const t=TOOLS.find(y=>y.id===x.tool);return'<details class="card"><summary><b>'+esc(x.title||'')+'</b><span class="muted"> · '+esc(T(t?t.name:'Guiones'))+'</span></summary><div class="out">'+md(x.text)+'</div><div class="chips"><button class="btn sm" data-act="copy-h" data-id="'+esc(x.id)+'">'+T('Copiar')+'</button><button class="btn sm" data-act="del-h" data-id="'+esc(x.id)+'">'+T('Eliminar')+'</button></div></details>'}).join(''):'<p class="muted">'+T('Aún no has creado nada')+'</p>');
  },
  planes(){
-  return head(T('Planes'),'perfil')+'<div class="banner">'+T('Todavía no se cobra nada. Los pagos aún no están conectados.')+'</div>'+PLANS.filter(p=>p.id!=='invitado').map(p=>{const on=plan().id===p.id;return'<div class="card'+(on?' on':'')+'"><div class="top"><h3>'+T(p.name)+'</h3><b class="price">'+(p.price?'US$'+p.price.toFixed(2)+' / '+T('mes'):'US$0')+'</b>'+(p.year?'<small class="muted">'+T('o')+' US$'+p.year.toFixed(2)+' / '+T('año')+'</small>':'')+'</div>'+(p.desc?'<p class="muted">'+T(p.desc)+'</p>':'')+'<ul>'+featsHTML(p)+'</ul>'+(on?'<span class="pill">'+T('Plan actual')+'</span>':OWNER?'<button class="btn full" data-act="testplan" data-id="'+p.id+'">'+T('Probar como dueño')+'</button>':p.price?'<button class="btn primary full" data-act="interest" data-id="'+p.id+'">'+T(S.interest===p.id?'Anotado':'Me interesa')+'</button>':'')+'</div>'}).join('');
+  const soon=(n,pr,per)=>'<div class="card"><div class="top"><h3>'+n+'</h3><b class="price">US$'+pr+' / '+per+'</b></div><p class="muted">'+T('Próximamente. Aún no está activo, pero muy pronto lo estará.')+'</p></div>';
+  const own=OWNER?'<div class="card"><h3>'+T('Probar como dueño')+'</h3>'+PLANS.filter(p=>p.id!=='invitado').map(p=>'<button class="btn full" data-act="testplan" data-id="'+p.id+'">'+T(p.name)+(plan().id===p.id?' ✓':'')+'</button>').join('')+'</div>':'';
+  return head(T('Planes'),'perfil')
+  +'<div class="banner">'+T('Disponible ahora: el pago único de 2 meses. Las suscripciones mensuales y anuales llegarán muy pronto.')+'</div>'
+  +'<div class="card'+(plan().id==='gratis'?' on':'')+'"><div class="top"><h3>'+T('Plan gratis')+'</h3><b class="price">US$0</b></div><ul>'+featsHTML(PLANS.find(p=>p.id==='gratis'))+'</ul></div>'
+  +'<div class="card"><div class="top"><h3>'+T('Plan Pro: pago único por 2 meses')+'</h3><b class="price">US$19.99</b></div>'
+  +'<p class="muted">'+T('Disponible ahora. Pagas una sola vez y tienes acceso durante 2 meses. No se renueva sola. Incluye el uso del plan Pro, con límites semanales y mensuales.')+'</p>'
+  +'<a class="btn primary full" href="https://www.paypal.com/ncp/payment/P7BBLUGPRXUMQ" target="_blank" rel="noopener">'+T('Pagar US$19.99 con PayPal')+'</a>'
+  +'</div>'
+  +soon(T('Plan Pro mensual'),'10.00',T('mes'))
+  +soon(T('Plan Ultra mensual'),'19.99',T('mes'))
+  +soon(T('Plan Pro anual'),'104.99',T('año'))
+  +soon(T('Plan Ultra anual'),'209.88',T('año'))
+  +own;
  }
 };
 function grid(){const q=st.q.toLowerCase();
