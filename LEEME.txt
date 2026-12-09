@@ -30,3 +30,8 @@ Nexus AI v29
 Nexus AI v30
 - Adjuntar documento acepta cualquier archivo y solo deja pasar PDF y Word (.docx). Un ZIP u otro formato muestra un aviso en lugar de fallar al enviar.
 - Los archivos .doc antiguos muestran un aviso: guárdalos como .docx o PDF.
+
+Nexus AI v31
+- Los CV salen con diseño: barra lateral azul marino con contacto, habilidades, educación y referencias, y columna principal con perfil y experiencia. Siempre en una hoja.
+- Los documentos generales salen con encabezado de color y secciones con título.
+- La IA devuelve datos estructurados y no texto suelto, así que el diseño es consistente.

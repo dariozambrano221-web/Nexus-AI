@@ -975,32 +975,79 @@ const ACT_RE=/\b(crea|crear|cr[eé]ame|haz|hazme|genera|generar|redacta|redactar
 const LIBS={};
 function loadScript(u){if(LIBS[u])return LIBS[u];LIBS[u]=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=u;sc.async=true;sc.onload=()=>ok();sc.onerror=()=>{delete LIBS[u];ko(new Error('lib'))};document.head.appendChild(sc)});return LIBS[u]}
 function pagesOf(t){const n=String(t||'').match(/(\d+)\s*(?:hojas?|p[aá]ginas?)/i);if(n)return Math.min(+n[1],5);if(/\buna\s+(?:hoja|p[aá]gina)\b/i.test(t||''))return 1;return 0}
-function docRule(pages){return '[Modo documento: responde SOLO con el contenido del documento en Markdown, sin introducción ni explicación. Empieza con un título "# ...". Usa "## " para secciones y "- " para listas. '+(pages?'Debe caber en '+pages+(pages===1?' hoja':' hojas')+' A4: máximo '+(pages*420)+' palabras, sin relleno. ':'')+'Si pide arreglar un archivo adjunto, entrega la versión corregida completa.]'}
+function docRule(pages,text){const cv=/curr[ií]culum|\bcv\b|hoja de vida/i.test(text||'');const lim=pages?'Debe caber en '+pages+(pages===1?' hoja':' hojas')+' A4: máximo '+(pages*420)+' palabras. ':'';return cv?'[Modo documento CV: responde SOLO con un objeto JSON válido, sin texto antes ni después, con este formato: {"tipo":"cv","nombre":"","puesto":"","contacto":["..."],"perfil":"","experiencia":[{"puesto":"","empresa":"","periodo":"","puntos":["..."]}],"educacion":[{"titulo":"","institucion":"","periodo":""}],"habilidades":["..."],"cursos":["..."],"referencias":["..."]}. Usa solo datos reales del usuario o del archivo adjunto; no inventes empresas, fechas ni títulos. Perfil de 2 a 3 líneas. De 3 a 5 puntos por experiencia, cada uno de una línea y empezando con verbo de acción. Máximo 1 página. Si pide arreglar, mejora la redacción y la estructura conservando los datos. Sin emojis.]':'[Modo documento: responde SOLO con JSON válido con este formato: {"tipo":"doc","titulo":"","secciones":[{"titulo":"","parrafos":["..."],"lista":["..."]}]}. '+lim+'Títulos claros, lenguaje profesional, sin relleno ni frases de cortesía. Si pide arreglar un archivo adjunto, entrega la versión corregida completa.]'}
 const plain=s=>s.replace(/\*\*(.+?)\*\*/g,'$1').replace(/\*(.+?)\*/g,'$1').replace(/\[(.+?)\]\((.+?)\)/g,'$1 ($2)');
 const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
 function mdLines(md){return String(md||'').split('\n').map(r=>{const s=r.replace(/\s+$/,'');if(!s.trim())return{gap:1,t:'',r:''};const h=s.match(/^(#{1,6})\s+(.*)$/);if(h)return{t:plain(h[2]),r:h[2],h:h[1].length};const b=s.match(/^\s*[-*•]\s+(.*)$/);if(b)return{t:plain(b[1]),r:b[1],b:1};return{t:plain(s),r:s}})}
 function docName(md){const t=(String(md||'').split('\n').find(x=>/^#{1,6}\s/.test(x))||'').replace(/^#+\s*/,'');return t.replace(/[^\p{L}\p{N} _-]/gu,'').trim().replace(/\s+/g,'_').slice(0,50)||'documento'}
 function dlBlob(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-function mdHtml(md){let o='',ul=false;const c=()=>{if(ul){o+='</ul>';ul=false}};
-  for(const l of mdLines(md)){if(l.gap){c();continue}
-    if(l.h){c();const tg=l.h===1?'h1':'h2';o+='<'+tg+'>'+inl(l.r)+'</'+tg+'>';continue}
-    if(l.b){if(!ul){o+='<ul>';ul=true}o+='<li>'+inl(l.r)+'</li>';continue}
-    c();o+='<p>'+inl(l.r)+'</p>'}
-  c();return o}
-async function makePdf(i){const m=S.chat[i];if(!m)return;try{await loadScript(JSPDF_URL);const {jsPDF}=window.jspdf;const L=mdLines(m.content);
-  const build=sz=>{const d=new jsPDF({unit:'mm',format:'a4'});const W=180;let y=20;
-    for(const l of L){if(l.gap){y+=sz*0.25;continue}
-      const fs=l.h?sz+3:sz;const fw=l.h?'bold':'normal';d.setFont('helvetica',fw);d.setFontSize(fs);
-      const x=15+(l.b?5:0);const lines=d.splitTextToSize((l.b?'• ':'')+l.t,W-(l.b?5:0));
-      for(const ln of lines){if(y>282){d.addPage();y=20;d.setFont('helvetica',fw);d.setFontSize(fs)}d.text(ln,x,y);y+=fs*0.5}
-      y+=l.h?1.5:0.6}
-    return d};
-  let sz=11,doc=build(sz);const pg=(m.docOut&&m.docOut.pages)||0;
-  while(pg&&doc.getNumberOfPages()>pg&&sz>7){sz-=0.5;doc=build(sz)}
-  dlBlob(doc.output('blob'),docName(m.content)+'.pdf')}catch(e){toast(T('No se pudo crear el documento. Intenta otra vez.'))}}
-function makeWord(i){const m=S.chat[i];if(!m)return;try{const pg=(m.docOut&&m.docOut.pages)||0;const one=pg===1;
-  const css='@page{size:A4;margin:'+(one?'1.5cm':'2.2cm')+'}body{font-family:Calibri,Arial,sans-serif;font-size:'+(one?'10pt':'11pt')+'}h1{font-size:'+(one?'15pt':'18pt')+';margin:0 0 4pt}h2{font-size:'+(one?'11pt':'13pt')+';margin:8pt 0 2pt;border-bottom:1px solid #999}p,li{margin:0 0 3pt}ul{margin:0 0 4pt 0}';
-  const html='﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+mdHtml(m.content)+'</body></html>';
+function parseDoc(t){const x=String(t||'');const a=x.indexOf('{'),b=x.lastIndexOf('}');if(a<0||b<a)return null;try{const D=JSON.parse(x.slice(a,b+1));return D&&D.tipo?D:null}catch(e){return null}}
+function docFromMd(md){const D={tipo:'doc',titulo:'',secciones:[]};let cur=null;for(const l of mdLines(md)){if(l.gap)continue;if(l.h===1&&!D.titulo){D.titulo=l.t;continue}if(l.h){cur={titulo:l.t,parrafos:[],lista:[]};D.secciones.push(cur);continue}if(!cur){cur={titulo:'',parrafos:[],lista:[]};D.secciones.push(cur)}if(l.b)cur.lista.push(l.t);else cur.parrafos.push(l.t)}return D}
+function docToMd(D){const A=x=>Array.isArray(x)?x:[];
+  if(D.tipo==='cv'){let o='# '+(D.nombre||'')+'\n';if(D.puesto)o+='**'+D.puesto+'**\n';if(A(D.contacto).length)o+=A(D.contacto).join(' · ')+'\n';o+='\n';
+    if(D.perfil)o+='## Perfil profesional\n'+D.perfil+'\n\n';
+    if(A(D.experiencia).length){o+='## Experiencia laboral\n';for(const e of D.experiencia){o+='**'+(e.puesto||'')+'** · '+[e.empresa,e.periodo].filter(Boolean).join(' · ')+'\n';for(const x of A(e.puntos))o+='- '+x+'\n';o+='\n'}}
+    if(A(D.educacion).length){o+='## Educación\n';for(const e of D.educacion)o+='- **'+(e.titulo||'')+'**, '+[e.institucion,e.periodo].filter(Boolean).join(', ')+'\n';o+='\n'}
+    if(A(D.habilidades).length)o+='## Habilidades\n'+A(D.habilidades).map(x=>'- '+x).join('\n')+'\n\n';
+    if(A(D.cursos).length)o+='## Cursos\n'+A(D.cursos).map(x=>'- '+x).join('\n')+'\n\n';
+    if(A(D.referencias).length)o+='## Referencias\n'+A(D.referencias).map(x=>'- '+x).join('\n')+'\n';
+    return o}
+  let o='# '+(D.titulo||'Documento')+'\n\n';for(const sec of A(D.secciones)){if(sec.titulo)o+='## '+sec.titulo+'\n';for(const p of A(sec.parrafos))o+=p+'\n\n';for(const x of A(sec.lista))o+='- '+x+'\n';o+='\n'}return o}
+function docData(m){const D=(m.docOut&&m.docOut.data)||docFromMd(m.content);return D}
+/* CV: barra lateral azul marino + columna principal, una hoja */
+function cvRun(d,D,s,draw){const NAVY=[31,42,68],ACC=[47,111,176],INK=[30,30,30],WH=[255,255,255],LT=[210,220,235],SL=[160,180,210],MUTE=[90,90,90];const A=x=>Array.isArray(x)?x:[];
+  const lh=z=>z*s*0.46;
+  if(draw){d.setFillColor(...NAVY);d.rect(0,0,68,297,'F')}
+  const txt=(x,y,w,t,z,o={})=>{d.setFont('helvetica',o.b?'bold':(o.i?'italic':'normal'));d.setFontSize(z*s);d.setTextColor(...(o.c||INK));const L=d.splitTextToSize(String(t||''),w);const h=lh(z);if(draw)L.forEach((ln,j)=>d.text(ln,x,y+h*(j+0.85)));return y+L.length*h+(o.g==null?1:o.g)};
+  const bl=(x,y,w,items,z,c)=>{let yy=y;for(const it of A(items)){d.setFont('helvetica','normal');d.setFontSize(z*s);d.setTextColor(...c);const L=d.splitTextToSize(String(it),w-3);const h=lh(z);if(draw){d.text('•',x,yy+h*0.85);L.forEach((ln,j)=>d.text(ln,x+3,yy+h*(j+0.85)))}yy+=L.length*h+0.8*s}return yy};
+  const head=(x,y,w,t,c,lc)=>{if(draw){d.setFont('helvetica','bold');d.setFontSize(10*s);d.setTextColor(...c);d.text(String(t).toUpperCase(),x,y+3.4*s);d.setDrawColor(...lc);d.setLineWidth(0.3);d.line(x,y+4.8*s,x+w,y+4.8*s)}return y+7*s};
+  let S=16;
+  S=head(8,S,52,'Contacto',WH,SL);for(const c of A(D.contacto))S=txt(8,S,52,c,9,{c:WH,g:1.2});S+=3*s;
+  S=head(8,S,52,'Habilidades',WH,SL);S=bl(8,S,52,D.habilidades,9,WH)+2*s;
+  S=head(8,S,52,'Educación',WH,SL);for(const e of A(D.educacion)){S=txt(8,S,52,e.titulo,9,{b:1,c:WH,g:0.3});S=txt(8,S,52,[e.institucion,e.periodo].filter(Boolean).join(' · '),8.5,{c:LT,g:2*s})}S+=2*s;
+  if(A(D.cursos).length){S=head(8,S,52,'Cursos',WH,SL);S=bl(8,S,52,D.cursos,9,WH)+2*s}
+  if(A(D.referencias).length){S=head(8,S,52,'Referencias',WH,SL);for(const r of A(D.referencias))S=txt(8,S,52,r,8.5,{c:WH,g:1.2})}
+  let M=18;
+  M=txt(78,M,122,D.nombre,22,{b:1,c:NAVY,g:0.5});
+  M=txt(78,M,122,(D.puesto||'').toUpperCase(),10.5,{b:1,c:ACC,g:1.5});
+  if(draw){d.setDrawColor(...ACC);d.setLineWidth(0.8);d.line(78,M,200,M)}
+  M+=4*s;
+  M=head(78,M,122,'Perfil profesional',NAVY,ACC);M=txt(78,M,122,D.perfil,9.5,{g:3*s});
+  M=head(78,M,122,'Experiencia laboral',NAVY,ACC);
+  for(const e of A(D.experiencia)){M=txt(78,M,122,e.puesto,10.5,{b:1,c:NAVY,g:0.2});M=txt(78,M,122,[e.empresa,e.periodo].filter(Boolean).join(' · '),9,{i:1,c:MUTE,g:0.8});M=bl(78,M,122,e.puntos,9,INK)+3*s}
+  return Math.max(S,M)}
+function cvPdf(D){const {jsPDF}=window.jspdf;let s=1;for(let k=0;k<=6;k++){s=1-0.05*k;const d=new jsPDF({unit:'mm',format:'a4'});if(cvRun(d,D,s,false)<=283)break}const d=new jsPDF({unit:'mm',format:'a4'});cvRun(d,D,s,true);return d}
+/* Documento general: encabezado de color, secciones con título y viñetas */
+function docRun(d,D,s,draw,target){const NAVY=[31,42,68],ACC=[47,111,176],INK=[30,30,30];const W=170;const lh=z=>z*s*0.46;let pgs=1,y=46;const A=x=>Array.isArray(x)?x:[];
+  const brk=h=>{if(y+h>282){pgs++;y=20;if(draw)d.addPage()}};
+  if(draw){d.setFillColor(...NAVY);d.rect(0,0,210,34,'F');d.setFont('helvetica','bold');d.setFontSize(20*s);d.setTextColor(255,255,255);d.text(d.splitTextToSize(String(D.titulo||'Documento'),W)[0],20,22)}
+  for(const sec of A(D.secciones)){
+    if(sec.titulo){brk(14);if(draw){d.setFont('helvetica','bold');d.setFontSize(12*s);d.setTextColor(...ACC);d.text(String(sec.titulo),20,y+4*s);d.setDrawColor(...ACC);d.setLineWidth(0.4);d.line(20,y+6*s,190,y+6*s)}y+=9*s}
+    for(const t of A(sec.parrafos)){d.setFont('helvetica','normal');d.setFontSize(10.5*s);const L=d.splitTextToSize(String(t),W);const h=lh(10.5);brk(L.length*h);if(draw)L.forEach((ln,j)=>d.text(ln,20,y+h*(j+0.85)));y+=L.length*h+2*s}
+    for(const t of A(sec.lista)){d.setFont('helvetica','normal');d.setFontSize(10.5*s);const L=d.splitTextToSize(String(t),W-5);const h=lh(10.5);brk(L.length*h);if(draw){d.text('•',20,y+h*0.85);L.forEach((ln,j)=>d.text(ln,25,y+h*(j+0.85)))}y+=L.length*h+1.2*s}
+    y+=3*s}
+  return{y,pgs}}
+function docPdf(D,pg){const {jsPDF}=window.jspdf;const target=pg||99;let s=1;for(let k=0;k<=6;k++){s=1-0.05*k;const d=new jsPDF({unit:'mm',format:'a4'});if(docRun(d,D,s,false,target).pgs<=target)break}const d=new jsPDF({unit:'mm',format:'a4'});docRun(d,D,s,true,target);return d}
+async function makePdf(i){const m=S.chat[i];if(!m)return;try{await loadScript(JSPDF_URL);const D=docData(m);const pg=(m.docOut&&m.docOut.pages)||0;const doc=D.tipo==='cv'?cvPdf(D):docPdf(D,pg);dlBlob(doc.output('blob'),docName(m.content)+'.pdf')}catch(e){toast(T('No se pudo crear el documento. Intenta otra vez.'))}}
+const ulW=(arr,c)=>(arr&&arr.length?'<ul style="margin:0 0 4pt 14pt;color:'+c+'">'+arr.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'');
+function cvHtml(D){const A=x=>Array.isArray(x)?x:[];const h3=(t,c,b)=>'<h3 style="color:'+c+';font-size:10pt;margin:10pt 0 4pt;border-bottom:1px solid '+b+'">'+t+'</h3>';
+  const side=h3('CONTACTO','#fff','#A0B4D2')+A(D.contacto).map(c=>'<p style="color:#fff;margin:0 0 3pt">'+esc(c)+'</p>').join('')
+   +h3('HABILIDADES','#fff','#A0B4D2')+ulW(A(D.habilidades),'#fff')
+   +h3('EDUCACIÓN','#fff','#A0B4D2')+A(D.educacion).map(e=>'<p style="color:#fff;margin:0"><b>'+esc(e.titulo||'')+'</b></p><p style="color:#D2DCEB;margin:0 0 4pt">'+esc([e.institucion,e.periodo].filter(Boolean).join(' · '))+'</p>').join('')
+   +(A(D.cursos).length?h3('CURSOS','#fff','#A0B4D2')+ulW(A(D.cursos),'#fff'):'')
+   +(A(D.referencias).length?h3('REFERENCIAS','#fff','#A0B4D2')+A(D.referencias).map(r=>'<p style="color:#fff;margin:0 0 3pt">'+esc(r)+'</p>').join(''):'');
+  const main='<h1 style="color:#1F2A44;font-size:22pt;margin:0">'+esc(D.nombre||'')+'</h1><p style="color:#2F6FB0;font-weight:bold;margin:2pt 0 8pt">'+esc((D.puesto||'').toUpperCase())+'</p>'
+   +h3('PERFIL PROFESIONAL','#1F2A44','#2F6FB0')+'<p style="margin:0 0 6pt">'+esc(D.perfil||'')+'</p>'
+   +h3('EXPERIENCIA LABORAL','#1F2A44','#2F6FB0')+A(D.experiencia).map(e=>'<p style="margin:6pt 0 0"><b style="color:#1F2A44">'+esc(e.puesto||'')+'</b></p><p style="color:#5A5A5A;font-style:italic;margin:0">'+esc([e.empresa,e.periodo].filter(Boolean).join(' · '))+'</p>'+ulW(A(e.puntos),'#1E1E1E')).join('');
+  return '<table style="width:100%;border-collapse:collapse" cellspacing="0" cellpadding="0"><tr><td style="width:32%;background:#1F2A44;vertical-align:top;padding:14pt 12pt">'+side+'</td><td style="width:68%;vertical-align:top;padding:14pt 16pt">'+main+'</td></tr></table>'}
+function docHtml(D){let o='<h1 style="background:#1F2A44;color:#fff;padding:8pt 10pt;font-size:18pt;margin:0 0 10pt">'+esc(D.titulo||'Documento')+'</h1>';
+  for(const sec of (Array.isArray(D.secciones)?D.secciones:[])){if(sec.titulo)o+='<h2 style="color:#2F6FB0;font-size:13pt;border-bottom:1px solid #2F6FB0;margin:10pt 0 4pt">'+esc(sec.titulo)+'</h2>';
+    for(const p of (sec.parrafos||[]))o+='<p>'+esc(p)+'</p>';o+=ulW(sec.lista||[],'#1E1E1E')}
+  return o}
+function makeWord(i){const m=S.chat[i];if(!m)return;try{const D=docData(m);const pg=(m.docOut&&m.docOut.pages)||0;const one=pg===1||D.tipo==='cv';
+  const css='@page{size:A4;margin:'+(one?'1.2cm':'2cm')+'}body{font-family:Calibri,Arial,sans-serif;font-size:'+(one?'10pt':'11pt')+'}p,li{margin:0 0 3pt}ul{margin:0 0 4pt 0}';
+  const body=D.tipo==='cv'?cvHtml(D):docHtml(D);
+  const html='﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+body+'</body></html>';
   dlBlob(new Blob([html],{type:'application/msword'}),docName(m.content)+'.doc')}catch(e){toast(T('No se pudo crear el documento. Intenta otra vez.'))}}
 async function sendChat(text){
   if(recOn&&REC)REC.stop();text=text.trim();if((!text&&!st.att)||st.busy||st.sending)return;
@@ -1018,14 +1065,14 @@ async function sendChat(text){
   while(msgs[0].role!=='user')msgs.shift();
   const lastU=msgs[msgs.length-1];
   if(att&&att.text)lastU.content+='\n\n[Contenido del archivo adjunto "'+att.name+'":]\n'+att.text.slice(0,20000)+'\n[Fin del archivo]';
-  if(isDoc)lastU.content+='\n\n'+docRule(docPages);
+  if(isDoc)lastU.content+='\n\n'+docRule(docPages,(text||'')+' '+(att&&att.text?att.text.slice(0,600):''));
   const lastM=msgs[msgs.length-1];if(lastM!==msgs[0])lastM.content='[Idioma obligatorio: responde solo en '+langName()+', aunque el usuario escriba en otro idioma.] '+lastM.content;
   msgs[0].content='[Eres el asistente Nexus AI. '+context()+' Si te piden crear una imagen, indica que use la sección Imagen. Si preguntan cómo usar Nexus AI, explica sus secciones: Chat, Crear (herramientas), Imagen, YouTube y Perfil.]\n\n'+msgs[0].content;
   const chat=S.chat;
   const paint=()=>{if(st.view==='chat'&&S.chat===chat){const th=$('#thread');if(th){th.innerHTML=bubbles();th.scrollTop=th.scrollHeight}}};
   const p=ask(msgs,Object.assign({system:context(),onText:u=>{bot.content=u.text;paint()}},(att&&(attKind(att)==='chimg'||att.blob.type==='application/pdf'))?{images:[att.blob]}:{}));
   await aiReady;render();
-  try{const r=await p;bot.content=r.text;spend('chat',wordsOf(text)+wordsOf(r.text));if(att)spend(attKind(att));if(isDoc&&bot.content)spend('docgen')}
+  try{const r=await p;bot.content=r.text;if(isDoc){const D=parseDoc(r.text)||docFromMd(r.text);bot.docOut.data=D;bot.content=docToMd(D)}spend('chat',wordsOf(text)+wordsOf(r.text));if(att)spend(attKind(att));if(isDoc&&bot.content)spend('docgen')}
   catch(e){if(e&&e.code==='cancelled'&&bot.content)spend('chat',wordsOf(text));else{const i=chat.indexOf(user);if(i>=0)chat.splice(i,2);st.draft=text;st.att=att;toast(errText(e))}}
   st.sending=false;
   if(S.chat===chat){if(chat.length>40)chat.splice(0,chat.length-40);S.chatTs=Date.now();persist();saveChat()}
