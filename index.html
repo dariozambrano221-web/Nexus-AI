@@ -27,6 +27,7 @@ textarea{min-height:80px;resize:vertical}.fld{display:flex;flex-direction:column
 .hello{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;min-height:50vh;overflow:auto}.chatv .hello{min-height:0}.hello .chips{justify-content:center}
 .app-logo{width:clamp(140px,40vw,220px);height:auto;border-radius:24px;display:block;margin:0 auto}
 .hello.login-hello{flex:0 0 auto;min-height:0;justify-content:flex-start;padding:clamp(8px,5vh,40px) 0 14px}
+@media (min-width:860px){#app:has(.login-hello){justify-content:center;min-height:calc(100vh - 24px)}}
 .thread{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:100%;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.msg.me{align-self:flex-end;background:var(--soft)}.msg.bot{align-self:stretch;background:none;border:0;padding:4px 0}
 .out{overflow-wrap:anywhere}.out p{margin:0 0 7px}.out p:last-child{margin:0}.out ul{margin:0 0 7px;padding-left:19px}
