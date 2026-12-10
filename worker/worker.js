@@ -4,7 +4,7 @@
 //   GEMINI_KEY  -> clave de Gemini creada en Google AI Studio
 // Enlace KV (binding): USAGE
 
-const FIREBASE_WEB_KEY = 'AIzaSyApojW0hTxW8Pfpyk6kJ7uDeWOwYu2vG0k'; // clave pública de Firebase (la misma que está en la app)
+const FIREBASE_WEB_KEY = 'AIzaSyApojYRBd-vC934Wec_wjG15G4CNZNfHoo'; // clave pública de Firebase (la misma que está en la app)
 const ORIGIN = 'https://nexus-ai-dyr.pages.dev';
 const ALLOWED_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
 // Límite semanal de mensajes del plan gratis. Debe coincidir con PLANS en la app.
