@@ -661,7 +661,7 @@ const mes=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
 const PERIODO=k=>['img','chimg'].includes(k)?'m':(['chdoc','docgen'].includes(k)?(plan().id==='gratis'?'h5':'m'):(k==='yt'&&plan().id==='gratis'?'h4':'w'));
 const h5=()=>Math.floor(Date.now()/(5*36e5));
 const h4=()=>Math.floor(Date.now()/(4*36e5));
-function bucket(k){const p=PERIODO(k);const guest=window.NXH&&window.NXH.guest;const key=guest?'todo':(p==='m'?mes():p==='h4'?h4():p==='h5'?h5():wk());const b=S.use[p];if(!b||b.key!==key)S.use[p]={key,n:{}};return S.use[p]}
+function bucket(k){const p=PERIODO(k);const pk=p==='m'?mes():p==='h4'?h4():p==='h5'?h5():wk();const b=S.use[p];const known=!!window.NXH&&typeof window.NXH.guest==='boolean';if(!known&&b&&(b.key===pk||b.key==='todo'))return b;const key=known&&window.NXH.guest?'todo':pk;if(!b||b.key!==key)S.use[p]={key,n:{}};return S.use[p]}
 function used(k){return bucket(k).n[k]||0}
 const left=k=>Math.max(0,plan().lim[k]-used(k));
 function spend(k,c){const b=bucket(k);b.n[k]=(b.n[k]||0)+(c||1);persist();saveProfile()}
@@ -1099,7 +1099,7 @@ async function sendChat(text){
   const paint=()=>{if(st.view==='chat'&&S.chat===chat){const th=$('#thread');if(th){th.innerHTML=bubbles();th.scrollTop=th.scrollHeight}}};
   const p=ask(msgs,Object.assign({system:context(),onText:u=>{bot.content=u.text;paint()}},(att&&(attKind(att)==='chimg'||att.blob.type==='application/pdf'))?{images:[att.blob]}:{}));
   await aiReady;render();
-  try{const r=await p;bot.content=r.text;if(isDoc){const D=parseDoc(r.text)||docFromMd(r.text);bot.docOut.data=D;bot.content=docToMd(D)}spend('chat',wordsOf(text)+wordsOf(r.text));if(att)spend(attKind(att));if(isDoc&&bot.content)spend('docgen')}
+  try{const r=await p;bot.content=r.text;if(isDoc){const D=parseDoc(r.text)||docFromMd(r.text);bot.docOut.data=D;bot.content=docToMd(D)}spend('chat',wordsOf(text)+wordsOf(r.text));if(att)spend(attKind(att));if(isDoc&&bot.content){spend('docgen');saveItem('documento',(bot.docOut&&bot.docOut.data&&bot.docOut.data.titulo)||docName(bot.content).replace(/_/g,' ')||'Documento',bot.content)}}
   catch(e){if(e&&e.code==='cancelled'&&bot.content)spend('chat',wordsOf(text));else{const i=chat.indexOf(user);if(i>=0)chat.splice(i,2);st.draft=text;st.att=att;toast(errText(e))}}
   st.sending=false;
   if(S.chat===chat){if(chat.length>40)chat.splice(0,chat.length-40);S.chatTs=Date.now();persist();saveChat()}
@@ -1236,7 +1236,7 @@ const fail=()=>{};
 let pT;
 function saveProfile(){if(!CL)return;clearTimeout(pT);pT=setTimeout(()=>ref().set({settings:S.settings,lang:S.lang,theme:S.theme,interest:S.interest,testPlan:S.testPlan,paused:S.paused,use:S.use,del:S.del,ts:S.ts}).catch(fail),700)}
 function touch(){S.ts=Date.now();persist();saveProfile()}
-function saveChat(){if(CL)ref().collection('chat').doc('main').set({m:S.chat.slice(-40).map(m=>Object.assign({},m,{content:m.content.slice(0,4000)})),ts:S.chatTs,chatId:S.chatId,convs:(S.convs||[]).slice(0,20).map(c=>({id:c.id,title:c.title,name:c.name||null,ts:c.ts,m:c.m.slice(-12).map(m=>Object.assign({},m,{content:(m.content||'').slice(0,2000)}))}))}).catch(fail)}
+function saveChat(){if(CL)ref().collection('chat').doc('main').set({m:S.chat.slice(-40).map(m=>Object.assign({},m,{content:m.content.slice(0,m.docOut?40000:4000)})),ts:S.chatTs,chatId:S.chatId,convs:(S.convs||[]).slice(0,20).map(c=>({id:c.id,title:c.title,name:c.name||null,ts:c.ts,m:c.m.slice(-12).map(m=>Object.assign({},m,{content:(m.content||'').slice(0,2000)}))}))}).catch(fail)}
 function saveItem(tool,title,text){const it={id:uid(),tool,title:String(title).slice(0,70),text,ts:Date.now(),fav:false};S.hist.unshift(it);while(S.hist.length>60)removeItem(S.hist[S.hist.length-1].id);persist();if(CL)ref().collection('hist').doc(it.id).set(it).catch(fail)}
 function removeItem(id){S.hist=S.hist.filter(h=>h.id!==id);S.del[id]=Date.now();persist();saveProfile();if(CL)ref().collection('hist').doc(id).delete().catch(fail)}
 async function initCloud(){
