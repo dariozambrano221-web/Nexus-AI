@@ -66,8 +66,8 @@ export default {
     if (body.system) payload.systemInstruction = { parts: [{ text: String(body.system).slice(0, 8000) }] };
 
     const g = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + env.GEMINI_KEY,
-      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }
+      'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
+      { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body: JSON.stringify(payload) }
     );
     if (!g.ok) return json({ error: 'gemini', status: g.status }, 502);
     const gd = await g.json();
