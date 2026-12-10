@@ -1,15 +1,19 @@
 // Nexus AI: servidor de IA (Cloudflare Worker).
-// Verifica la sesión de Firebase, cuenta las palabras por semana en KV y llama a Gemini.
+// Verifica la sesión de Firebase, aplica los límites en KV y llama a Gemini.
 // Secreto en Cloudflare (no va en este archivo): GEMINI_KEY
 // Enlace KV (binding): USAGE
 
 const FIREBASE_WEB_KEY = 'AIzaSyApojYRBd-vC934Wec_wjG15G4CNZNfHoo';
 const ORIGIN = 'https://nexus-ai-dyr.pages.dev';
-// Mismos modelos que CONFIG.models en la app, en el mismo orden de respaldo.
+const OWNER_UID = 'hqZr0uicRpPGuTCoMhFAeKrLzRl2'; // tu cuenta de dueño: sin límite en el servidor
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
-// Límites semanales en palabras, iguales a la app: plan gratis e invitado.
-const LIMIT_SIGNED = 20000;
-const LIMIT_GUEST = 1500;
+
+// Límites en palabras (cada palabra cuenta tu mensaje y la respuesta)
+const SEMANA_TOTAL = 30000;   // chat + herramientas juntos, por semana
+const SEMANA_CHAT = 20000;    // lo que el chat puede usar de ese total
+const VENTANA = 1000;         // por cada ventana de 5 horas, chat + herramientas
+const GUEST_SEMANA = 1500;    // invitados (sesión anónima)
+const VENTANA_MS = 5 * 3600 * 1000;
 
 const cors = {
   'Access-Control-Allow-Origin': ORIGIN,
@@ -29,10 +33,15 @@ function weekKey(d = new Date()) {
   return t.getUTCFullYear() + '-W' + String(w).padStart(2, '0');
 }
 
+// Próximo lunes a las 00:00 UTC (cuando se restablece la semana)
+function nextWeekMs(d = new Date()) {
+  const dow = (d.getUTCDay() + 6) % 7;
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow + 7);
+}
+
 const wordsOf = t => Math.max(1, (t || '').split(/\s+/).filter(Boolean).length);
 
-// Devuelve { uid, anon } si el token es válido; si no, null.
-// Un usuario anónimo (invitado) no tiene proveedores vinculados.
+// { uid, anon } si el token es válido; si no, null. Un anónimo no tiene proveedores vinculados.
 async function verifyUser(idToken) {
   if (!idToken) return null;
   const r = await fetch(
@@ -45,6 +54,8 @@ async function verifyUser(idToken) {
   if (!u) return null;
   return { uid: u.localId, anon: !(u.providerUserInfo && u.providerUserInfo.length) };
 }
+
+const num = async (env, k) => parseInt((await env.USAGE.get(k)) || '0', 10);
 
 export default {
   async fetch(request, env) {
@@ -62,12 +73,30 @@ export default {
     if (!contents.length) return json({ error: 'empty' }, 400);
     const lastUser = [...contents].reverse().find(m => m.role === 'user');
     const userText = lastUser ? (lastUser.parts || []).map(p => p.text || '').join(' ') : '';
+    const kind = body.kind === 'chat' ? 'chat' : 'tool';
 
-    // Límite semanal guardado en el servidor: el celular no puede borrarlo
-    const limit = who.anon ? LIMIT_GUEST : LIMIT_SIGNED;
-    const key = 'palabras:' + who.uid + ':' + weekKey();
-    const used = parseInt((await env.USAGE.get(key)) || '0', 10);
-    if (used >= limit) return json({ error: 'limit', used, limit }, 429);
+    const now = new Date();
+    const week = weekKey(now);
+    const slot = Math.floor(now.getTime() / VENTANA_MS);
+    const kTotal = 'semana:' + who.uid + ':' + week;
+    const kChat = 'chat:' + who.uid + ':' + week;
+    const kWin = 'ventana:' + who.uid + ':' + slot;
+    const owner = who.uid === OWNER_UID;
+
+    let total = 0, chat = 0, win = 0;
+    if (!owner) {
+      if (who.anon) {
+        total = await num(env, kTotal);
+        if (total >= GUEST_SEMANA) return json({ error: 'limit', motivo: 'semana', reset: nextWeekMs(now) }, 429);
+      } else {
+        total = await num(env, kTotal);
+        chat = await num(env, kChat);
+        win = await num(env, kWin);
+        if (total >= SEMANA_TOTAL) return json({ error: 'limit', motivo: 'semana', reset: nextWeekMs(now) }, 429);
+        if (kind === 'chat' && chat >= SEMANA_CHAT) return json({ error: 'limit', motivo: 'chat', reset: nextWeekMs(now) }, 429);
+        if (win >= VENTANA) return json({ error: 'limit', motivo: 'ventana', reset: (slot + 1) * VENTANA_MS }, 429);
+      }
+    }
 
     const payload = { contents };
     if (body.system) payload.systemInstruction = { parts: [{ text: String(body.system).slice(0, 8000) }] };
@@ -87,10 +116,15 @@ export default {
     }
     if (!text) return json({ error: 'gemini', status }, 502);
 
-    // Cuenta palabras igual que la app: pedido + respuesta
-    const inc = wordsOf(userText) + wordsOf(text);
-    const newUsed = used + inc;
-    await env.USAGE.put(key, String(newUsed), { expirationTtl: 60 * 60 * 24 * 40 });
-    return json({ text, used: newUsed, limit });
+    // Cuenta palabras: pedido + respuesta
+    if (!owner) {
+      const inc = wordsOf(userText) + wordsOf(text);
+      await env.USAGE.put(kTotal, String(total + inc), { expirationTtl: 60 * 60 * 24 * 40 });
+      if (!who.anon) {
+        if (kind === 'chat') await env.USAGE.put(kChat, String(chat + inc), { expirationTtl: 60 * 60 * 24 * 40 });
+        await env.USAGE.put(kWin, String(win + inc), { expirationTtl: 60 * 60 * 6 });
+      }
+    }
+    return json({ text, reset: { semana: nextWeekMs(now), ventana: (slot + 1) * VENTANA_MS } });
   },
 };

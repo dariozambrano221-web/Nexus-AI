@@ -869,7 +869,8 @@ async function ask(input,opts){
   try{return await AI(input,Object.assign({},opts,{signal:ctl.signal,cache:false,onText:on?u=>{if(!/^Thinking(\.\.\.|…)$/.test(u.text))on(u)}:undefined}))}
   finally{if(st.busy===ctl)st.busy=null}
 }
-const errText=e=>(e&&e.msg?'['+e.msg+'] ':'')+T(e&&e.code==='quota'?'Se alcanzó el límite gratuito de la IA. Intenta más tarde.':e&&e.code==='noai'?'La IA no está disponible en esta vista.':'No se pudo completar. Intenta otra vez.');
+const fmtLeft=ms=>{const m=Math.max(0,Math.round((ms-Date.now())/6e4));return (m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' min'};
+const errText=e=>e&&e.code==='limit'?T('Llegaste a tu límite.')+' '+T('Se restablece en')+' '+fmtLeft(e.reset)+'.':(e&&e.msg?'['+e.msg+'] ':'')+T(e&&e.code==='quota'?'Se alcanzó el límite gratuito de la IA. Intenta más tarde.':e&&e.code==='noai'?'La IA no está disponible en esta vista.':'No se pudo completar. Intenta otra vez.');
 
 /* vistas */
 const opts=(list,val)=>list.map(o=>'<option value="'+esc(o)+'"'+(o===val?' selected':'')+'>'+esc(T(o))+'</option>').join('');
@@ -1093,7 +1094,7 @@ async function sendChat(text){
   msgs[0].content='[Eres el asistente Nexus AI. '+context()+' Si te piden crear una imagen, indica que use la sección Imagen. Si preguntan cómo usar Nexus AI, explica sus secciones: Chat, Crear (herramientas), Imagen, YouTube y Perfil.]\n\n'+msgs[0].content;
   const chat=S.chat;
   const paint=()=>{if(st.view==='chat'&&S.chat===chat){const th=$('#thread');if(th){th.innerHTML=bubbles();th.scrollTop=th.scrollHeight}}};
-  const p=ask(msgs,Object.assign({system:context(),onText:u=>{bot.content=u.text;paint()}},(att&&(attKind(att)==='chimg'||att.blob.type==='application/pdf'))?{images:[att.blob]}:{}));
+  const p=ask(msgs,Object.assign({system:context(),kind:'chat',onText:u=>{bot.content=u.text;paint()}},(att&&(attKind(att)==='chimg'||att.blob.type==='application/pdf'))?{images:[att.blob]}:{}));
   await aiReady;render();
   try{const r=await p;bot.content=r.text;if(isDoc){const D=parseDoc(r.text)||docFromMd(r.text);bot.docOut.data=D;bot.content=docToMd(D)}spend('chat',wordsOf(text)+wordsOf(r.text));if(att)spend(attKind(att));if(isDoc&&bot.content){spend('docgen');saveItem('documento',(bot.docOut&&bot.docOut.data&&bot.docOut.data.titulo)||docName(bot.content).replace(/_/g,' ')||'Documento',bot.content)}}
   catch(e){if(e&&e.code==='cancelled'&&bot.content)spend('chat',wordsOf(text));else{const i=chat.indexOf(user);if(i>=0)chat.splice(i,2);st.draft=text;st.att=att;toast(errText(e))}}
@@ -1408,10 +1409,10 @@ async function boot(){
     const contents=msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
     if(!(o.images&&o.images.length)&&auth.currentUser){
       let res;
-      try{res=await fetch(CONFIG.server,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken(),system:o.system||'',contents}),signal:o.signal})}
+      try{res=await fetch(CONFIG.server,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken(),system:o.system||'',kind:o.kind||'tool',contents}),signal:o.signal})}
       catch(e){throw o.signal&&o.signal.aborted?{code:'cancelled'}:{code:'fail'}}
       const data=await res.json().catch(()=>({}));
-      if(res.status===429)throw{code:'quota'};
+      if(res.status===429)throw{code:'limit',motivo:data.motivo,reset:data.reset};
       if(!res.ok||!data.text)throw{code:'fail',msg:'servidor '+res.status};
       if(o.onText)o.onText({text:data.text});
       return{text:data.text};
