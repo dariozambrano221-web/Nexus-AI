@@ -1,5 +1,5 @@
 // Nexus AI: servidor de IA (Cloudflare Worker).
-// Verifica la sesión de Firebase, aplica los límites en KV y llama a Gemini.
+// Verifica la sesión de Firebase, aplica los cupos en KV y llama a Gemini.
 // Secreto en Cloudflare (no va en este archivo): GEMINI_KEY
 // Enlace KV (binding): USAGE
 
@@ -8,11 +8,14 @@ const ORIGIN = 'https://nexus-ai-dyr.pages.dev';
 const OWNER_UID = 'hqZr0uicRpPGuTCoMhFAeKrLzRl2'; // tu cuenta de dueño: sin límite en el servidor
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
 
-// Límites en palabras (cada palabra cuenta tu mensaje y la respuesta)
-const SEMANA_TOTAL = 30000;   // chat + herramientas juntos, por semana
-const SEMANA_CHAT = 20000;    // lo que el chat puede usar de ese total
-const VENTANA = 1000;         // por cada ventana de 5 horas, chat + herramientas
-const GUEST_SEMANA = 1500;    // invitados (sesión anónima)
+// Cupos en palabras (cuenta tu mensaje y la respuesta)
+const LIM = {
+  chat: { semana: 20000, ventana: 1000 },
+  tool: { semana: 10000, ventana: 500 },
+  yt:   { semana: 5000,  ventana: 250 },
+};
+const TOTAL_SEMANA = 30000;   // chat + herramientas juntos (YouTube aparte)
+const GUEST_SEMANA = 1500;    // invitado: solo chat
 const VENTANA_MS = 5 * 3600 * 1000;
 
 const cors = {
@@ -56,6 +59,7 @@ async function verifyUser(idToken) {
 }
 
 const num = async (env, k) => parseInt((await env.USAGE.get(k)) || '0', 10);
+const TTL_SEMANA = 60 * 60 * 24 * 40;
 
 export default {
   async fetch(request, env) {
@@ -73,28 +77,30 @@ export default {
     if (!contents.length) return json({ error: 'empty' }, 400);
     const lastUser = [...contents].reverse().find(m => m.role === 'user');
     const userText = lastUser ? (lastUser.parts || []).map(p => p.text || '').join(' ') : '';
-    const kind = body.kind === 'chat' ? 'chat' : 'tool';
+    const kind = ['chat', 'tool', 'yt'].includes(body.kind) ? body.kind : 'tool';
+
+    // Invitados: solo chat, con su propio tope semanal
+    if (who.anon && kind !== 'chat') return json({ error: 'plan' }, 403);
 
     const now = new Date();
     const week = weekKey(now);
     const slot = Math.floor(now.getTime() / VENTANA_MS);
     const kTotal = 'semana:' + who.uid + ':' + week;
-    const kChat = 'chat:' + who.uid + ':' + week;
-    const kWin = 'ventana:' + who.uid + ':' + slot;
+    const kKind = kind + ':' + who.uid + ':' + week;
+    const kWin = 'ventana-' + kind + ':' + who.uid + ':' + slot;
     const owner = who.uid === OWNER_UID;
 
-    let total = 0, chat = 0, win = 0;
+    let total = 0, kUsed = 0, win = 0;
     if (!owner) {
+      total = await num(env, kTotal);
       if (who.anon) {
-        total = await num(env, kTotal);
         if (total >= GUEST_SEMANA) return json({ error: 'limit', motivo: 'semana', reset: nextWeekMs(now) }, 429);
       } else {
-        total = await num(env, kTotal);
-        chat = await num(env, kChat);
+        kUsed = await num(env, kKind);
         win = await num(env, kWin);
-        if (total >= SEMANA_TOTAL) return json({ error: 'limit', motivo: 'semana', reset: nextWeekMs(now) }, 429);
-        if (kind === 'chat' && chat >= SEMANA_CHAT) return json({ error: 'limit', motivo: 'chat', reset: nextWeekMs(now) }, 429);
-        if (win >= VENTANA) return json({ error: 'limit', motivo: 'ventana', reset: (slot + 1) * VENTANA_MS }, 429);
+        if (kind !== 'yt' && total >= TOTAL_SEMANA) return json({ error: 'limit', motivo: 'semana', reset: nextWeekMs(now) }, 429);
+        if (kUsed >= LIM[kind].semana) return json({ error: 'limit', motivo: 'semana', reset: nextWeekMs(now) }, 429);
+        if (win >= LIM[kind].ventana) return json({ error: 'limit', motivo: 'ventana', reset: (slot + 1) * VENTANA_MS }, 429);
       }
     }
 
@@ -119,10 +125,12 @@ export default {
     // Cuenta palabras: pedido + respuesta
     if (!owner) {
       const inc = wordsOf(userText) + wordsOf(text);
-      await env.USAGE.put(kTotal, String(total + inc), { expirationTtl: 60 * 60 * 24 * 40 });
-      if (!who.anon) {
-        if (kind === 'chat') await env.USAGE.put(kChat, String(chat + inc), { expirationTtl: 60 * 60 * 24 * 40 });
+      if (who.anon) {
+        await env.USAGE.put(kTotal, String(total + inc), { expirationTtl: TTL_SEMANA });
+      } else {
+        await env.USAGE.put(kKind, String(kUsed + inc), { expirationTtl: TTL_SEMANA });
         await env.USAGE.put(kWin, String(win + inc), { expirationTtl: 60 * 60 * 6 });
+        if (kind !== 'yt') await env.USAGE.put(kTotal, String(total + inc), { expirationTtl: TTL_SEMANA });
       }
     }
     return json({ text, reset: { semana: nextWeekMs(now), ventana: (slot + 1) * VENTANA_MS } });
