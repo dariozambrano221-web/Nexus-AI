@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemap.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://nexus-ai-dyr.pages.dev/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://nexus-ai-dyr.pages.dev/privacy.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nexus-ai-dyr.pages.dev/terms.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.3</priority>
+  </url>
+</urlset>
