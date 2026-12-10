@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nexus-ai-dyr.pages.dev/sitemap.xml
