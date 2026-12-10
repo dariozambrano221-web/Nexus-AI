@@ -988,8 +988,8 @@ function copyText(t){const x=String(t).replace(/\*\*/g,'');const fb=()=>{const a
 /* documentos */
 const JSPDF_URL='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
 const MAMMOTH_URL='https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';
-const DOC_RE=/\b(pdf|word|docx|documento|curr[ií]culum|cv|hoja de vida|carta)\b/i;
-const ACT_RE=/\b(crea|crear|cr[eé]ame|haz|hazme|genera|generar|redacta|redactar|arregla|arr[eé]glame|corrige|corregir|dame|pasa)\b/i;
+const DOC_RE=/\b(pdf|word|docx|documento|documentos|curr[ií]culum|cv|hoja de vida|carta|informe|ensayo|reporte|tarea|trabajo escrito)\b/i;
+const ACT_RE=/\b(crea|crear|cr[eé]ame|haz|hazme|genera|generar|redacta|redactar|arregla|arr[eé]glame|corrige|corregir|dame|pasa|quiero|quisiera|necesito|necesitamos|ayúdame|ayudame|ayuda|puedes|podrías|podrias|me\s+(?:das|haces|env[ií]as|preparas)|env[ií]ame|prepara|preparar|elabora|elaborar|escribe|escr[ií]beme|hazmelo|hacer|tengo\s+que|me\s+hace\s+falta)\b/i;
 const LIBS={};
 function loadScript(u){if(LIBS[u])return LIBS[u];LIBS[u]=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=u;sc.async=true;sc.onload=()=>ok();sc.onerror=()=>{delete LIBS[u];ko(new Error('lib'))};document.head.appendChild(sc)});return LIBS[u]}
 function pagesOf(t){const n=String(t||'').match(/(\d+)\s*(?:hojas?|p[aá]ginas?)/i);if(n)return Math.min(+n[1],5);if(/\buna\s+(?:hoja|p[aá]gina)\b/i.test(t||''))return 1;return 0}
