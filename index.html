@@ -1369,6 +1369,7 @@ const CONFIG={
   googleClientId:"589332380277-9dcb6t3mq1q5lqsajg6fu7hfkoaov9be.apps.googleusercontent.com",    // clave de YouTube Data API v3, restringida a tu sitio
   ownerUid:"hqZr0uicRpPGuTCoMhFAeKrLzRl2",      // tu UID de Firebase, para probar los planes de pago
   models:["gemini-3.5-flash-lite","gemini-3.8-flash"],
+  server:"https://nexus-ai-server.dariozambrano221.workers.dev",
   imageModel:"gemini-3.1-flash-image-preview"
 };
 const V='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
@@ -1410,6 +1411,16 @@ async function boot(){
   async function sample(input,o={}){
     const msgs=typeof input==='string'?[{role:'user',content:input}]:input;
     const contents=msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
+    if(!(o.images&&o.images.length)&&auth.currentUser){
+      let res;
+      try{res=await fetch(CONFIG.server,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken(),system:o.system||'',contents}),signal:o.signal})}
+      catch(e){throw o.signal&&o.signal.aborted?{code:'cancelled'}:{code:'fail'}}
+      const data=await res.json().catch(()=>({}));
+      if(res.status===429)throw{code:'quota'};
+      if(!res.ok||!data.text)throw{code:'fail',msg:'servidor '+res.status};
+      if(o.onText)o.onText({text:data.text});
+      return{text:data.text};
+    }
     for(const img of o.images||[]){
       if(img.size>7e6)throw{code:'bad'};
       contents[contents.length-1].parts.push({inlineData:{mimeType:img.type||'image/jpeg',data:await b64(img)}});

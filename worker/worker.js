@@ -1,14 +1,15 @@
 // Nexus AI: servidor de IA (Cloudflare Worker).
-// Verifica la sesión de Firebase, cuenta el uso en KV y llama a Gemini.
-// Secretos que se configuran en Cloudflare (no van en este archivo):
-//   GEMINI_KEY  -> clave de Gemini creada en Google AI Studio
+// Verifica la sesión de Firebase, cuenta las palabras por semana en KV y llama a Gemini.
+// Secreto en Cloudflare (no va en este archivo): GEMINI_KEY
 // Enlace KV (binding): USAGE
 
-const FIREBASE_WEB_KEY = 'AIzaSyApojYRBd-vC934Wec_wjG15G4CNZNfHoo'; // clave pública de Firebase (la misma que está en la app)
+const FIREBASE_WEB_KEY = 'AIzaSyApojYRBd-vC934Wec_wjG15G4CNZNfHoo';
 const ORIGIN = 'https://nexus-ai-dyr.pages.dev';
-const ALLOWED_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
-// Límite semanal de mensajes del plan gratis. Debe coincidir con PLANS en la app.
-const FREE_WEEKLY_CHAT = 30; // TODO: confirmar el número exacto
+// Mismos modelos que CONFIG.models en la app, en el mismo orden de respaldo.
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+// Límites semanales en palabras, iguales a la app: plan gratis e invitado.
+const LIMIT_SIGNED = 20000;
+const LIMIT_GUEST = 1500;
 
 const cors = {
   'Access-Control-Allow-Origin': ORIGIN,
@@ -28,7 +29,10 @@ function weekKey(d = new Date()) {
   return t.getUTCFullYear() + '-W' + String(w).padStart(2, '0');
 }
 
-// Devuelve el uid de Firebase si el token es válido; si no, null
+const wordsOf = t => Math.max(1, (t || '').split(/\s+/).filter(Boolean).length);
+
+// Devuelve { uid, anon } si el token es válido; si no, null.
+// Un usuario anónimo (invitado) no tiene proveedores vinculados.
 async function verifyUser(idToken) {
   if (!idToken) return null;
   const r = await fetch(
@@ -37,7 +41,9 @@ async function verifyUser(idToken) {
   );
   if (!r.ok) return null;
   const d = await r.json();
-  return d.users && d.users[0] ? d.users[0].localId : null;
+  const u = d.users && d.users[0];
+  if (!u) return null;
+  return { uid: u.localId, anon: !(u.providerUserInfo && u.providerUserInfo.length) };
 }
 
 export default {
@@ -49,29 +55,42 @@ export default {
     let body;
     try { body = await request.json(); } catch { return json({ error: 'json' }, 400); }
 
-    const uid = await verifyUser(body.idToken);
-    if (!uid) return json({ error: 'auth' }, 401);
+    const who = await verifyUser(body.idToken);
+    if (!who) return json({ error: 'auth' }, 401);
 
-    const model = ALLOWED_MODELS.includes(body.model) ? body.model : ALLOWED_MODELS[0];
     const contents = Array.isArray(body.contents) ? body.contents.slice(-20) : [];
     if (!contents.length) return json({ error: 'empty' }, 400);
+    const lastUser = [...contents].reverse().find(m => m.role === 'user');
+    const userText = lastUser ? (lastUser.parts || []).map(p => p.text || '').join(' ') : '';
 
-    // Cuenta el uso en el servidor: el celular no puede borrarlo
-    const key = 'chat:' + uid + ':' + weekKey();
+    // Límite semanal guardado en el servidor: el celular no puede borrarlo
+    const limit = who.anon ? LIMIT_GUEST : LIMIT_SIGNED;
+    const key = 'palabras:' + who.uid + ':' + weekKey();
     const used = parseInt((await env.USAGE.get(key)) || '0', 10);
-    if (used >= FREE_WEEKLY_CHAT) return json({ error: 'limit', used, limit: FREE_WEEKLY_CHAT }, 429);
-    await env.USAGE.put(key, String(used + 1), { expirationTtl: 60 * 60 * 24 * 40 });
+    if (used >= limit) return json({ error: 'limit', used, limit }, 429);
 
     const payload = { contents };
     if (body.system) payload.systemInstruction = { parts: [{ text: String(body.system).slice(0, 8000) }] };
 
-    const g = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
-      { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body: JSON.stringify(payload) }
-    );
-    if (!g.ok) return json({ error: 'gemini', status: g.status }, 502);
-    const gd = await g.json();
-    const text = (gd.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-    return json({ text, used: used + 1, limit: FREE_WEEKLY_CHAT });
+    let text = '';
+    let status = 0;
+    for (const model of MODELS) {
+      const g = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
+        { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body: JSON.stringify(payload) }
+      );
+      status = g.status;
+      if (!g.ok) continue;
+      const gd = await g.json();
+      text = (gd.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+      if (text) break;
+    }
+    if (!text) return json({ error: 'gemini', status }, 502);
+
+    // Cuenta palabras igual que la app: pedido + respuesta
+    const inc = wordsOf(userText) + wordsOf(text);
+    const newUsed = used + inc;
+    await env.USAGE.put(key, String(newUsed), { expirationTtl: 60 * 60 * 24 * 40 });
+    return json({ text, used: newUsed, limit });
   },
 };
