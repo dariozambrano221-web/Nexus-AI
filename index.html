@@ -1243,7 +1243,7 @@ async function initCloud(){
     CL={doc:p=>db.doc(p),base:'users/'+ACC.id};
     const p=await ref().get();
     if(p.exists){const d=copy(p.data());S.del=Object.assign({},d.del||{},S.del);
-      if(d.use&&d.use.d===today()){used('chat');Object.keys(d.use.n||{}).forEach(k=>S.use.n[k]=Math.max(S.use.n[k]||0,d.use.n[k]))}
+      if(d.use){['w','m','h4','h5'].forEach(p=>{const r=d.use[p];const key=p==='m'?mes():p==='h4'?h4():p==='h5'?h5():wk();if(!r||r.key!==key)return;if(!S.use[p]||S.use[p].key!==key)S.use[p]={key,n:{}};Object.keys(r.n||{}).forEach(k=>{S.use[p].n[k]=Math.max(S.use[p].n[k]||0,r.n[k]||0)})});persist()}
       if((d.ts||0)>(S.ts||0)){S.settings=Object.assign(S.settings,d.settings||{});['lang','theme','interest','testPlan','paused'].forEach(k=>{if(d[k]!=null)S[k]=d[k]});S.ts=d.ts}}
     const c=await ref().collection('chat').doc('main').get();
     if(c.exists){const d=copy(c.data());if(d.convs)S.convs=d.convs;if((d.ts||0)>(S.chatTs||0)&&!st.sending){S.chat=d.m||[];S.chatTs=d.ts;if(d.chatId)S.chatId=d.chatId}}
