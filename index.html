@@ -1272,7 +1272,7 @@ const ACT={
  go:id=>go(id),open:id=>{st.tool=id;go('tool')},cat:id=>{st.cat=id;render()},
  stop:()=>{if(st.busy)st.busy.abort()},
  suggest:id=>sendChat(T(id)),
- newchat:()=>{if(st.busy)st.busy.abort();archiveChat();S.chat=[];S.chatName=null;st.cmenu=false;st.docs=false;S.chatId=String(Date.now());S.chatPin=false;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
+ newchat:()=>{if(st.busy)st.busy.abort();archiveChat();S.chat=[];S.chatName=null;st.cmenu=false;st.docs=false;st.view='chat';S.chatId=String(Date.now());S.chatPin=false;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
   'mic':()=>toggleMic(),
   'rec-cancel':()=>{recCancel=true;st.draft=recOrig;const x=$('#msg');if(x)x.value=recOrig;if(REC&&recOn)REC.stop();recOn=false;render()},
   'rec-send':()=>{recSend=true;if(REC&&recOn)REC.stop()},
