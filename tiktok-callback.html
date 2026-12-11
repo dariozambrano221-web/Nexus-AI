@@ -38,7 +38,12 @@ a{color:#fff}
   })
   .then(function(r){ return r.json(); })
   .then(function(d){
-    if (d && d.ok) { t.textContent = 'TikTok conectado'; m.textContent = 'Ya puedes volver a Nepsus AI.'; }
+    if (d && d.ok) {
+      localStorage.setItem('nx.tt', JSON.stringify({ token: d.access_token, open_id: d.open_id, exp: Date.now() + (d.expires_in || 86400) * 1000 }));
+      sessionStorage.removeItem('tt_state');
+      t.textContent = 'TikTok conectado'; m.textContent = 'Volviendo a Nepsus AI…';
+      setTimeout(function(){ location.replace('/'); }, 1500);
+    }
     else { fail((d && d.error) || 'Intenta de nuevo más tarde.'); }
   })
   .catch(function(){ fail('No hubo respuesta del servidor. Intenta de nuevo más tarde.'); });
