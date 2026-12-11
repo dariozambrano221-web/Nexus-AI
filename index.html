@@ -1265,6 +1265,7 @@ async function runTT(){
   y.ttErr='';y.ttText='';y.ttMeta=null;y.ttStage=T('Leyendo TikTok…');render();
   let meta=null;
   try{const r=await fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(info.tiktok));if(r.ok)meta=await r.json()}catch(e){}
+  if(!meta||!meta.title){try{const r2=await fetch(CONFIG.server+'/tiktok/oembed?url='+encodeURIComponent(info.tiktok));if(r2.ok){const d2=await r2.json();if(d2&&d2.title)meta={title:d2.title,author_name:d2.author||'',thumbnail_url:d2.thumb||''}}}catch(e){}}
   if(meta)y.ttMeta={title:meta.title||T('Sin título'),author:meta.author_name||'',thumb:meta.thumbnail_url||''};
   const hasTitle=!!(meta&&meta.title&&meta.title.trim());
   if(!hasTitle&&!y.tt){y.ttStage='';y.ttErr=T('No pude leer el título de ese video. Pega aquí el texto o guion del video y vuelve a intentar.');render();return}
