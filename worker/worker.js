@@ -61,8 +61,71 @@ async function verifyUser(idToken) {
 const num = async (env, k) => parseInt((await env.USAGE.get(k)) || '0', 10);
 const TTL_SEMANA = 60 * 60 * 24 * 40;
 
+// ---- TikTok (Login Kit + Display API). Secretos en Cloudflare: TIKTOK_CLIENT_SECRET y TIKTOK_CLIENT_KEY.
+const TT_CORS = {
+  'Access-Control-Allow-Origin': ORIGIN,
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+};
+async function tiktok(request, env, path) {
+  const out = (data, status = 200) =>
+    new Response(JSON.stringify(data), { status, headers: { ...TT_CORS, 'Content-Type': 'application/json' } });
+  if (request.headers.get('Origin') !== ORIGIN) return out({ error: 'origin' }, 403);
+
+  // Clave pública para armar el enlace de inicio de sesión
+  if (path === '/tiktok/config' && request.method === 'GET') {
+    return out({ client_key: env.TIKTOK_CLIENT_KEY || '' });
+  }
+
+  // Cambia el código de TikTok por un token (el secreto nunca sale del servidor)
+  if (path === '/tiktok/exchange' && request.method === 'POST') {
+    const b = await request.json().catch(() => null);
+    if (!b || !b.code || !b.redirect_uri) return out({ ok: false, error: 'Datos incompletos.' }, 400);
+    const form = new URLSearchParams({
+      client_key: env.TIKTOK_CLIENT_KEY || '',
+      client_secret: env.TIKTOK_CLIENT_SECRET || '',
+      code: b.code,
+      grant_type: 'authorization_code',
+      redirect_uri: b.redirect_uri,
+    });
+    const r = await fetch('https://open.tiktokapis.com/v2/oauth/token/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: form,
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.access_token) return out({ ok: false, error: 'TikTok no aceptó la conexión. Intenta de nuevo.' }, 400);
+    return out({ ok: true, access_token: d.access_token, open_id: d.open_id, expires_in: d.expires_in });
+  }
+
+  // Perfil y últimos videos públicos del usuario que inició sesión
+  if (path === '/tiktok/me' && request.method === 'GET') {
+    const token = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
+    if (!token) return out({ error: 'auth' }, 401);
+    const h = { Authorization: 'Bearer ' + token };
+    const [u, v] = await Promise.all([
+      fetch('https://open.tiktokapis.com/v2/user/info/?fields=open_id,avatar_url,display_name', { headers: h }),
+      fetch('https://open.tiktokapis.com/v2/video/list/?fields=id,title,cover_image_url,embed_link', {
+        method: 'POST',
+        headers: { ...h, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ max_count: 10 }),
+      }),
+    ]);
+    if (!u.ok || !v.ok) return out({ error: 'expired' }, 401);
+    const ud = await u.json().catch(() => ({}));
+    const vd = await v.json().catch(() => ({}));
+    return out({ user: (ud.data && ud.data.user) || {}, videos: (vd.data && vd.data.videos) || [] });
+  }
+  return out({ error: 'route' }, 404);
+}
+
 export default {
   async fetch(request, env) {
+    const path = new URL(request.url).pathname;
+    if (path.startsWith('/tiktok/')) {
+      if (request.method === 'OPTIONS') return new Response(null, { headers: TT_CORS });
+      return tiktok(request, env, path);
+    }
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
     if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);

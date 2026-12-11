@@ -917,18 +917,20 @@ const VIEWS={
    +(y.ttStage?'<p class="muted">'+esc(y.ttStage)+'</p>':'<button class="btn primary full" type="submit"'+(st.busy?' disabled':'')+'>'+T('Analizar TikTok')+'</button>')
    +(y.ttErr?'<p class="err">'+esc(y.ttErr)+'</p>':'')
    +'<p class="note">'+T('Pega el enlace del video. Si la app no puede leerlo, pega aquí su texto o guion.')+'</p></form></div>';
+  h=ttAccountBlock()+h;
   if(y.ttMeta)h+='<div class="card vid-meta">'+(y.ttMeta.thumb?'<img class="tt-thumb" src="'+esc(y.ttMeta.thumb)+'" alt="">':'')+'<b>'+esc(y.ttMeta.title)+'</b>'+(y.ttMeta.author?'<span class="muted">'+esc(y.ttMeta.author)+'</span>':'')+'</div>';
   if(y.ttText)h+='<div class="card"><div class="out" id="tttext">'+md(y.ttText)+'</div><button class="btn sm" data-act="copy-tt">'+T('Copiar')+'</button></div>';
   return h;
  },
  youtube(){
   const y=st.yt,s=y.mode==='search';
-  let h=head('YouTube')+'<div class="chips">'+[['search','Buscar videos'],['analyze','Analizar competidor']].map(a=>'<button class="chip" data-act="ytmode" data-id="'+a[0]+'" aria-pressed="'+(y.mode===a[0])+'">'+T(a[1])+'</button>').join('')+'</div><form class="card" data-form="yt">';
+  const chipsRow='<div class="chips">'+[['search','Buscar videos'],['analyze','Analizar competidor'],['tiktok','TikTok']].map(a=>'<button class="chip" data-act="ytmode" data-id="'+a[0]+'" aria-pressed="'+(y.mode===a[0])+'">'+(a[0]==='tiktok'?'<img src="tiktok-logo.jpg" alt="" width="16" height="16" style="border-radius:4px;vertical-align:middle;margin-right:6px" onerror="this.remove()">':'')+T(a[1])+'</button>').join('')+'</div>';
+  if(y.mode==='tiktok')return head('YouTube')+chipsRow+tiktokBlock();
+  let h=head('YouTube')+chipsRow+'<form class="card" data-form="yt">';
   h+=s?'<label class="fld"><span>'+T('Tema a buscar')+'</span><input id="ytq" value="'+esc(y.q)+'"></label><label class="fld"><span>'+T('Ordenar por')+'</span><select id="yto">'+opts(['Más vistos','Menos vistos (entre resultados)','Más recientes','Más interacción (entre resultados)','Relevancia'],y.order)+'</select></label><label class="fld"><span>'+T('Desde (fecha)')+'</span><input type="date" id="ytf" min="2005-02-14" max="'+TODAY()+'" value="'+esc(y.from)+'"></label><label class="fld"><span>'+T('Hasta (fecha)')+'</span><input type="date" id="ytt" min="2005-02-14" max="'+TODAY()+'" value="'+esc(y.to)+'"></label><p class="note">'+T('Rango permitido: desde el 14/02/2005 (inicio de YouTube) hasta hoy.')+'</p>':'<label class="fld"><span>'+T('Pega aquí el enlace de tu competidor para analizarlo')+'</span><input id="ytl" value="'+esc(y.link)+'" placeholder="@canal · youtube.com/watch?v=…"></label>';
   h+=(y.stage?'<p class="muted">'+esc(y.stage)+'</p>'+(st.busy?stopBtn():''):'<button class="btn primary full" type="submit"'+(st.busy?' disabled':'')+'>'+T(s?'Buscar':'Analizar')+'</button>')+(y.err?'<p class="err">'+esc(y.err)+'</p>':'')+'<p class="note">'+T('Los datos vienen directamente de YouTube.')+'</p></form>';
   if(y.items.length)h+='<div class="card">'+y.items.map(i=>'<div class="vid"><b>'+esc(i.title)+'</b><span class="muted">'+esc(i.meta)+'</span>'+(i.url?'<a href="'+esc(i.url)+'" target="_blank" rel="noopener">'+T('Abrir en YouTube')+'</a>':'')+'</div>').join('')+'</div>';
   if(y.text)h+='<div class="card"><div class="out" id="yttext">'+md(y.text)+'</div><button class="btn sm" data-act="copy-yt">'+T('Copiar')+'</button></div>';
-  if(!s)h+=tiktokBlock();
   return h;
  },
  perfil(){
@@ -1215,6 +1217,44 @@ function findVideos(p){
   return out;
 }
 const ORD={'Más vistos':['viewCount','none'],'Menos vistos (entre resultados)':['viewCount','least'],'Más recientes':['date','none'],'Más interacción (entre resultados)':['rating','engagement'],'Relevancia':['relevance','none']};
+const TT_REDIRECT='https://nexus-ai-dyr.pages.dev/tiktok-callback.html';
+function ttSession(){try{const s=JSON.parse(localStorage.getItem('nx.tt')||'null');return s&&s.exp>Date.now()?s:null}catch(e){return null}}
+function ttAccountBlock(){
+  const y=st.yt,s=ttSession(),m=y.ttMe;
+  let h='<div class="card stack"><b>'+T('Tu cuenta de TikTok')+'</b>';
+  if(!s){
+    h+='<p class="note">'+T('Conecta tu cuenta para ver tu perfil y tus últimos videos. Solo lectura.')+'</p><button class="btn full" type="button" data-act="tt-connect">'+T('Conectar TikTok')+'</button>';
+    if(y.ttErr2)h+='<p class="err">'+esc(y.ttErr2)+'</p>';
+  }else if(!m){
+    h+='<button class="btn full" type="button" data-act="tt-me">'+T('Ver mi perfil y mis videos')+'</button>'+(y.ttMeErr?'<p class="err">'+esc(y.ttMeErr)+'</p>':'')+'<button class="btn sm" type="button" data-act="tt-disconnect">'+T('Desconectar TikTok')+'</button>';
+  }else{
+    h+='<div class="vid-meta"><b>'+esc((m.user&&m.user.display_name)||'')+'</b></div>'
+      +((m.videos||[]).length?(m.videos).map(v=>'<div class="vid"><b>'+esc(v.title||T('Sin título'))+'</b>'+(v.embed_link?'<a href="'+esc(v.embed_link)+'" target="_blank" rel="noopener">'+T('Abrir en TikTok')+'</a>':'')+'</div>').join(''):'<p class="note">'+T('No encontré videos públicos en tu cuenta.')+'</p>')
+      +'<button class="btn sm" type="button" data-act="tt-disconnect">'+T('Desconectar TikTok')+'</button>';
+  }
+  return h+'</div>';
+}
+async function ttConnect(){
+  const y=st.yt;y.ttErr2='';
+  let c=null;try{c=await fetch(CONFIG.server+'/tiktok/config').then(r=>r.json())}catch(e){}
+  if(!c||!c.client_key){y.ttErr2=T('TikTok todavía no está configurado.');render();return}
+  const state=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  try{sessionStorage.setItem('tt_state',state)}catch(e){}
+  location.href='https://www.tiktok.com/v2/auth/authorize/?client_key='+encodeURIComponent(c.client_key)+'&scope=user.info.basic,video.list&response_type=code&redirect_uri='+encodeURIComponent(TT_REDIRECT)+'&state='+state;
+}
+async function ttLoadMe(){
+  const s=ttSession();if(!s){render();return}
+  const y=st.yt;y.ttMeErr='';y.ttStage=T('Leyendo tu cuenta de TikTok…');render();
+  try{
+    const r=await fetch(CONFIG.server+'/tiktok/me',{headers:{Authorization:'Bearer '+s.token}});
+    const d=await r.json().catch(()=>({}));
+    if(r.status===401){localStorage.removeItem('nx.tt');y.ttErr2=T('La conexión con TikTok venció. Conéctala de nuevo.')}
+    else if(!r.ok)y.ttMeErr=T('No pude leer tu cuenta de TikTok. Intenta más tarde.');
+    else y.ttMe=d;
+  }catch(e){y.ttMeErr=T('No hubo respuesta del servidor. Intenta de nuevo.')}
+  y.ttStage='';render();
+}
+function ttDisconnect(){localStorage.removeItem('nx.tt');st.yt.ttMe=null;st.yt.ttMeErr='';st.yt.ttErr2='';render()}
 async function runTT(){
   const y=st.yt;if(st.busy||y.ttStage)return;
   const url=((document.getElementById('ttl')||{}).value||y.ttLink||'').trim();
@@ -1345,7 +1385,7 @@ const ACT={
   'pick-img':()=>{st.menu=false;render();const f=$('#file');f.accept='image/*';f.click()},
  'pick-doc':()=>{if(!ATTACH_ON){toast(T('Por el momento no está disponible. Muy pronto estará disponible.'));return}if(!plan().lim.chdoc){toast(T('Los documentos están disponibles en los planes de pago.'));return}st.menu=false;render();const f=$('#file');f.accept='*/*';f.click()},
  unattach:()=>{st.att=null;render()},
- 'copy-msg':id=>copyText(S.chat[+id].content),'copy-res':()=>copyText(st.run.text),'copy-yt':()=>copyText(st.yt.text),'copy-tt':()=>copyText(st.yt.ttText),
+ 'copy-msg':id=>copyText(S.chat[+id].content),'copy-res':()=>copyText(st.run.text),'copy-yt':()=>copyText(st.yt.text),'copy-tt':()=>copyText(st.yt.ttText),'tt-connect':()=>ttConnect(),'tt-me':()=>ttLoadMe(),'tt-disconnect':()=>ttDisconnect(),
  'copy-h':id=>{const x=S.hist.find(h=>h.id===id);if(x)copyText(x.text)},'dl-pdf-h':id=>{const x=S.hist.find(h=>h.id===id);if(x)makePdf({content:x.text,docOut:{pages:0}})},'dl-word-h':id=>{const x=S.hist.find(h=>h.id===id);if(x)makeWord({content:x.text,docOut:{pages:0}})},
  'del-h':(id,el)=>{if(armed(el)){removeItem(id);render()}},
  ytmode:id=>{if(st.yt.stage)return;Object.assign(st.yt,{mode:id,err:'',text:'',items:[]});render()},
