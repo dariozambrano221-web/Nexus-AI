@@ -1159,7 +1159,7 @@ function parseYT(raw){
   if(!/^https?:\/\//i.test(s))s='https://'+s;
   let u;try{u=new URL(s)}catch(e){return null}
   const h=u.hostname.replace(/^(www|m)\./,''),p=u.pathname.split('/').filter(Boolean),id=/^[\w-]{11}$/;
-  if(h==='tiktok.com'||h==='vm.tiktok.com')return{tiktok:s};
+  if(h==='tiktok.com'||h.endsWith('.tiktok.com'))return{tiktok:s};
   if(h==='youtu.be')return id.test(p[0]||'')?{video:p[0]}:null;
   if(h!=='youtube.com')return null;
   const v=p[0]==='watch'?u.searchParams.get('v'):['shorts','live','embed'].includes(p[0])?p[1]:'';
