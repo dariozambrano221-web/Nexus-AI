@@ -933,7 +933,7 @@ const VIEWS={
    +'<form class="stack" data-form="tt"><label class="fld"><span>'+T('Enlace del video de TikTok')+'</span><input id="ttl" value="'+esc(y.ttLink||'')+'" placeholder="tiktok.com/@usuario/video/…"></label>'
    +'<label class="fld"><span>'+T('Texto o guion del video (opcional)')+'</span><textarea id="tktxt" rows="3">'+esc(y.tt||'')+'</textarea></label>'
    +'<label class="fld"><span>'+T('Estadísticas del video (opcional)')+'</span><textarea id="ttvstats" rows="3" placeholder="Vistas: 12.500&#10;Me gusta: 800&#10;Comentarios: 45&#10;Retención: 42 %">'+esc(y.ttvStats||'')+'</textarea></label>'
-   +'<p class="muted" style="font-size:13px;margin:4px 0 10px">'+T('Esto es opcional. Nexus no puede leer las vistas, la retención ni los me gusta directamente de TikTok. Para usarlo: abre tu video en la app de TikTok, copia esas cifras y pégalas aquí. Luego pulsa "Analizar TikTok" y Nexus las incluirá en el análisis.')+'</p>'
+   +'<p class="muted" style="font-size:13px;margin:4px 0 10px">'+T('Esto es opcional. Nepsus no puede leer las vistas, la retención ni los me gusta directamente de TikTok. Para usarlo: abre tu video en la app de TikTok, copia esas cifras y pégalas aquí. Luego pulsa "Analizar TikTok" y Nepsus las incluirá en el análisis.')+'</p>'
    +(y.ttStage?'<p class="muted">'+esc(y.ttStage)+'</p>':'<button class="btn primary full" type="submit"'+(st.busy?' disabled':'')+'>'+T('Analizar TikTok')+'</button>')
    +(y.ttErr?'<p class="err">'+esc(y.ttErr)+'</p>':'')
    +'<p class="note">'+T('Pega el enlace del video. Si la app no puede leerlo, pega aquí su texto o guion.')+'</p></form></div>';
