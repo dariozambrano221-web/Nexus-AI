@@ -116,6 +116,33 @@ async function tiktok(request, env, path) {
     const vd = await v.json().catch(() => ({}));
     return out({ user: (ud.data && ud.data.user) || {}, videos: (vd.data && vd.data.videos) || [] });
   }
+  // Lee título, autor y miniatura de cualquier enlace de TikTok (también los cortos vt.tiktok.com)
+  if (path === '/tiktok/oembed' && request.method === 'GET') {
+    const raw = new URL(request.url).searchParams.get('url') || '';
+    if (!/^https:\/\/([\w-]+\.)?tiktok\.com\//i.test(raw)) return out({ error: 'url' }, 400);
+    const UA = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36' };
+    let finalUrl = raw;
+    let page = '';
+    try {
+      const r = await fetch(raw, { redirect: 'follow', headers: UA });
+      finalUrl = r.url || raw;
+      page = await r.text();
+    } catch (e) {}
+    try {
+      const oe = await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(finalUrl));
+      if (oe.ok) {
+        const d = await oe.json();
+        if (d.title) return out({ title: d.title, author: d.author_name || '', thumb: d.thumbnail_url || '' });
+      }
+    } catch (e) {}
+    const grab = (prop) => {
+      const m = page.match(new RegExp('<meta[^>]+(?:property|name)=["\\\']' + prop + '["\\\'][^>]+content=["\\\']([^"\\\']*)', 'i'));
+      return m ? m[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'") : '';
+    };
+    const title = grab('og:title') || grab('og:description') || grab('description');
+    if (!title) return out({ error: 'notfound' }, 404);
+    return out({ title, author: '', thumb: grab('og:image') });
+  }
   return out({ error: 'route' }, 404);
 }
 
