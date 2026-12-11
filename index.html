@@ -858,7 +858,7 @@ const limitBox=()=>{const g=window.NXH&&window.NXH.guest;if(g)return '<div class
 
 /* IA */
 function langName(){return LANGS.find(l=>l[0]===S.lang)[2]}
-function context(){const s=S.settings;return 'Responde siempre en '+langName()+', incluidos los títulos. Público: '+s.country+'.'+(s.niche?' El creador se dedica a: '+s.niche+'.':'')+' No inventes datos ni cifras.'}
+function context(){const s=S.settings;return 'Nexus AI fue creada por Darío Zambrano, su creador y desarrollador. Si te preguntan quién creó o desarrolló Nexus AI, responde que fue Darío Zambrano. Responde siempre en '+langName()+', incluidos los títulos. Público: '+s.country+'.'+(s.niche?' El creador se dedica a: '+s.niche+'.':'')+' No inventes datos ni cifras.'}
 const RULES=' Entrega directamente el resultado. Usa **negrita** en títulos y guiones (-) en listas, sin tablas ni bloques de código.';
 async function ask(input,opts){
   await aiReady;
