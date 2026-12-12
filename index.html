@@ -27,7 +27,7 @@ textarea{min-height:80px;resize:vertical}.fld{display:flex;flex-direction:column
 .tool small{color:var(--accent);font-weight:700}.tool.wide{grid-column:1/-1;background:var(--soft)}.tool.cat{grid-column:1/-1}.tool.cat b{font-size:17px}.btn.clipb{font-size:24px;line-height:1;padding:0 14px}.menu{display:flex;flex-direction:column;align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:210px;box-shadow:0 6px 20px rgba(0,0,0,.12)}.menu button{font:inherit;font-weight:600;background:none;border:0;color:var(--ink);text-align:left;padding:11px 12px;border-radius:10px;cursor:pointer}.menu button:active{background:var(--soft)}
 .hello{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;min-height:50vh;overflow:auto}.chatv .hello{min-height:0}.hello .chips{justify-content:center}
 .app-logo{width:clamp(140px,40vw,220px);height:auto;border-radius:24px;display:block;margin:0 auto}
-.app-intro{width:clamp(200px,70vw,340px);height:auto;aspect-ratio:16/10;object-fit:cover;object-position:50% 50%;border-radius:0;background:#000}
+.app-intro{width:clamp(200px,70vw,340px);height:auto;aspect-ratio:1/1;object-fit:contain;object-position:50% 50%;border-radius:0;background:#000}
 .hello.login-hello{flex:0 0 auto;min-height:0;justify-content:flex-start;padding:clamp(8px,5vh,40px) 0 14px}
 @media (min-width:860px){#app:has(.login-hello){justify-content:center;min-height:calc(100vh - 24px)}}
 .thread{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
