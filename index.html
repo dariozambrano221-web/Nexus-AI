@@ -659,7 +659,7 @@ let AI=null,aiReady,canImg=false,ACC=null,CL=null,OWNER=false,DL=null,toastT;
 const st={view:'chat',conn:null,tool:null,cat:'Todas',q:'',vals:{},run:null,busy:null,att:null,img:{desc:'',fmt:'Cuadrado',svg:'',err:''},ed:null,yt:{mode:'search',q:'',order:'Más vistos',from:'',to:'',link:'',tt:'',ttLink:'',ttStage:'',ttErr:'',ttMeta:null,ttText:'',items:[],text:'',err:'',stage:''}};
 
 /* límites */
-const plan=()=>{if(OWNER)return PLANS.find(p=>p.id===S.testPlan)||PLANS[0];if(window.NXH&&window.NXH.guest)return PLANS.find(p=>p.id==='invitado');return PLANS.find(p=>p.id==='gratis')};
+const plan=()=>{if(OWNER)return PLANS.find(p=>p.id===S.testPlan)||PLANS[0];if(window.NXH&&window.NXH.guest)return PLANS.find(p=>p.id==='invitado');if(window.NXPLAN&&window.NXPLAN.plan&&window.NXPLAN.plan!=='free'){const pp=PLANS.find(p=>p.id===window.NXPLAN.plan);if(pp)return pp}return PLANS.find(p=>p.id==='gratis')};
 const wk=()=>{const d=new Date();const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-S'+Math.ceil(((t-y)/86400000+1)/7)};
 const mes=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
 const PERIODO=k=>['img','chimg'].includes(k)?'m':(['chdoc','docgen'].includes(k)?(plan().id==='gratis'?'h2':'m'):(k==='yt'&&plan().id==='gratis'?'h4':'w'));
@@ -974,13 +974,15 @@ const VIEWS={
  },
  planes(){
   const soon=(n,pr,per)=>'<div class="card"><div class="top"><h3>'+n+'</h3><b class="price">US$'+pr+' / '+per+'</b></div><p class="muted">'+T('Próximamente. Aún no está activo, pero muy pronto lo estará.')+'</p></div>';
+  const payCard=(id,n,m,y)=>'<div class="card"><div class="top"><h3>'+n+'</h3><b class="price">US$'+m+' / '+T('mes')+'</b></div><p class="muted">'+T('O anual')+': US$'+y+' / '+T('año')+'</p><div class="pp" data-pp-plan="'+id+'"></div></div>';
+  setTimeout(()=>window.NXPAYMOUNT&&window.NXPAYMOUNT(),50);
   const own=OWNER?'<div class="card"><h3>'+T('Probar como dueño')+'</h3>'+PLANS.filter(p=>p.id!=='invitado').map(p=>'<button class="btn full" data-act="testplan" data-id="'+p.id+'">'+T(p.name)+(plan().id===p.id?' ✓':'')+'</button>').join('')+'</div>':'';
   return head(T('Planes'),'perfil')
-  +'<div class="banner">'+T('Los planes de pago se activarán pronto.')+'</div>'
+  +'<div class="banner">'+T('Suscríbete con PayPal. Tu plan se activa al confirmar el pago.')+'</div>'
   +'<div class="card'+(plan().id==='gratis'?' on':'')+'"><div class="top"><h3>'+T('Plan gratis')+'</h3><b class="price">US$0</b></div><ul>'+featsHTML(PLANS.find(p=>p.id==='gratis'))+'</ul></div>'
-  +soon(T('Plan Spark'),'6.99',T('mes'))
-  +soon(T('Plan Pro'),'14.99',T('mes'))
-  +soon(T('Plan Ultra'),'19.99',T('mes'))
+  +payCard('basic',T('Plan Spark'),'6.99','76.88')
+  +payCard('pro',T('Plan Pro'),'14.99','166.88')
+  +payCard('ultra',T('Plan Ultra'),'19.99','213.89')
   +own;
  }
 };
@@ -1473,13 +1475,15 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.f)(st.vals[st.tool]=st.vals[st.tool]||{})[t.dataset.f]=t.value;
 });
 
-window.NXUI={T,toast,modelo:MODELO_GUARDADO};
+window.NXUI={T,toast,modelo:MODELO_GUARDADO,render:()=>render()};
 S=load();render();
 aiReady=(async()=>{try{const cl=window.NXH;if(cl&&cl.use){AI=await cl.use('sample');if(AI&&AI.limits){try{canImg=!!(await AI.limits()).images}catch(e){}}cl.use('downloads').then(d=>{DL=d;if(st.view==='imagen')render()}).catch(()=>{})}}catch(e){AI=null}initCloud()})();
 };
 </script>
 <script type="module">
 const CONFIG={
+  paypalClientId:"",
+  paypalPlans:{basic:{m:'P-2F781399EU2358045NMPHXVY',y:'P-3LR7715776980651UNMPJK3I'},pro:{m:'P-1W317426EA923643YNMPHY6Y',y:'P-84642585G68464039NMPJLXQ'},ultra:{m:'P-6L144153KL777331HNMPH2QI',y:'P-9WE91137SG873881TNMPJNLQ'}},
   firebase:{
     apiKey:"AIzaSyApojYRBd-vC934Wec_wjG15G4CNZNfHoo",
     authDomain:"nexus-ai-9ab97.firebaseapp.com",
@@ -1542,6 +1546,32 @@ async function boot(){
   const ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});
 
   /* IA */
+
+
+  /* Plan real (lo confirma el servidor) y botones de suscripción con PayPal */
+  async function syncPlan(){
+    if(!auth.currentUser)return;
+    try{
+      const r=await fetch(CONFIG.server+'/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken()})});
+      if(!r.ok)return;
+      const d=await r.json();
+      const antes=window.NXPLAN&&window.NXPLAN.plan;
+      window.NXPLAN=d;
+      if(antes!==d.plan&&window.NXUI)window.NXUI.render();
+    }catch(e){}
+  }
+  let PPSDK=null;
+  const loadPP=()=>{if(PPSDK)return PPSDK;if(!CONFIG.paypalClientId)return null;PPSDK=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(CONFIG.paypalClientId)+'&vault=true&intent=subscription&currency=USD';sc.onload=()=>ok(window.paypal);sc.onerror=()=>{PPSDK=null;ko()};document.head.appendChild(sc)});return PPSDK};
+  const montarBoton=(el,planId)=>{window.paypal.Buttons({style:{shape:'rect',label:'subscribe',height:40},createSubscription:(d,a)=>a.subscription.create({plan_id:planId,custom_id:auth.currentUser.uid}),onApprove:()=>{toast(T('Pago recibido. Tu plan se activará en unos segundos.'));[3000,8000,15000].forEach(ms=>setTimeout(syncPlan,ms))},onError:()=>toast(T('No se pudo completar el pago. Intenta otra vez.'))}).render(el)};
+  window.NXPAYMOUNT=async()=>{
+    const cont=[...document.querySelectorAll('[data-pp-plan]')].filter(c=>!c.dataset.done);
+    if(!cont.length)return;
+    if(!CONFIG.paypalClientId){cont.forEach(c=>{c.dataset.done='1';c.innerHTML='<p class="muted">'+T('Pagos disponibles pronto.')+'</p>'});return}
+    if(!auth.currentUser){cont.forEach(c=>{c.dataset.done='1';c.innerHTML='<p class="muted">'+T('Inicia sesión para suscribirte.')+'</p>'});return}
+    const pp=await loadPP();
+    if(!pp)return;
+    cont.forEach(c=>{c.dataset.done='1';const pl=CONFIG.paypalPlans[c.dataset.ppPlan];if(!pl)return;c.innerHTML='<p class="muted">'+T('Mensual')+'</p><div data-m></div><p class="muted">'+T('Anual')+'</p><div data-y></div>';montarBoton(c.querySelector('[data-m]'),pl.m);montarBoton(c.querySelector('[data-y]'),pl.y)});
+  };
 
   /* Llamada en vivo (Gemini Live). El navegador recibe solo un token temporal del Worker. */
   const T=s=>window.NXUI.T(s), toast=m=>window.NXUI.toast(m), MODELO_GUARDADO=()=>window.NXUI.modelo();
@@ -1713,7 +1743,7 @@ async function boot(){
     $('#llang').onchange=e=>{lang=e.target.value;auth.languageCode=lang;try{localStorage.setItem('nx.lang',lang);localStorage.removeItem(KEY)}catch(x){}login()};
   }
   U.onAuthStateChanged(auth,u=>{
-    if(u){if(!started)start(u)}
+    if(u){syncPlan();if(!started)start(u)}
     else if(!started)login();
     else if(!leaving){clearLocal();location.reload()}
   });
