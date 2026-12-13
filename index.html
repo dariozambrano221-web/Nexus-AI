@@ -1614,7 +1614,7 @@ async function boot(){
     // En Android el audio puede quedar en pausa después de esperar: hay que reanudarlo explícitamente
     await Promise.all([L.ctx.resume(),L.play.resume()]).catch(()=>{});
     const ratio=L.ctx.sampleRate/16000;
-    const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(data.token));
+    const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(data.token));
     L.ws=ws;
     const pintar=()=>{const seg=L.segundos||0;const resta=seg?Math.max(0,seg-Math.floor((Date.now()-L.t0)/1000)):0;liveShow('<p><b>'+T('En llamada con Nepsus AI')+'</b></p>'+(seg?'<p class="muted">'+T('Minuto de regalo')+': '+resta+' s</p>':'')+'<button id="livecolgar" class="btn primary">'+T('Colgar')+'</button>').querySelector('#livecolgar').onclick=()=>cerrarLive();};
     const reproducir=b64=>{const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const i16=new Int16Array(u8.buffer,0,Math.floor(u8.length/2));const buf=L.play.createBuffer(1,i16.length,24000);const ch=buf.getChannelData(0);for(let i=0;i<i16.length;i++)ch[i]=i16[i]/0x8000;const src=L.play.createBufferSource();src.buffer=buf;src.connect(L.play.destination);const t=Math.max(L.play.currentTime,L.nextT);src.start(t);L.nextT=t+buf.duration;L.queue.push(src);src.onended=()=>{L.queue=L.queue.filter(x=>x!==src)}};

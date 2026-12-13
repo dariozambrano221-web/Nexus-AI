@@ -301,7 +301,7 @@ async function liveToken(request, env) {
 
   const ahora = Date.now();
   const duracion = pagado ? LIVE_TTL_PAGO_SEG : LIVE_REGALO_SEG;
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/auth_tokens', {
+  const r = await fetch('https://generativelanguage.googleapis.com/v1alpha/auth_tokens', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY },
     body: JSON.stringify({
