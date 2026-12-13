@@ -1457,10 +1457,9 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.dataset.ed){st.ed[t.dataset.ed]=+t.value;draw()}
 });
 let swD=null;
-document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;swD={x:e.clientX,y:e.clientY,edge:!st.showList&&st.view==='chat'&&!e.target.closest('pre,table,select,.chatlist'),inPanel:!!e.target.closest('.chatlist')}},{passive:true});
-function endSwipe(e){const d=swD;swD=null;if(!d||e.pointerType==='mouse')return;const dx=e.clientX-d.x,dy=Math.abs(e.clientY-d.y);if(dy>70||Math.abs(dx)<dy*1.5)return;if(d.edge&&dx>60){st.showList=true;render()}else if(st.showList&&d.inPanel&&dx<-50){st.showList=false;render()}}
-document.addEventListener('pointerup',endSwipe,{passive:true});
-document.addEventListener('pointercancel',e=>{swD=null},{passive:true});
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1){swD=null;return}const t=e.touches[0];swD={x:t.clientX,y:t.clientY,ok:st.view==='chat'&&!st.showList&&!e.target.closest('pre,table,select,.chatlist'),inPanel:!!e.target.closest('.chatlist')}},{passive:true});
+document.addEventListener('touchend',e=>{const d=swD;swD=null;if(!d||!e.changedTouches.length)return;const t=e.changedTouches[0],dx=t.clientX-d.x,dy=t.clientY-d.y;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;if(d.ok&&dx>0){st.showList=true;render()}else if(st.showList&&d.inPanel&&dx<0){st.showList=false;render()}},{passive:true});
+document.addEventListener('touchcancel',()=>{swD=null},{passive:true});
 document.addEventListener('pointerdown',e=>{if(st.showList&&!e.target.closest('.chatlist')&&!e.target.closest('.ham')){st.showList=false;render()}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='lang'){S.lang=t.value;touch();render()}
