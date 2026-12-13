@@ -1,4 +1,5 @@
 # Configuración del Worker de Nexus AI (Cloudflare).
+# Ajuste de prueba: dispara la primera compilación desde GitHub.
 # Los secretos (GEMINI_KEY, PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID) viven en el panel de Cloudflare, no aquí.
 name = "nexus-ai-server"
 main = "worker/worker.js"
