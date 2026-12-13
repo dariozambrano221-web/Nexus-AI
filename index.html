@@ -1588,8 +1588,13 @@ async function boot(){
     let res,data={};
     const ctrlToken=new AbortController();
     const tmToken=setTimeout(()=>ctrlToken.abort(),12000);
-    try{res=await fetch(CONFIG.server+'/live/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken()}),signal:ctrlToken.signal});data=await res.json().catch(()=>({}))}
-    catch(e){clearTimeout(tmToken);liveHide();console.warn('live: token',e);toast(e.name==='AbortError'?T('El servidor no respondió. Intenta de nuevo.'):T('Sin conexión. Intenta de nuevo.'));return}
+    try{
+      // El token de sesión también tiene límite: si Firebase no responde, no nos quedamos esperando para siempre
+      const idToken=await Promise.race([auth.currentUser.getIdToken(),new Promise((_,rej)=>setTimeout(()=>{const er=new Error('sesión');er.name='SesionError';rej(er)},8000))]);
+      res=await fetch(CONFIG.server+'/live/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken}),signal:ctrlToken.signal});
+      data=await res.json().catch(()=>({}));
+    }
+    catch(e){clearTimeout(tmToken);liveHide();console.warn('live: token',e.name,e.message);toast(e.name==='SesionError'?T('No pude verificar tu sesión. Vuelve a iniciar sesión.'):e.name==='AbortError'?T('El servidor no respondió. Intenta de nuevo.'):T('Sin conexión. Intenta de nuevo.'));return}
     clearTimeout(tmToken);
     if(!res.ok){
       console.warn('live: token estado',res.status,data);
