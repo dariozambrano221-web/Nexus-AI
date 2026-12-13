@@ -150,12 +150,13 @@ async function tiktok(request, env, path) {
 // ---- PayPal (suscripciones). Secretos en Cloudflare: PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID.
 // Los IDs de plan no son secretos: cada uno corresponde a un plan de la app.
 const PAYPAL_API = 'https://api-m.paypal.com'; // producción (LIVE)
+// Cada plan de PayPal: plan de la app y días de vigencia por cada cobro
 const PLAN_DE_PAYPAL = {
-  'P-2F781399EU2358045NMPHXVY': 'basic', // Spark  $6.99
-  'P-1W317426EA923643YNMPHY6Y': 'pro',   // Pro    $14.99
-  'P-6L144153KL777331HNMPH2QI': 'ultra', // Ultra MAX $19.99
+  'P-2F781399EU2358045NMPHXVY': { plan: 'basic', dias: 35 },  // Spark mensual  $6.99
+  'P-1W317426EA923643YNMPHY6Y': { plan: 'pro', dias: 35 },    // Pro mensual    $14.99
+  'P-6L144153KL777331HNMPH2QI': { plan: 'ultra', dias: 35 },  // Ultra MAX mensual $19.99
+  'P-3LR7715776980651UNMPJK3I': { plan: 'basic', dias: 400 }, // Spark anual    76.88
 };
-const DIAS_PLAN = 35; // cada pago cubre un mes, con 5 días de margen
 
 async function paypalToken(env) {
   const r = await fetch(PAYPAL_API + '/v1/oauth2/token', {
@@ -220,11 +221,11 @@ async function paypalWebhook(request, env) {
 
   // Primer pago de la suscripción: el uid viene en custom_id (lo envía la app al suscribirse)
   if (tipo === 'BILLING.SUBSCRIPTION.ACTIVATED') {
-    const plan = PLAN_DE_PAYPAL[r.plan_id];
-    if (!r.custom_id || !plan) return new Response('ok', { status: 200 });
-    await env.USAGE.put('sub:' + r.id, JSON.stringify({ uid: r.custom_id, plan }));
+    const info = PLAN_DE_PAYPAL[r.plan_id];
+    if (!r.custom_id || !info) return new Response('ok', { status: 200 });
+    await env.USAGE.put('sub:' + r.id, JSON.stringify({ uid: r.custom_id, plan: info.plan, dias: info.dias }));
     await guardarPlan(env, r.custom_id, {
-      plan, hasta: Date.now() + DIAS_PLAN * 86400000, st: 'activa', sub: r.id,
+      plan: info.plan, hasta: Date.now() + info.dias * 86400000, st: 'activa', sub: r.id,
     });
     return new Response('ok', { status: 200 });
   }
@@ -233,11 +234,11 @@ async function paypalWebhook(request, env) {
   if (tipo === 'PAYMENT.SALE.COMPLETED') {
     const s = await env.USAGE.get('sub:' + r.billing_agreement_id);
     if (!s) return new Response('ok', { status: 200 });
-    const { uid, plan } = JSON.parse(s);
+    const { uid, plan, dias } = JSON.parse(s);
     const actual = await leerPlan(env, uid);
     if (actual && actual.st !== 'activa') return new Response('ok', { status: 200 });
     await guardarPlan(env, uid, {
-      plan, hasta: Date.now() + DIAS_PLAN * 86400000, st: 'activa', sub: r.billing_agreement_id,
+      plan, hasta: Date.now() + dias * 86400000, st: 'activa', sub: r.billing_agreement_id,
     });
     return new Response('ok', { status: 200 });
   }
