@@ -1598,7 +1598,7 @@ async function boot(){
     clearTimeout(tmToken);
     if(!res.ok){
       console.warn('live: token estado',res.status,data);
-      const msg=(data.error==='regalo'?T('Tu minuto de regalo ya se usó.'):data.error==='plan'?T('Las llamadas en vivo son solo para suscriptores.'):T('No se pudo iniciar la llamada.'))+' ('+res.status+(data.error?', '+data.error:'')+')';
+      const msg=(data.error==='regalo'?T('Tu minuto de regalo ya se usó.'):data.error==='plan'?T('Las llamadas en vivo son solo para suscriptores.'):T('No se pudo iniciar la llamada.'))+' ('+res.status+(data.error?', '+data.error:'')+')'+(data.detalle?' Google dice: '+data.detalle:'');
       cerrarLive(msg,data.error==='regalo'||data.error==='plan');return;
     }
     const L={ws:null,ctx:null,play:null,stream:null,proc:null,tick:null,corte:null,queue:[],nextT:0,listo:false,t0:0};

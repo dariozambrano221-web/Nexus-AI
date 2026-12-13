@@ -316,7 +316,8 @@ async function liveToken(request, env) {
   });
   if (!r.ok) {
     if (!pagado) await env.USAGE.delete(kRegalo);
-    return json({ error: 'live', status: r.status }, 502);
+    const detalle = (await r.text().catch(() => '')).slice(0, 300);
+    return json({ error: 'live', status: r.status, detalle }, 502);
   }
   const d = await r.json();
   return json({ token: d.name, model: LIVE_MODEL, segundos: pagado ? 0 : LIVE_REGALO_SEG });
