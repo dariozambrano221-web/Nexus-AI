@@ -1,7 +1,8 @@
 // Nexus AI: servidor de IA (Cloudflare Worker).
 // Verifica la sesión de Firebase, aplica los cupos en KV y llama a Gemini.
-// Secreto en Cloudflare (no va en este archivo): GEMINI_KEY
+// Secretos en Cloudflare (no van en este archivo): GEMINI_KEY, PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID
 // Enlace KV (binding): USAGE
+// Rutas: POST / (chat), POST /plan (plan del usuario), POST /paypal/webhook (avisos de PayPal), /tiktok/* (TikTok)
 
 const FIREBASE_WEB_KEY = 'AIzaSyApojYRBd-vC934Wec_wjG15G4CNZNfHoo';
 const ORIGIN = 'https://nexus-ai-dyr.pages.dev';
@@ -146,12 +147,136 @@ async function tiktok(request, env, path) {
   return out({ error: 'route' }, 404);
 }
 
+// ---- PayPal (suscripciones). Secretos en Cloudflare: PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID.
+// Los IDs de plan no son secretos: cada uno corresponde a un plan de la app.
+const PAYPAL_API = 'https://api-m.paypal.com'; // producción (LIVE)
+const PLAN_DE_PAYPAL = {
+  'P-2F781399EU2358045NMPHXVY': 'basic', // Spark  $6.99
+  'P-1W317426EA923643YNMPHY6Y': 'pro',   // Pro    $14.99
+  'P-6L144153KL777331HNMPH2QI': 'ultra', // Ultra MAX $19.99
+};
+const DIAS_PLAN = 35; // cada pago cubre un mes, con 5 días de margen
+
+async function paypalToken(env) {
+  const r = await fetch(PAYPAL_API + '/v1/oauth2/token', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Basic ' + btoa(env.PAYPAL_CLIENT_ID + ':' + env.PAYPAL_CLIENT_SECRET),
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: 'grant_type=client_credentials',
+  });
+  if (!r.ok) return null;
+  const d = await r.json().catch(() => ({}));
+  return d.access_token || null;
+}
+
+// Confirma con PayPal que el aviso es auténtico (firma del encabezado)
+async function paypalFirmaValida(request, env, rawBody, evento) {
+  const h = request.headers;
+  const certUrl = h.get('paypal-cert-url') || '';
+  if (!/^https:\/\/api[\w.-]*\.paypal\.com\//.test(certUrl)) return false;
+  const token = await paypalToken(env);
+  if (!token) return false;
+  const r = await fetch(PAYPAL_API + '/v1/notifications/verify-webhook-signature', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      auth_algo: h.get('paypal-auth-algo'),
+      cert_url: certUrl,
+      transmission_id: h.get('paypal-transmission-id'),
+      transmission_sig: h.get('paypal-transmission-sig'),
+      transmission_time: h.get('paypal-transmission-time'),
+      webhook_id: env.PAYPAL_WEBHOOK_ID,
+      webhook_event: evento,
+    }),
+  });
+  if (!r.ok) return false;
+  const d = await r.json().catch(() => ({}));
+  return d.verification_status === 'SUCCESS';
+}
+
+// Plan guardado del usuario: { plan, hasta, st, sub }
+async function leerPlan(env, uid) {
+  const raw = await env.USAGE.get('plan:' + uid);
+  return raw ? JSON.parse(raw) : null;
+}
+
+async function guardarPlan(env, uid, datos) {
+  await env.USAGE.put('plan:' + uid, JSON.stringify(datos));
+}
+
+async function paypalWebhook(request, env) {
+  const raw = await request.text();
+  let evento;
+  try { evento = JSON.parse(raw); } catch { return new Response('json', { status: 400 }); }
+
+  if (!(await paypalFirmaValida(request, env, raw, evento))) {
+    return new Response('firma', { status: 401 });
+  }
+
+  const tipo = evento.event_type || '';
+  const r = evento.resource || {};
+
+  // Primer pago de la suscripción: el uid viene en custom_id (lo envía la app al suscribirse)
+  if (tipo === 'BILLING.SUBSCRIPTION.ACTIVATED') {
+    const plan = PLAN_DE_PAYPAL[r.plan_id];
+    if (!r.custom_id || !plan) return new Response('ok', { status: 200 });
+    await env.USAGE.put('sub:' + r.id, JSON.stringify({ uid: r.custom_id, plan }));
+    await guardarPlan(env, r.custom_id, {
+      plan, hasta: Date.now() + DIAS_PLAN * 86400000, st: 'activa', sub: r.id,
+    });
+    return new Response('ok', { status: 200 });
+  }
+
+  // Cada renovación mensual
+  if (tipo === 'PAYMENT.SALE.COMPLETED') {
+    const s = await env.USAGE.get('sub:' + r.billing_agreement_id);
+    if (!s) return new Response('ok', { status: 200 });
+    const { uid, plan } = JSON.parse(s);
+    const actual = await leerPlan(env, uid);
+    if (actual && actual.st !== 'activa') return new Response('ok', { status: 200 });
+    await guardarPlan(env, uid, {
+      plan, hasta: Date.now() + DIAS_PLAN * 86400000, st: 'activa', sub: r.billing_agreement_id,
+    });
+    return new Response('ok', { status: 200 });
+  }
+
+  // Cancelación, pausa o vencimiento: el plan termina
+  if (['BILLING.SUBSCRIPTION.CANCELLED', 'BILLING.SUBSCRIPTION.SUSPENDED', 'BILLING.SUBSCRIPTION.EXPIRED'].includes(tipo)) {
+    const s = await env.USAGE.get('sub:' + r.id);
+    if (!s) return new Response('ok', { status: 200 });
+    const { uid, plan } = JSON.parse(s);
+    await guardarPlan(env, uid, { plan, hasta: 0, st: tipo.split('.').pop().toLowerCase(), sub: r.id });
+    return new Response('ok', { status: 200 });
+  }
+
+  return new Response('ok', { status: 200 });
+}
+
+// La app pregunta su plan: POST /plan { idToken }
+async function rutaPlan(request, env) {
+  const body = await request.json().catch(() => null);
+  const who = body && (await verifyUser(body.idToken));
+  if (!who) return json({ error: 'auth' }, 401);
+  if (who.anon) return json({ plan: 'free', hasta: 0 });
+  const rec = await leerPlan(env, who.uid);
+  const activo = rec && rec.st === 'activa' && rec.hasta > Date.now();
+  return json({ plan: activo ? rec.plan : 'free', hasta: activo ? rec.hasta : 0 });
+}
+
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
     if (path.startsWith('/tiktok/')) {
       if (request.method === 'OPTIONS') return new Response(null, { headers: TT_CORS });
       return tiktok(request, env, path);
+    }
+    // PayPal llama desde sus servidores: no lleva Origin de la app, se valida con la firma
+    if (path === '/paypal/webhook' && request.method === 'POST') return paypalWebhook(request, env);
+    if (path === '/plan' && request.method === 'POST') {
+      if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
+      return rutaPlan(request, env);
     }
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
