@@ -1586,10 +1586,14 @@ async function boot(){
     if(!auth.currentUser){toast(T('Inicia sesión para llamar.'));return}
     liveShow('<p>'+T('Conectando…')+'</p>');
     let res,data={};
-    try{res=await fetch(CONFIG.server+'/live/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken()})});data=await res.json().catch(()=>({}))}
-    catch(e){liveHide();toast(T('Sin conexión. Intenta de nuevo.'));return}
+    const ctrlToken=new AbortController();
+    const tmToken=setTimeout(()=>ctrlToken.abort(),12000);
+    try{res=await fetch(CONFIG.server+'/live/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken()}),signal:ctrlToken.signal});data=await res.json().catch(()=>({}))}
+    catch(e){clearTimeout(tmToken);liveHide();console.warn('live: token',e);toast(e.name==='AbortError'?T('El servidor no respondió. Intenta de nuevo.'):T('Sin conexión. Intenta de nuevo.'));return}
+    clearTimeout(tmToken);
     if(!res.ok){
-      const msg=data.error==='regalo'?T('Tu minuto de regalo ya se usó.'):data.error==='plan'?T('Las llamadas en vivo son solo para suscriptores.'):T('No se pudo iniciar la llamada.');
+      console.warn('live: token estado',res.status,data);
+      const msg=(data.error==='regalo'?T('Tu minuto de regalo ya se usó.'):data.error==='plan'?T('Las llamadas en vivo son solo para suscriptores.'):T('No se pudo iniciar la llamada.'))+' ('+res.status+(data.error?', '+data.error:'')+')';
       cerrarLive(msg,data.error==='regalo'||data.error==='plan');return;
     }
     const L={ws:null,ctx:null,play:null,stream:null,proc:null,tick:null,corte:null,queue:[],nextT:0,listo:false,t0:0};
