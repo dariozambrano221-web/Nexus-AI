@@ -156,6 +156,7 @@ const PLAN_DE_PAYPAL = {
   'P-1W317426EA923643YNMPHY6Y': { plan: 'pro', dias: 35 },    // Pro mensual    $14.99
   'P-6L144153KL777331HNMPH2QI': { plan: 'ultra', dias: 35 },  // Ultra MAX mensual $19.99
   'P-3LR7715776980651UNMPJK3I': { plan: 'basic', dias: 400 }, // Spark anual    76.88
+  'P-84642585G68464039NMPJLXQ': { plan: 'pro', dias: 400 },   // Pro anual       166.88
 };
 
 async function paypalToken(env) {
