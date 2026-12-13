@@ -1482,7 +1482,7 @@ aiReady=(async()=>{try{const cl=window.NXH;if(cl&&cl.use){AI=await cl.use('sampl
 </script>
 <script type="module">
 const CONFIG={
-  paypalClientId:"",
+  paypalClientId:"BAA2aTKnw3E4a5vO0E-oKBhJgi02Tk3GmV0_hBwZEgsdU5aucnEM8b0V3F-ug_rRH_5tUusAuCz2oWvPY4",
   paypalPlans:{basic:{m:'P-2F781399EU2358045NMPHXVY',y:'P-3LR7715776980651UNMPJK3I'},pro:{m:'P-1W317426EA923643YNMPHY6Y',y:'P-84642585G68464039NMPJLXQ'},ultra:{m:'P-6L144153KL777331HNMPH2QI',y:'P-9WE91137SG873881TNMPJNLQ'}},
   firebase:{
     apiKey:"AIzaSyApojYRBd-vC934Wec_wjG15G4CNZNfHoo",
@@ -1580,7 +1580,7 @@ async function boot(){
   const liveShow=h=>{const el=liveEl();el.innerHTML=h;el.style.display='flex';return el};
   const liveHide=()=>{liveEl().style.display='none'};
   const pcmB64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
-  const cerrarLive=(mensaje,suscribir)=>{const L=LIVE;LIVE=null;if(!L)return;clearInterval(L.tick);clearTimeout(L.corte);try{L.ws.close()}catch(e){}try{L.proc&&L.proc.disconnect()}catch(e){}try{L.stream&&L.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{L.ctx&&L.ctx.close()}catch(e){}try{L.play&&L.play.close()}catch(e){}if(mensaje)liveShow('<p>'+mensaje+'</p>'+(suscribir?'<p class="muted">'+T('Suscríbete a un plan de pago para seguir hablando.')+'</p>':'')+'<button id="livecl" class="btn primary">'+T('Cerrar')+'</button>').querySelector('#livecl').onclick=liveHide;else liveHide()};
+  const cerrarLive=(mensaje,suscribir)=>{const L=LIVE;LIVE=null;if(!L)return;clearInterval(L.tick);clearTimeout(L.corte);clearTimeout(L.limite);try{L.ws.close()}catch(e){}try{L.proc&&L.proc.disconnect()}catch(e){}try{L.stream&&L.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{L.ctx&&L.ctx.close()}catch(e){}try{L.play&&L.play.close()}catch(e){}if(mensaje)liveShow('<p>'+mensaje+'</p>'+(suscribir?'<p class="muted">'+T('Suscríbete a un plan de pago para seguir hablando.')+'</p>':'')+'<button id="livecl" class="btn primary">'+T('Cerrar')+'</button>').querySelector('#livecl').onclick=liveHide;else liveHide()};
   async function startLive(){
     if(LIVE)return;
     if(!auth.currentUser){toast(T('Inicia sesión para llamar.'));return}
@@ -1594,9 +1594,12 @@ async function boot(){
     }
     const L={ws:null,ctx:null,play:null,stream:null,proc:null,tick:null,corte:null,queue:[],nextT:0,listo:false,t0:0};
     LIVE=L;
+    L.limite=setTimeout(()=>{if(LIVE===L&&!L.listo){console.warn('live: sin setupComplete en 15 s');cerrarLive(T('No se pudo conectar con Gemini. Revisa tu conexión e inténtalo otra vez.'))}},15000);
+    liveShow('<p>'+T('Pidiendo permiso del micrófono…')+'</p>');
     try{
       L.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
     }catch(e){cerrarLive(T('Necesito permiso para usar el micrófono.'));return}
+    liveShow('<p>'+T('Conectando con Gemini…')+'</p>');
     L.ctx=new (window.AudioContext||window.webkitAudioContext)();
     L.play=new (window.AudioContext||window.webkitAudioContext)();
     const ratio=L.ctx.sampleRate/16000;
@@ -1609,7 +1612,7 @@ async function boot(){
     ws.onmessage=async e=>{
       let m;try{m=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch(x){return}
       if(m.setupComplete&&!L.listo){
-        L.listo=true;L.t0=Date.now();L.segundos=data.segundos||0;
+        L.listo=true;clearTimeout(L.limite);L.t0=Date.now();L.segundos=data.segundos||0;
         const src=L.ctx.createMediaStreamSource(L.stream);L.proc=L.ctx.createScriptProcessor(4096,1,1);
         const mute=L.ctx.createGain();mute.gain.value=0;
         src.connect(L.proc);L.proc.connect(mute);mute.connect(L.ctx.destination);
@@ -1622,8 +1625,8 @@ async function boot(){
       if(sc.interrupted)cortar();
       for(const part of (sc.modelTurn&&sc.modelTurn.parts)||[]){if(part.inlineData&&part.inlineData.data)reproducir(part.inlineData.data)}
     };
-    ws.onerror=()=>{if(LIVE===L)cerrarLive(T('Se perdió la conexión.'))};
-    ws.onclose=()=>{if(LIVE===L)cerrarLive()};
+    ws.onerror=e=>{console.warn('live: error de socket',e);if(LIVE===L)cerrarLive(T('Se perdió la conexión.'))};
+    ws.onclose=e=>{console.warn('live: cierre',e.code,e.reason);if(LIVE===L)cerrarLive(T('La llamada se cerró.')+' ('+e.code+(e.reason?': '+e.reason:'')+')')};
   }
   window.NXLIVE={start:startLive,stop:()=>cerrarLive()};
   const b64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
