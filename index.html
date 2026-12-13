@@ -33,7 +33,7 @@ textarea{min-height:80px;resize:vertical}.fld{display:flex;flex-direction:column
 .thread{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:100%;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.msg.me{align-self:flex-end;background:var(--soft)}.msg.bot{align-self:stretch;background:none;border:0;padding:4px 0}
 .out{overflow-wrap:anywhere}.out p{margin:0 0 7px}.out p:last-child{margin:0}.out ul{margin:0 0 7px;padding-left:19px}
-.composer{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%;max-width:100%}.composer form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:10px 12px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}.chatmain,.chatgrid>section{min-width:0;max-width:100%}.sendbtn{width:44px;min-width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}.sendbtn svg{width:20px;height:20px;display:block}.stopbtn{width:44px;min-width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--accent);background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:none}.stopbtn svg{width:16px;height:16px;display:block}.composer form .primary{margin-left:auto}.composer textarea{order:-1;flex:1 1 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:24px;height:auto;border:0;background:transparent;padding:6px 4px;resize:none;overflow-y:auto}.att{display:flex;gap:8px;align-items:center}
+.composer{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%;max-width:100%}.mrow{display:flex;justify-content:flex-end}.modelsel{background:transparent;color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font-size:13px;max-width:100%}.composer form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:10px 12px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}.chatmain,.chatgrid>section{min-width:0;max-width:100%}.sendbtn{width:44px;min-width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}.sendbtn svg{width:20px;height:20px;display:block}.stopbtn{width:44px;min-width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--accent);background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:none}.stopbtn svg{width:16px;height:16px;display:block}.composer form .primary{margin-left:auto}.composer textarea{order:-1;flex:1 1 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:24px;height:auto;border:0;background:transparent;padding:6px 4px;resize:none;overflow-y:auto}.att{display:flex;gap:8px;align-items:center}
 .pill{display:inline-block;background:var(--soft);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;align-self:flex-start;max-width:100%;overflow-wrap:anywhere}
 .banner{background:var(--goldbg);color:var(--gold);border-radius:12px;padding:10px 12px;font-weight:600;font-size:13.5px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .art{width:100%;max-height:65vh;object-fit:contain;border-radius:10px}
@@ -151,7 +151,7 @@ El formato .doc antiguo no es compatible. Guárdalo como .docx o PDF.|The old .d
 Solo se admiten PDF o Word (.docx).|Only PDF or Word (.docx) files are supported.|Só são aceitos arquivos PDF ou Word (.docx).|Seuls les fichiers PDF ou Word (.docx) sont acceptés.|Nur PDF- oder Word-Dateien (.docx) werden unterstützt.|Поддерживаются только файлы PDF и Word (.docx).|仅支持 PDF 或 Word（.docx）文件。|対応しているのは PDF と Word（.docx）のみです。|Sono supportati solo file PDF o Word (.docx).|PDF 또는 Word(.docx) 파일만 지원합니다.
 Descargar PDF|Download PDF|Baixar PDF|Télécharger le PDF|PDF herunterladen|Скачать PDF|下载 PDF|PDFをダウンロード|Scarica PDF|PDF 다운로드
 Descargar Word|Download Word|Baixar Word|Télécharger Word|Word herunterladen|Скачать Word|下载 Word|Wordをダウンロード|Scarica Word|Word 다운로드
-Llegaste al límite de documentos. Se restablece cada 5 horas.|You've reached the document limit. It resets every 5 hours.|Você atingiu o limite de documentos. Ele é redefinido a cada 5 horas.|Vous avez atteint la limite de documents. Elle se réinitialise toutes les 5 heures.|Du hast das Dokumentlimit erreicht. Es wird alle 5 Stunden zurückgesetzt.|Вы достигли лимита документов. Он обновляется каждые 5 часов.|你已达到文档限制，每 5 小时重置一次。|ドキュメントの上限に達しました。5時間ごとにリセットされます。|Hai raggiunto il limite di documenti. Si reimposta ogni 5 ore.|문서 한도에 도달했습니다. 5시간마다 초기화됩니다.
+Llegaste al límite de documentos. Se restablece cada 2 horas.|You've reached the document limit. It resets every 2 hours.|Você atingiu o limite de documentos. Ele é redefinido a cada 2 horas.|Vous avez atteint la limite de documents. Elle se réinitialise toutes les 2 heures.|Du hast das Dokumentlimit erreicht. Es wird alle 2 Stunden zurückgesetzt.|Вы достигли лимита документов. Он обновляется каждые 5 часов.|你已达到文档限制，每 5 小时重置一次。|ドキュメントの上限に達しました。5時間ごとにリセットされます。|Hai raggiunto il limite di documenti. Si reimposta ogni 5 ore.|문서 한도에 도달했습니다. 5시간마다 초기화됩니다.
 No se pudo crear el documento. Intenta otra vez.|Could not create the document. Try again.|Não foi possível criar o documento. Tente novamente.|Impossible de créer le document. Réessayez.|Dokument konnte nicht erstellt werden. Versuche es erneut.|Не удалось создать документ. Попробуйте ещё раз.|无法创建文档，请重试。|ドキュメントを作成できませんでした。もう一度お試しください。|Impossibile creare il documento. Riprova.|문서를 만들지 못했습니다. 다시 시도하세요.
 No se pudo leer el archivo Word.|Could not read the Word file.|Não foi possível ler o arquivo Word.|Impossible de lire le fichier Word.|Die Word-Datei konnte nicht gelesen werden.|Не удалось прочитать файл Word.|无法读取 Word 文件。|Wordファイルを読み込めませんでした。|Impossibile leggere il file Word.|Word 파일을 읽을 수 없습니다.
 Espera a que termine de leer el archivo.|Wait until the file has finished loading.|Aguarde a leitura do arquivo terminar.|Attendez la fin de la lecture du fichier.|Warte, bis die Datei fertig gelesen ist.|Дождитесь окончания чтения файла.|请等待文件读取完成。|ファイルの読み込みが終わるまでお待ちください。|Attendi la fine della lettura del file.|파일 읽기가 끝날 때까지 기다리세요.
@@ -596,6 +596,8 @@ const PLANS=[
  {id:'pro',name:'Pro',price:14.99,year:148.99,desc:'Más uso que Basic en chat, herramientas y YouTube, con límites semanales. Más imágenes y documentos por mes.',lim:{chat:150000,tool:100,yt:30,img:80,chimg:100,chdoc:80,docgen:80}},
  {id:'ultra',name:'Ultra',price:19.99,year:199.99,desc:'El plan con más uso de NEPSUS AI, con límites semanales y mensuales para chat, herramientas, YouTube, imágenes y documentos.',lim:{chat:400000,tool:300,yt:80,img:250,chimg:250,chdoc:200,docgen:200}}
 ];
+const CHAT_MODELS_UI=[{id:'gemini-3.5-flash-lite',n:'Gemini 3.5 Flash-Lite'},{id:'gemini-3.6-flash',n:'Gemini 3.6 Flash'},{id:'gemini-3.8-flash',n:'Gemini 3.8 Flash'},{id:'gemini-4-hydrogen',n:'Gemini 4 Hydrogen (suscriptores)'}];
+const MODELO_GUARDADO=()=>localStorage.getItem('nx_model')||'gemini-3.5-flash-lite';
 const LIMTXT={chat:'chat (esta semana, en palabras)',tool:'herramientas (esta semana)',yt:'YouTube (esta semana)',img:'imágenes (este mes)',chimg:'imágenes al chat (este mes)',chdoc:'Documentos leídos (PDF o Word)',docgen:'Documentos creados (PDF o Word)'};
 const FEAT={chat:'Chat con Nepsus AI',tool:'Herramientas de IA',yt:'Análisis de YouTube',img:'Creación de imágenes',chimg:'Enviar imágenes al chat',chdoc:'Leer documentos (PDF o Word) en el chat',docgen:'Crear documentos (PDF o Word)'};
 const featsHTML=p=>Object.keys(FEAT).filter(k=>p.lim[k]).map(k=>'<li>'+T(FEAT[k])+'</li>').join('');
@@ -660,10 +662,11 @@ const st={view:'chat',conn:null,tool:null,cat:'Todas',q:'',vals:{},run:null,busy
 const plan=()=>{if(OWNER)return PLANS.find(p=>p.id===S.testPlan)||PLANS[0];if(window.NXH&&window.NXH.guest)return PLANS.find(p=>p.id==='invitado');return PLANS.find(p=>p.id==='gratis')};
 const wk=()=>{const d=new Date();const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-S'+Math.ceil(((t-y)/86400000+1)/7)};
 const mes=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
-const PERIODO=k=>['img','chimg'].includes(k)?'m':(['chdoc','docgen'].includes(k)?(plan().id==='gratis'?'h5':'m'):(k==='yt'&&plan().id==='gratis'?'h4':'w'));
+const PERIODO=k=>['img','chimg'].includes(k)?'m':(['chdoc','docgen'].includes(k)?(plan().id==='gratis'?'h2':'m'):(k==='yt'&&plan().id==='gratis'?'h4':'w'));
 const h5=()=>Math.floor(Date.now()/(5*36e5));
+const h2=()=>Math.floor(Date.now()/(2*36e5));
 const h4=()=>Math.floor(Date.now()/(4*36e5));
-function bucket(k){const p=PERIODO(k);const pk=p==='m'?mes():p==='h4'?h4():p==='h5'?h5():wk();const b=S.use[p];const known=!!window.NXH&&typeof window.NXH.guest==='boolean';if(!known&&b&&(b.key===pk||b.key==='todo'))return b;const key=known&&window.NXH.guest?'todo':pk;if(!b||b.key!==key)S.use[p]={key,n:{}};return S.use[p]}
+function bucket(k){const p=PERIODO(k);const pk=p==='m'?mes():p==='h4'?h4():p==='h5'?h5():p==='h2'?h2():wk();const b=S.use[p];const known=!!window.NXH&&typeof window.NXH.guest==='boolean';if(!known&&b&&(b.key===pk||b.key==='todo'))return b;const key=known&&window.NXH.guest?'todo':pk;if(!b||b.key!==key)S.use[p]={key,n:{}};return S.use[p]}
 function used(k){return bucket(k).n[k]||0}
 const left=k=>Math.max(0,plan().lim[k]-used(k));
 function spend(k,c){const b=bucket(k);b.n[k]=(b.n[k]||0)+(c||1);persist();saveProfile()}
@@ -855,7 +858,7 @@ async function mailAct(i,how){
  persist();saveChat();render();
 }
 function chatsPanel(){const all=convList();const row=c=>'<div class="crow'+(c.current?' cur':'')+'"><button class="link ctitle" data-act="'+(c.current?'togglechats':'openchat')+'" data-id="'+esc(c.id)+'">'+(c.pin?'📌 ':'')+esc(c.title)+'</button><span class="cacts"><button class="link" data-act="pinchat" data-id="'+esc(c.id)+'">'+T(c.pin?'Quitar fijo':'Fijar')+'</button>'+(c.current?'':'<button class="link" data-act="delchat" data-id="'+esc(c.id)+'">'+T('Borrar')+'</button>')+'</span></div>';const pinned=all.filter(c=>c.pin).map(row).join('');const rec=all.filter(c=>!c.pin).map(row).join('');const conn=connPanel();return '<div class="panelhead"><h3 class="cxh">'+ICON_PLUG+'<span>'+T('Conectores')+'</span></h3><button class="link" data-act="togglechats" aria-label="'+T('Cerrar')+'">×</button></div>'+'<div class="sec"><button class="btn full" data-act="go" data-id="tiktok">'+ICONS.tiktok+' TikTok</button></div>'+conn+'<div class="sec"><h3 class="grp">'+T('Mis chats')+'</h3><h4>'+T('Fijados')+'</h4>'+(pinned||'<p class="muted">'+T('Nada aquí todavía.')+'</p>')+'</div><div class="sec"><h4>'+T('Recientes')+'</h4>'+(rec||'<p class="muted">'+T('Aún no tienes chats guardados.')+'</p>')+'</div>'}
-const resetTxt=k=>{if(window.NXH&&window.NXH.guest)return T('Nunca se restablece');const d=new Date();let r;if(PERIODO(k)==='h4'){r=new Date((h4()+1)*4*36e5)}else if(PERIODO(k)==='m'){r=new Date(d.getFullYear(),d.getMonth()+1,1)}else{const dow=(d.getDay()+6)%7;r=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(7-dow))}const ms=Math.max(0,r-d);const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);return T('Se restablece en')+' '+(dd?dd+' '+T('días')+' ':'')+hh+' '+T('horas')+' '+mm+' '+T('minutos')};
+const resetTxt=k=>{if(window.NXH&&window.NXH.guest)return T('Nunca se restablece');const d=new Date();let r;if(PERIODO(k)==='h2'){r=new Date((h2()+1)*2*36e5)}else if(PERIODO(k)==='h4'){r=new Date((h4()+1)*4*36e5)}else if(PERIODO(k)==='m'){r=new Date(d.getFullYear(),d.getMonth()+1,1)}else{const dow=(d.getDay()+6)%7;r=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(7-dow))}const ms=Math.max(0,r-d);const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);return T('Se restablece en')+' '+(dd?dd+' '+T('días')+' ':'')+hh+' '+T('horas')+' '+mm+' '+T('minutos')};
 const usageRow=(k,p)=>{const u=used(k),l=p.lim[k];return '<div class="use"><div class="kv"><span>'+T(k==='yt'&&p.id==='gratis'?'YouTube (cada 4 horas)':LIMTXT[k])+'</span><b>'+u.toLocaleString()+' / '+l.toLocaleString()+'</b></div><div class="bar"><i style="width:'+Math.min(100,Math.round(u/l*100))+'%"></i></div><p class="muted">'+T('Disponible')+': '+Math.max(0,l-u).toLocaleString()+' · '+resetTxt(k)+'</p></div>'};
 function setAvatar(f){const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const c=document.createElement('canvas');const s=256/Math.max(i.width,i.height,1);c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);S.settings.avatar=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);touch();render();toast(T('Foto guardada'))};i.onerror=()=>toast(T('No se pudo usar esa imagen'));i.src=u}
 const wordsOf=t=>Math.max(1,(t||'').split(/\s+/).filter(Boolean).length);
@@ -892,7 +895,7 @@ const VIEWS={
   h+=connBanner();
   if(!S.chat.length)h+='<div class="hello"><h1>'+esc(greeting())+'</h1><p>'+T('¿Qué creamos hoy?')+'</p><div class="chips">'+['Dame 5 ideas de videos','Ayúdame a escribir un guion','¿Cómo vendo más?'].map(x=>'<button class="chip" data-act="suggest" data-id="'+esc(x)+'">'+T(x)+'</button>').join('')+'</div></div>';
   else h+='<div class="thread" id="thread">'+bubbles()+'</div>';
-  h+='<p class="ai-note">'+T('Nepsus AI es una IA y puede equivocarse.')+'</p><div class="composer">'+(left('chat')?'':limitBox())+(st.att?'<div class="att"><span class="pill">'+esc(st.att.name)+'</span><button class="link" data-act="unattach">'+T('Quitar')+'</button></div>':'')+''+'<form data-form="chat">'+(recOn?'<button type="button" class="btn clipb" data-act="rec-cancel" aria-label="'+T('Descartar dictado')+'">'+ICON_X+'</button>':'<button type="button" class="btn clipb" data-act="attach" aria-label="'+T('Adjuntar imagen')+'">+</button><button type="button" class="btn clipb" data-act="pick-doc" aria-label="'+T('Adjuntar documento')+'">'+ICON_DOC+'</button><button type="button" class="btn clipb" data-act="mic" aria-label="'+T('Dictar')+'">'+ICON_MIC+'</button>')+'<input type="file" id="file" accept="image/*" hidden><textarea id="msg" rows="1" placeholder="'+T('Escribe tu mensaje')+'">'+esc(st.draft||'')+'</textarea>'+(recOn?'<button type="button" class="stopbtn" data-act="mic" style="margin-left:auto" aria-label="'+T('Detener dictado')+'">'+ICON_STOP+'</button><button class="btn primary sendbtn" type="button" data-act="rec-send" style="margin-left:0" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>':(st.busy?'<button class="btn primary sendstop" type="button" data-act="stop" aria-label="'+T('Detener')+'">'+ICON_STOP+'</button>':'<button class="btn primary sendbtn" type="submit" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>'))+'</form></div>';
+  h+='<p class="ai-note">'+T('Nepsus AI es una IA y puede equivocarse.')+'</p><div class="composer">'+(left('chat')?'':limitBox())+(st.att?'<div class="att"><span class="pill">'+esc(st.att.name)+'</span><button class="link" data-act="unattach">'+T('Quitar')+'</button></div>':'')+''+'<div class="mrow"><select id="modelsel" class="modelsel" aria-label="'+T('Modelo')+'">'+CHAT_MODELS_UI.map(m=>'<option value="'+m.id+'"'+(m.id===MODELO_GUARDADO()?' selected':'')+'>'+esc(m.n)+'</option>').join('')+'</select></div>'+'<form data-form="chat">'+(recOn?'<button type="button" class="btn clipb" data-act="rec-cancel" aria-label="'+T('Descartar dictado')+'">'+ICON_X+'</button>':'<button type="button" class="btn clipb" data-act="attach" aria-label="'+T('Adjuntar imagen')+'">+</button><button type="button" class="btn clipb" data-act="pick-doc" aria-label="'+T('Adjuntar documento')+'">'+ICON_DOC+'</button><button type="button" class="btn clipb" data-act="mic" aria-label="'+T('Dictar')+'">'+ICON_MIC+'</button>')+'<input type="file" id="file" accept="image/*" hidden><textarea id="msg" rows="1" placeholder="'+T('Escribe tu mensaje')+'">'+esc(st.draft||'')+'</textarea>'+(recOn?'<button type="button" class="stopbtn" data-act="mic" style="margin-left:auto" aria-label="'+T('Detener dictado')+'">'+ICON_STOP+'</button><button class="btn primary sendbtn" type="button" data-act="rec-send" style="margin-left:0" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>':(st.busy?'<button class="btn primary sendstop" type="button" data-act="stop" aria-label="'+T('Detener')+'">'+ICON_STOP+'</button>':'<button class="btn primary sendbtn" type="submit" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>'))+'<button class="btn clipb" type="button" data-act="call" aria-label="'+T('Llamar a Nepsus AI')+'" title="'+T('Llamar a Nepsus AI')+'">'+ICON_PHONE+'</button>'+'</form></div>';
   return '<div class="chatgrid"><aside class="chatlist'+(st.showList?' open':'')+'">'+chatsPanel()+'</aside><section class="chatmain">'+h+'</section></div>';
  },
  crear(){
@@ -994,6 +997,7 @@ const ICON_DOC=SV('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 
 const ICON_PLUG='<svg viewBox="0 0 24 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M9.6 1.6v4M14.4 1.6v4"/><path d="M6.6 5.6h10.8v5.4a5.4 5.4 0 0 1-10.8 0z"/></g><path d="M8.2 15.4c-1.6 0.9-1.9 2.3-0.9 3.5s1.3 2.4-0.1 3.6c-1.2 1-1.4 2.3-0.3 3.4s1.2 2.3-0.4 3.5c-1 0.8-1.2 2-0.4 3.1"/></svg>';
 const ICON_STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>';
 const ICON_MIC=SV('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>');
+const ICON_PHONE=SV('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>');
 const ICON_UP=SV('<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>');
 const ICON_X=SV('<path d="M6 6l12 12M18 6L6 18"/>');
 const ICON_MENU=SV('<path d="M4 6h16M4 12h16M4 18h16"/>');
@@ -1026,7 +1030,10 @@ function copyText(t){const x=String(t).replace(/\*\*/g,'');const fb=()=>{const a
 /* documentos */
 const JSPDF_URL='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
 const MAMMOTH_URL='https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';
-const DOC_RE=/\b(pdf|word|docx|documento|documentos|curr[ií]culum|cv|hoja de vida|carta|informe|ensayo|reporte|tarea|trabajo escrito)\b/i;
+const FMT_RE=/\b(pdf|word|docx|documento|documentos|curr[ií]culum|cv|hoja de vida)\b/i;
+const DOCNOUN_RE=/\b(carta|informe|ensayo|reporte)\b/i;
+const CREA_RE=/\b(crea|crear|cr[eé]ame|genera|generar|redacta|redactar|elabora|elaborar|escribe|escr[ií]beme|haz|hazme|hazmelo|prepara|preparar|dame|pasa|env[ií]ame|ayuda|ayúdame|ayudame)\b/i;
+function docIntent(t,hasAtt){if(!t)return false;if(FMT_RE.test(t)&&CREA_RE.test(t))return true;if(DOCNOUN_RE.test(t)&&CREA_RE.test(t)&&/\b(crea|crear|cr[eé]ame|genera|generar|redacta|redactar|elabora|elaborar|escribe|escr[ií]beme)\b/i.test(t))return true;return false}
 const ACT_RE=/\b(crea|crear|cr[eé]ame|haz|hazme|genera|generar|redacta|redactar|arregla|arr[eé]glame|corrige|corregir|dame|pasa|quiero|quisiera|necesito|necesitamos|ayúdame|ayudame|ayuda|puedes|podrías|podrias|me\s+(?:das|haces|env[ií]as|preparas)|env[ií]ame|prepara|preparar|elabora|elaborar|escribe|escr[ií]beme|hazmelo|hacer|tengo\s+que|me\s+hace\s+falta)\b/i;
 const LIBS={};
 function loadScript(u){if(LIBS[u])return LIBS[u];LIBS[u]=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=u;sc.async=true;sc.onload=()=>ok();sc.onerror=()=>{delete LIBS[u];ko(new Error('lib'))};document.head.appendChild(sc)});return LIBS[u]}
@@ -1115,8 +1122,8 @@ async function sendChat(text){
   if(st.conn){connSend(text);return}
   if(!left('chat')||(st.att&&!left(attKind(st.att)))){toast(T('Llegaste al límite de tu plan.'));return}
   if(st.att&&st.att.loading){toast(T('Espera a que termine de leer el archivo.'));return}
-  const isDoc=DOC_RE.test(text||'')&&ACT_RE.test(text||'')||(!!st.att&&DOC_RE.test(text||'')&&!!text);
-  if(isDoc&&!left('docgen')){toast(T('Llegaste al límite de documentos. Se restablece cada 5 horas.'));return}
+  const isDoc=docIntent(text||'',!!st.att);
+  if(isDoc&&!left('docgen')){toast(T('Llegaste al límite de documentos. Se restablece cada 2 horas.'));return}
   const docPages=pagesOf(text);
   st.sending=true;const att=st.att;st.att=null;st.draft='';
   const user={role:'user',content:text||T('Analiza este archivo')};if(att){user.img=att.name.slice(0,40);user.kind=attKind(att)}
@@ -1128,7 +1135,7 @@ async function sendChat(text){
   if(att&&att.text)lastU.content+='\n\n[Contenido del archivo adjunto "'+att.name+'":]\n'+att.text.slice(0,20000)+'\n[Fin del archivo]';
   if(isDoc)lastU.content+='\n\n'+docRule(docPages,(text||'')+' '+(att&&att.text?att.text.slice(0,600):''));
   const lastM=msgs[msgs.length-1];if(lastM!==msgs[0])lastM.content='[Idioma obligatorio: responde solo en '+langName()+', aunque el usuario escriba en otro idioma.] '+lastM.content;
-  msgs[0].content='[Eres el asistente Nepsus AI. '+context()+' Si te piden crear una imagen, indica que use la sección Imagen. Si preguntan cómo usar Nepsus AI, explica sus secciones: Chat, Crear (herramientas), Imagen, YouTube y Perfil.]\n\n'+msgs[0].content;
+  msgs[0].content='[Eres el asistente Nepsus AI. '+context()+' Si el mensaje no dice claramente qué necesita, responde en una o dos frases y pregunta qué problema quiere resolver. No crees documentos PDF ni Word salvo que el usuario los pida con esas palabras. Si te piden crear una imagen, indica que use la sección Imagen. Si preguntan cómo usar Nepsus AI, explica sus secciones: Chat, Crear (herramientas), Imagen, YouTube y Perfil.]\n\n'+msgs[0].content;
   const chat=S.chat;
   const paint=()=>{if(st.view==='chat'&&S.chat===chat){const th=$('#thread');if(th){th.innerHTML=bubbles();th.scrollTop=th.scrollHeight}}};
   const p=ask(msgs,Object.assign({system:context(),kind:'chat',onText:u=>{bot.content=u.text;paint()}},(att&&(attKind(att)==='chimg'||att.blob.type==='application/pdf'))?{images:[att.blob]}:{}));
@@ -1364,7 +1371,7 @@ async function initCloud(){
     CL={doc:p=>db.doc(p),base:'users/'+ACC.id};
     const p=await ref().get();
     if(p.exists){const d=copy(p.data());S.del=Object.assign({},d.del||{},S.del);
-      if(d.use){['w','m','h4','h5'].forEach(p=>{const r=d.use[p];const key=p==='m'?mes():p==='h4'?h4():p==='h5'?h5():wk();if(!r||r.key!==key)return;if(!S.use[p]||S.use[p].key!==key)S.use[p]={key,n:{}};Object.keys(r.n||{}).forEach(k=>{S.use[p].n[k]=Math.max(S.use[p].n[k]||0,r.n[k]||0)})});persist()}
+      if(d.use){['w','m','h4','h5','h2'].forEach(p=>{const r=d.use[p];const key=p==='m'?mes():p==='h4'?h4():p==='h5'?h5():p==='h2'?h2():wk();if(!r||r.key!==key)return;if(!S.use[p]||S.use[p].key!==key)S.use[p]={key,n:{}};Object.keys(r.n||{}).forEach(k=>{S.use[p].n[k]=Math.max(S.use[p].n[k]||0,r.n[k]||0)})});persist()}
       if((d.ts||0)>(S.ts||0)){S.settings=Object.assign(S.settings,d.settings||{});['lang','theme','interest','testPlan','paused'].forEach(k=>{if(d[k]!=null)S[k]=d[k]});S.ts=d.ts}}
     const c=await ref().collection('chat').doc('main').get();
     if(c.exists){const d=copy(c.data());if(d.convs)S.convs=d.convs;if((d.ts||0)>(S.chatTs||0)&&!st.sending){S.chat=d.m||[];S.chatTs=d.ts;if(d.chatId)S.chatId=d.chatId}}
@@ -1392,6 +1399,7 @@ function armed(el){if(el.dataset.armed)return true;el.dataset.armed='1';el.textC
 const ACT={
  go:id=>go(id),open:id=>{st.tool=id;go('tool')},cat:id=>{st.cat=id;render()},
  stop:()=>{if(st.busy)st.busy.abort()},
+ call:()=>{if(window.NXLIVE)window.NXLIVE.start()},
  suggest:id=>sendChat(T(id)),
  newchat:()=>{if(st.busy)st.busy.abort();archiveChat();S.chat=[];S.chatName=null;st.cmenu=false;st.docs=false;st.view='chat';S.chatId=String(Date.now());S.chatPin=false;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
   'mic':()=>toggleMic(),
@@ -1458,12 +1466,14 @@ document.addEventListener('touchcancel',()=>{swD=null},{passive:true});
 document.addEventListener('pointerdown',e=>{if(st.showList&&!e.target.closest('.chatlist')&&!e.target.closest('.ham')){st.showList=false;render()}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='lang'){S.lang=t.value;touch();render()}
+  else if(t.id==='modelsel'){localStorage.setItem('nx_model',t.value)}
   else if(t.id==='avfile'){const x=t.files[0];if(x)setAvatar(x);t.value=''}else if(t.id==='file'){const x0=t.files[0];t.value='';if(x0){const nm=x0.name||'';const low=nm.toLowerCase();const isImg=/image/.test(t.accept||'');if(isImg){st.att={blob:x0,name:nm};render()}else if(low.endsWith('.pdf')){st.att={blob:new File([x0],nm,{type:'application/pdf'}),name:nm};render()}else if(low.endsWith('.docx')){const x=new File([x0],nm,{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});st.att={blob:x,name:nm,text:'',loading:true};render();loadScript(MAMMOTH_URL).then(()=>x.arrayBuffer()).then(b=>window.mammoth.extractRawText({arrayBuffer:b})).then(r=>{if(st.att&&st.att.name===nm){st.att.text=r.value;st.att.loading=false}render()}).catch(()=>{if(st.att&&st.att.name===nm)st.att=null;toast(T('No se pudo leer el archivo Word.'));render()})}else if(low.endsWith('.doc')){toast(T('El formato .doc antiguo no es compatible. Guárdalo como .docx o PDF.'))}else{toast(T('Solo se admiten PDF o Word (.docx).'))}}}
   else if(t.id==='ifmt')st.img.fmt=t.value;else if(t.id==='yto')st.yt.order=t.value;
   else if(t.id==='edfile'){const x=t.files[0];if(!x)return;const u=URL.createObjectURL(x),i=new Image();i.onload=()=>{st.ed={img:i,b:100,c:100,s:100,r:0};URL.revokeObjectURL(u);render()};i.onerror=()=>toast(T('No se pudo completar. Intenta otra vez.'));i.src=u}
   else if(t.dataset.f)(st.vals[st.tool]=st.vals[st.tool]||{})[t.dataset.f]=t.value;
 });
 
+window.NXUI={T,toast,modelo:MODELO_GUARDADO};
 S=load();render();
 aiReady=(async()=>{try{const cl=window.NXH;if(cl&&cl.use){AI=await cl.use('sample');if(AI&&AI.limits){try{canImg=!!(await AI.limits()).images}catch(e){}}cl.use('downloads').then(d=>{DL=d;if(st.view==='imagen')render()}).catch(()=>{})}}catch(e){AI=null}initCloud()})();
 };
@@ -1532,16 +1542,71 @@ async function boot(){
   const ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});
 
   /* IA */
+
+  /* Llamada en vivo (Gemini Live). El navegador recibe solo un token temporal del Worker. */
+  const T=s=>window.NXUI.T(s), toast=m=>window.NXUI.toast(m), MODELO_GUARDADO=()=>window.NXUI.modelo();
+  let LIVE=null;
+  const liveEl=()=>{let el=document.getElementById('livebox');if(!el){el=document.createElement('div');el.id='livebox';el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9999;color:#fff;padding:24px;text-align:center';document.body.appendChild(el)}return el};
+  const liveShow=h=>{const el=liveEl();el.innerHTML=h;el.style.display='flex';return el};
+  const liveHide=()=>{liveEl().style.display='none'};
+  const pcmB64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+  const cerrarLive=(mensaje,suscribir)=>{const L=LIVE;LIVE=null;if(!L)return;clearInterval(L.tick);clearTimeout(L.corte);try{L.ws.close()}catch(e){}try{L.proc&&L.proc.disconnect()}catch(e){}try{L.stream&&L.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{L.ctx&&L.ctx.close()}catch(e){}try{L.play&&L.play.close()}catch(e){}if(mensaje)liveShow('<p>'+mensaje+'</p>'+(suscribir?'<p class="muted">'+T('Suscríbete a un plan de pago para seguir hablando.')+'</p>':'')+'<button id="livecl" class="btn primary">'+T('Cerrar')+'</button>').querySelector('#livecl').onclick=liveHide;else liveHide()};
+  async function startLive(){
+    if(LIVE)return;
+    if(!auth.currentUser){toast(T('Inicia sesión para llamar.'));return}
+    liveShow('<p>'+T('Conectando…')+'</p>');
+    let res,data={};
+    try{res=await fetch(CONFIG.server+'/live/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken()})});data=await res.json().catch(()=>({}))}
+    catch(e){liveHide();toast(T('Sin conexión. Intenta de nuevo.'));return}
+    if(!res.ok){
+      const msg=data.error==='regalo'?T('Tu minuto de regalo ya se usó.'):data.error==='plan'?T('Las llamadas en vivo son solo para suscriptores.'):T('No se pudo iniciar la llamada.');
+      cerrarLive(msg,data.error==='regalo'||data.error==='plan');return;
+    }
+    const L={ws:null,ctx:null,play:null,stream:null,proc:null,tick:null,corte:null,queue:[],nextT:0,listo:false,t0:0};
+    LIVE=L;
+    try{
+      L.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+    }catch(e){cerrarLive(T('Necesito permiso para usar el micrófono.'));return}
+    L.ctx=new (window.AudioContext||window.webkitAudioContext)();
+    L.play=new (window.AudioContext||window.webkitAudioContext)();
+    const ratio=L.ctx.sampleRate/16000;
+    const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(data.token));
+    L.ws=ws;
+    const pintar=()=>{const seg=L.segundos||0;const resta=seg?Math.max(0,seg-Math.floor((Date.now()-L.t0)/1000)):0;liveShow('<p><b>'+T('En llamada con Nepsus AI')+'</b></p>'+(seg?'<p class="muted">'+T('Minuto de regalo')+': '+resta+' s</p>':'')+'<button id="livecolgar" class="btn primary">'+T('Colgar')+'</button>').querySelector('#livecolgar').onclick=()=>cerrarLive();};
+    const reproducir=b64=>{const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const i16=new Int16Array(u8.buffer,0,Math.floor(u8.length/2));const buf=L.play.createBuffer(1,i16.length,24000);const ch=buf.getChannelData(0);for(let i=0;i<i16.length;i++)ch[i]=i16[i]/0x8000;const src=L.play.createBufferSource();src.buffer=buf;src.connect(L.play.destination);const t=Math.max(L.play.currentTime,L.nextT);src.start(t);L.nextT=t+buf.duration;L.queue.push(src);src.onended=()=>{L.queue=L.queue.filter(x=>x!==src)}};
+    const cortar=()=>{L.queue.forEach(x=>{try{x.stop()}catch(e){}});L.queue=[];L.nextT=0};
+    ws.onopen=()=>{ws.send(JSON.stringify({setup:{model:'models/'+data.model,generationConfig:{responseModalities:['AUDIO']},sessionResumption:{}}}))};
+    ws.onmessage=async e=>{
+      let m;try{m=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch(x){return}
+      if(m.setupComplete&&!L.listo){
+        L.listo=true;L.t0=Date.now();L.segundos=data.segundos||0;
+        const src=L.ctx.createMediaStreamSource(L.stream);L.proc=L.ctx.createScriptProcessor(4096,1,1);
+        const mute=L.ctx.createGain();mute.gain.value=0;
+        src.connect(L.proc);L.proc.connect(mute);mute.connect(L.ctx.destination);
+        L.proc.onaudioprocess=ev=>{if(ws.readyState!==1)return;const f=ev.inputBuffer.getChannelData(0);const n=Math.floor(f.length/ratio);const out=new Int16Array(n);for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,f[Math.floor(i*ratio)]));out[i]=v<0?v*0x8000:v*0x7fff}ws.send(JSON.stringify({realtimeInput:{audio:{mimeType:'audio/pcm;rate=16000',data:pcmB64(out.buffer)}}}))};
+        pintar();L.tick=setInterval(pintar,1000);
+        if(L.segundos)L.corte=setTimeout(()=>cerrarLive(T('Tu minuto de regalo terminó.'),true),L.segundos*1000);
+        return;
+      }
+      const sc=m.serverContent;if(!sc)return;
+      if(sc.interrupted)cortar();
+      for(const part of (sc.modelTurn&&sc.modelTurn.parts)||[]){if(part.inlineData&&part.inlineData.data)reproducir(part.inlineData.data)}
+    };
+    ws.onerror=()=>{if(LIVE===L)cerrarLive(T('Se perdió la conexión.'))};
+    ws.onclose=()=>{if(LIVE===L)cerrarLive()};
+  }
+  window.NXLIVE={start:startLive,stop:()=>cerrarLive()};
   const b64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
   async function sample(input,o={}){
     const msgs=typeof input==='string'?[{role:'user',content:input}]:input;
     const contents=msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
     if(!(o.images&&o.images.length)&&auth.currentUser){
       let res;
-      try{res=await fetch(CONFIG.server,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken(),system:o.system||'',kind:o.kind||'tool',contents}),signal:o.signal})}
+      try{res=await fetch(CONFIG.server,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({idToken:await auth.currentUser.getIdToken(),system:o.system||'',kind:o.kind||'tool',contents},o.kind==='chat'?{model:MODELO_GUARDADO()}:{})),signal:o.signal})}
       catch(e){throw o.signal&&o.signal.aborted?{code:'cancelled'}:{code:'fail'}}
       const data=await res.json().catch(()=>({}));
       if(res.status===429)throw{code:'limit',motivo:data.motivo,reset:data.reset};
+      if(res.status===403&&data.error==='plan'&&o.kind==='chat'){localStorage.setItem('nx_model','gemini-3.5-flash-lite');toast(T('Gemini 4 Hydrogen es solo para suscriptores.'));throw{code:'plan'}}
       if(!res.ok||!data.text)throw{code:'fail',msg:'servidor '+res.status};
       if(o.onText)o.onText({text:data.text});
       return{text:data.text};

@@ -8,6 +8,17 @@ const FIREBASE_WEB_KEY = 'AIzaSyApojYRBd-vC934Wec_wjG15G4CNZNfHoo';
 const ORIGIN = 'https://nexus-ai-dyr.pages.dev';
 const OWNER_UID = 'hqZr0uicRpPGuTCoMhFAeKrLzRl2'; // tu cuenta de dueño: sin límite en el servidor
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+// Modelos que el usuario puede escoger en el chat. paid: solo con plan activo.
+const CHAT_MODELS = {
+  'gemini-3.5-flash-lite': { paid: false },
+  'gemini-3.6-flash': { paid: false },
+  'gemini-3.8-flash': { paid: false },
+  'gemini-4-hydrogen': { paid: true },
+};
+// Live (llamadas). Gratis: un solo minuto de regalo por cuenta. Suscriptores: sin tope de minutos por ahora.
+const LIVE_MODEL = 'gemini-3.8-live';
+const LIVE_REGALO_SEG = 60;
+const LIVE_TTL_PAGO_SEG = 60 * 30;
 
 // Cupos en palabras (cuenta tu mensaje y la respuesta)
 const LIM = {
@@ -258,6 +269,11 @@ async function paypalWebhook(request, env) {
 }
 
 // La app pregunta su plan: POST /plan { idToken }
+async function tienePlanActivo(env, uid) {
+  const rec = await leerPlan(env, uid);
+  return !!(rec && rec.st === 'activa' && rec.hasta > Date.now());
+}
+
 async function rutaPlan(request, env) {
   const body = await request.json().catch(() => null);
   const who = body && (await verifyUser(body.idToken));
@@ -266,6 +282,44 @@ async function rutaPlan(request, env) {
   const rec = await leerPlan(env, who.uid);
   const activo = rec && rec.st === 'activa' && rec.hasta > Date.now();
   return json({ plan: activo ? rec.plan : 'free', hasta: activo ? rec.hasta : 0 });
+}
+
+// Token temporal para la llamada en vivo. La clave de Gemini se queda en el servidor.
+async function liveToken(request, env) {
+  const body = await request.json().catch(() => null);
+  const who = body && (await verifyUser(body.idToken));
+  if (!who) return json({ error: 'auth' }, 401);
+  if (who.anon) return json({ error: 'plan' }, 403);
+
+  const owner = who.uid === OWNER_UID;
+  const pagado = owner || (await tienePlanActivo(env, who.uid));
+  const kRegalo = 'live-regalo:' + who.uid;
+  if (!pagado) {
+    if (await env.USAGE.get(kRegalo)) return json({ error: 'regalo' }, 403);
+    await env.USAGE.put(kRegalo, String(Date.now()), { expirationTtl: 60 * 60 * 24 * 365 * 5 });
+  }
+
+  const ahora = Date.now();
+  const duracion = pagado ? LIVE_TTL_PAGO_SEG : LIVE_REGALO_SEG;
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/auth_tokens', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY },
+    body: JSON.stringify({
+      uses: 1,
+      expireTime: new Date(ahora + duracion * 1000).toISOString(),
+      newSessionExpireTime: new Date(ahora + 60 * 1000).toISOString(),
+      liveConnectConstraints: {
+        model: 'models/' + LIVE_MODEL,
+        config: { sessionResumption: {}, responseModalities: ['AUDIO'] },
+      },
+    }),
+  });
+  if (!r.ok) {
+    if (!pagado) await env.USAGE.delete(kRegalo);
+    return json({ error: 'live', status: r.status }, 502);
+  }
+  const d = await r.json();
+  return json({ token: d.name, model: LIVE_MODEL, segundos: pagado ? 0 : LIVE_REGALO_SEG });
 }
 
 export default {
@@ -277,6 +331,10 @@ export default {
     }
     // PayPal llama desde sus servidores: no lleva Origin de la app, se valida con la firma
     if (path === '/paypal/webhook' && request.method === 'POST') return paypalWebhook(request, env);
+    if (path === '/live/token' && request.method === 'POST') {
+      if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
+      return liveToken(request, env);
+    }
     if (path === '/plan' && request.method === 'POST') {
       if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
       return rutaPlan(request, env);
@@ -325,9 +383,18 @@ export default {
     const payload = { contents };
     if (body.system) payload.systemInstruction = { parts: [{ text: String(body.system).slice(0, 8000) }] };
 
+    // Modelo escogido por el usuario (validado aquí); si no envía uno, se usa el de siempre
+    let elegidos = MODELS;
+    if (body.model !== undefined && body.model !== null) {
+      const cfg = CHAT_MODELS[body.model];
+      if (!cfg) return json({ error: 'modelo' }, 400);
+      if (cfg.paid && !owner && !(await tienePlanActivo(env, who.uid))) return json({ error: 'plan' }, 403);
+      elegidos = [body.model];
+    }
+
     let text = '';
     let status = 0;
-    for (const model of MODELS) {
+    for (const model of elegidos) {
       const g = await fetch(
         'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
         { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body: JSON.stringify(payload) }
