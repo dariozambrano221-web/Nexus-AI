@@ -592,9 +592,9 @@ function md(t){
 const PLANS=[
  {id:'invitado',name:'Invitado',price:0,lim:{chat:1500,tool:0,yt:0,img:0,chimg:0,chdoc:0,docgen:0}},
  {id:'gratis',name:'Gratis',price:0,lim:{chat:20000,tool:5,yt:2,img:1,chimg:0,chdoc:2,docgen:2}},
- {id:'basic',name:'Basic',price:5.99,year:48.99,desc:'Acceso a NEPSUS AI con chat de texto, herramientas de IA y análisis de YouTube, con límites semanales. Incluye imágenes y documentos con límite mensual.',lim:{chat:60000,tool:30,yt:10,img:20,chimg:30,chdoc:20,docgen:20}},
+ {id:'basic',name:'Spark',price:6.99,year:48.99,desc:'Acceso a NEPSUS AI con chat de texto, herramientas de IA y análisis de YouTube, con límites semanales. Incluye imágenes y documentos con límite mensual.',lim:{chat:60000,tool:30,yt:10,img:20,chimg:30,chdoc:20,docgen:20}},
  {id:'pro',name:'Pro',price:14.99,year:148.99,desc:'Más uso que Basic en chat, herramientas y YouTube, con límites semanales. Más imágenes y documentos por mes.',lim:{chat:150000,tool:100,yt:30,img:80,chimg:100,chdoc:80,docgen:80}},
- {id:'ultra',name:'Ultra MAX',price:19.99,year:199.99,desc:'El plan con más uso de NEPSUS AI, con límites semanales y mensuales para chat, herramientas, YouTube, imágenes y documentos.',lim:{chat:400000,tool:300,yt:80,img:250,chimg:250,chdoc:200,docgen:200}}
+ {id:'ultra',name:'Ultra',price:19.99,year:199.99,desc:'El plan con más uso de NEPSUS AI, con límites semanales y mensuales para chat, herramientas, YouTube, imágenes y documentos.',lim:{chat:400000,tool:300,yt:80,img:250,chimg:250,chdoc:200,docgen:200}}
 ];
 const LIMTXT={chat:'chat (esta semana, en palabras)',tool:'herramientas (esta semana)',yt:'YouTube (esta semana)',img:'imágenes (este mes)',chimg:'imágenes al chat (este mes)',chdoc:'Documentos leídos (PDF o Word)',docgen:'Documentos creados (PDF o Word)'};
 const FEAT={chat:'Chat con Nepsus AI',tool:'Herramientas de IA',yt:'Análisis de YouTube',img:'Creación de imágenes',chimg:'Enviar imágenes al chat',chdoc:'Leer documentos (PDF o Word) en el chat',docgen:'Crear documentos (PDF o Word)'};
@@ -973,16 +973,11 @@ const VIEWS={
   const soon=(n,pr,per)=>'<div class="card"><div class="top"><h3>'+n+'</h3><b class="price">US$'+pr+' / '+per+'</b></div><p class="muted">'+T('Próximamente. Aún no está activo, pero muy pronto lo estará.')+'</p></div>';
   const own=OWNER?'<div class="card"><h3>'+T('Probar como dueño')+'</h3>'+PLANS.filter(p=>p.id!=='invitado').map(p=>'<button class="btn full" data-act="testplan" data-id="'+p.id+'">'+T(p.name)+(plan().id===p.id?' ✓':'')+'</button>').join('')+'</div>':'';
   return head(T('Planes'),'perfil')
-  +'<div class="banner">'+T('Disponible ahora: el pago único de 2 meses. Las suscripciones mensuales y anuales llegarán muy pronto.')+'</div>'
+  +'<div class="banner">'+T('Los planes de pago se activarán pronto.')+'</div>'
   +'<div class="card'+(plan().id==='gratis'?' on':'')+'"><div class="top"><h3>'+T('Plan gratis')+'</h3><b class="price">US$0</b></div><ul>'+featsHTML(PLANS.find(p=>p.id==='gratis'))+'</ul></div>'
-  +'<div class="card"><div class="top"><h3>'+T('Plan Pro: pago único por 2 meses')+'</h3><b class="price">US$19.99</b></div>'
-  +'<p class="muted">'+T('Disponible ahora. Pagas una sola vez y tienes acceso durante 2 meses. No se renueva sola. Incluye el uso del plan Pro, con límites semanales y mensuales.')+'</p>'
-  +'<a class="btn primary full" href="https://www.paypal.com/ncp/payment/P7BBLUGPRXUMQ" target="_blank" rel="noopener">'+T('Pagar US$19.99 con PayPal')+'</a>'
-  +'</div>'
-  +soon(T('Plan Pro mensual'),'10.00',T('mes'))
-  +soon(T('Plan Ultra mensual'),'19.99',T('mes'))
-  +soon(T('Plan Pro anual'),'104.99',T('año'))
-  +soon(T('Plan Ultra anual'),'209.88',T('año'))
+  +soon(T('Plan Spark'),'6.99',T('mes'))
+  +soon(T('Plan Pro'),'14.99',T('mes'))
+  +soon(T('Plan Ultra'),'19.99',T('mes'))
   +own;
  }
 };
