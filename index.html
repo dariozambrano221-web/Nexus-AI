@@ -1594,14 +1594,16 @@ async function boot(){
     }
     const L={ws:null,ctx:null,play:null,stream:null,proc:null,tick:null,corte:null,queue:[],nextT:0,listo:false,t0:0};
     LIVE=L;
-    L.limite=setTimeout(()=>{if(LIVE===L&&!L.listo){console.warn('live: sin setupComplete en 15 s');cerrarLive(T('No se pudo conectar con Gemini. Revisa tu conexión e inténtalo otra vez.'))}},15000);
     liveShow('<p>'+T('Pidiendo permiso del micrófono…')+'</p>');
     try{
       L.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
     }catch(e){cerrarLive(T('Necesito permiso para usar el micrófono.'));return}
     liveShow('<p>'+T('Conectando con Gemini…')+'</p>');
+    L.limite=setTimeout(()=>{if(LIVE===L&&!L.listo){console.warn('live: sin setupComplete en 15 s');cerrarLive(T('No se pudo conectar con Gemini. Revisa tu conexión e inténtalo otra vez.'))}},15000);
     L.ctx=new (window.AudioContext||window.webkitAudioContext)();
     L.play=new (window.AudioContext||window.webkitAudioContext)();
+    // En Android el audio puede quedar en pausa después de esperar: hay que reanudarlo explícitamente
+    await Promise.all([L.ctx.resume(),L.play.resume()]).catch(()=>{});
     const ratio=L.ctx.sampleRate/16000;
     const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(data.token));
     L.ws=ws;
