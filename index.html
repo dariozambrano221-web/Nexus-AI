@@ -870,7 +870,7 @@ function usoPanel(p){
   const lim=U.limite,tot=U.total||0,rest=Math.max(0,lim-tot),pct=Math.min(100,Math.round(tot/lim*100));
   return TIPOS_USO.map(([k,n])=>'<div class="kv"><span>'+T(n)+'</span><b>'+((U.tipos&&U.tipos[k])||0).toLocaleString()+' '+T('palabras')+'</b></div>').join('')
     +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
-    +'<p class="muted">'+T('Te quedan')+' '+rest.toLocaleString()+' '+T('de')+' '+lim.toLocaleString()+' '+T('palabras esta semana')+' · '+T('Se restablece')+' '+new Date(U.reinicia).toLocaleString()+'</p>'};
+    +'<p class="muted">'+T('Te quedan')+' '+rest.toLocaleString()+' '+T('de')+' '+lim.toLocaleString()+' '+T('palabras esta semana')+' · '+T('Se restablece')+' '+new Date(U.reinicia).toLocaleString()+'</p>'+'<p class="muted">'+T('Cada palabra equivale aprox. a 1,5 tokens de la IA. Cuenta tu mensaje, las últimas 10 preguntas del chat y la respuesta de Nepsus.')+'</p>'};
 async function cargarUso(){window.NXUSO_CARGANDO=true;try{window.NXUSO=(window.NXUSOFETCH&&await window.NXUSOFETCH())||{error:true}}catch(e){window.NXUSO={error:true}}finally{window.NXUSO_CARGANDO=false}render()}
 function setAvatar(f){const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const c=document.createElement('canvas');const s=256/Math.max(i.width,i.height,1);c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);S.settings.avatar=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);touch();render();toast(T('Foto guardada'))};i.onerror=()=>toast(T('No se pudo usar esa imagen'));i.src=u}
 const wordsOf=t=>Math.max(1,(t||'').split(/\s+/).filter(Boolean).length);
@@ -1621,10 +1621,10 @@ async function boot(){
     clearTimeout(tmToken);
     if(!res.ok){
       console.warn('live: token estado',res.status,data);
-      const msg=(data.error==='regalo'?T('Tu llamada gratis de 30 segundos vuelve a estar disponible cada 48 horas.'):data.error==='live-semana'?T('Ya usaste el tiempo de llamadas de esta semana.'):data.error==='plan'?T('Inicia sesión para usar las llamadas en vivo.'):T('No se pudo iniciar la llamada.'))+' ('+res.status+(data.error?', '+data.error:'')+')'+(data.detalle?' Google dice: '+data.detalle:'');
+      const msg=(data.error==='regalo'?T('Ya usaste tu llamada gratis. Vuelve a llamar en 48 horas o contrata un plan de suscripción para hablar más.'):data.error==='live-semana'?T('Ya usaste el tiempo de llamadas de esta semana.'):data.error==='plan'?T('Inicia sesión para usar las llamadas en vivo.'):T('No se pudo iniciar la llamada.'))+' ('+res.status+(data.error?', '+data.error:'')+')'+(data.detalle?' Google dice: '+data.detalle:'');
       cerrarLive(msg,data.error==='regalo'||data.error==='plan'||data.error==='live-semana');return;
     }
-    const L={ws:null,ctx:null,play:null,stream:null,proc:null,tick:null,corte:null,queue:[],nextT:0,listo:false,t0:0};
+    const L={ws:null,ctx:null,play:null,stream:null,proc:null,tick:null,corte:null,queue:[],nextT:0,listo:false,t0:0,tokenAt:Date.now()};
     LIVE=L;
     liveShow('<p>'+T('Pidiendo permiso del micrófono…')+'</p>');
     try{
@@ -1639,14 +1639,14 @@ async function boot(){
     const ratio=L.ctx.sampleRate/16000;
     const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(data.token));
     L.ws=ws;
-    const pintar=()=>{const seg=L.segundos||0;const resta=seg?Math.max(0,seg-Math.floor((Date.now()-L.t0)/1000)):0;liveShow('<p><b>'+T('En llamada con Nepsus AI')+'</b></p>'+(seg?'<p class="muted">'+T('Minuto de regalo')+': '+resta+' s</p>':'')+'<button id="livecolgar" class="btn primary">'+T('Colgar')+'</button>').querySelector('#livecolgar').onclick=()=>cerrarLive();};
+    const pintar=()=>{const seg=L.segundos||0;const resta=seg?Math.max(0,seg-Math.floor((Date.now()-L.t0)/1000)):0;liveShow('<p><b>'+T('En llamada con Nepsus AI')+'</b></p>'+(seg?'<p class="muted">'+T('Tiempo restante')+': '+resta+' s</p>':'')+'<button id="livecolgar" class="btn primary">'+T('Colgar')+'</button>').querySelector('#livecolgar').onclick=()=>cerrarLive();};
     const reproducir=b64=>{const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const i16=new Int16Array(u8.buffer,0,Math.floor(u8.length/2));const buf=L.play.createBuffer(1,i16.length,24000);const ch=buf.getChannelData(0);for(let i=0;i<i16.length;i++)ch[i]=i16[i]/0x8000;const src=L.play.createBufferSource();src.buffer=buf;src.connect(L.play.destination);const t=Math.max(L.play.currentTime,L.nextT);src.start(t);L.nextT=t+buf.duration;L.queue.push(src);src.onended=()=>{L.queue=L.queue.filter(x=>x!==src)}};
     const cortar=()=>{L.queue.forEach(x=>{try{x.stop()}catch(e){}});L.queue=[];L.nextT=0};
     ws.onopen=()=>{ws.send(JSON.stringify({setup:{model:'models/'+data.model,generationConfig:{responseModalities:['AUDIO']},sessionResumption:{}}}))};
     ws.onmessage=async e=>{
       let m;try{m=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch(x){return}
       if(m.setupComplete&&!L.listo){
-        L.listo=true;clearTimeout(L.limite);L.t0=Date.now();L.segundos=data.segundos||0;
+        L.listo=true;clearTimeout(L.limite);L.t0=Date.now();L.segundos=data.segundos||0;L.gratis=!!data.gratis;
         const src=L.ctx.createMediaStreamSource(L.stream);L.proc=L.ctx.createScriptProcessor(4096,1,1);
         const mute=L.ctx.createGain();mute.gain.value=0;
         src.connect(L.proc);L.proc.connect(mute);mute.connect(L.ctx.destination);
@@ -1660,7 +1660,7 @@ async function boot(){
       for(const part of (sc.modelTurn&&sc.modelTurn.parts)||[]){if(part.inlineData&&part.inlineData.data)reproducir(part.inlineData.data)}
     };
     ws.onerror=e=>{console.warn('live: error de socket',e);if(LIVE===L)cerrarLive(T('Se perdió la conexión.'))};
-    ws.onclose=e=>{console.warn('live: cierre',e.code,e.reason);if(LIVE===L)cerrarLive(T('La llamada se cerró.')+' ('+e.code+(e.reason?': '+e.reason:'')+')')};
+    ws.onclose=e=>{console.warn('live: cierre',e.code,e.reason);if(LIVE!==L)return;if(L.segundos&&Date.now()-L.tokenAt>=(L.segundos-3)*1000)return cerrarLive(L.gratis?T('Se cerró la llamada. Si quieres seguir hablando con Nepsus AI, contrata un plan de suscripción: Spark, Pro o Ultra MAX. Con el plan gratis puedes volver a llamar en 48 horas.'):T('Se terminó el tiempo de esta llamada. Podrás volver a llamar cuando se restablezca tu tiempo semanal.'),true);cerrarLive(T('La llamada se cerró.')+' ('+e.code+(e.reason?': '+e.reason:'')+')')};
   }
   window.NXLIVE={start:startLive,stop:()=>cerrarLive()};
   window.NXUSOFETCH=async()=>{try{const idToken=await auth.currentUser.getIdToken();const r=await fetch(CONFIG.server+'/uso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken})});return await r.json()}catch(e){return null}};

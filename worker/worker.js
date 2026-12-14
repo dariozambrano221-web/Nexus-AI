@@ -21,6 +21,8 @@ const PLANES = {
 // Live (llamadas). Gratis: 30 s por llamada y otra cada 48 horas. Dueño: sin tope.
 const LIVE_MODEL = 'gemini-4-live';
 const LIVE_GRATIS_SEG = 30;
+// Conversión de tokens a palabras para los topes (1 palabra ≈ 1,5 tokens; ajustable según los registros)
+const TOKENS_POR_PALABRA = 1.5;
 const LIVE_GRATIS_CADA_MS = 48 * 3600 * 1000;
 const LIVE_OWNER_SEG = 30 * 60;
 
@@ -344,7 +346,7 @@ async function liveToken(request, env) {
   }
   if (kSemana) await env.USAGE.put(kSemana, String(usadoSemana + duracion), { expirationTtl: TTL_SEMANA });
   const d = await r.json();
-  return json({ token: d.name, model: LIVE_MODEL, segundos: owner ? 0 : duracion });
+  return json({ token: d.name, model: LIVE_MODEL, segundos: owner ? 0 : duracion, gratis: planId === 'gratis' });
 }
 
 // Uso de la semana: POST /uso { idToken }
@@ -395,7 +397,10 @@ export default {
     const who = await verifyUser(body.idToken);
     if (!who) return json({ error: 'auth' }, 401);
 
-    const contents = Array.isArray(body.contents) ? body.contents.slice(-20) : [];
+    // Solo se envían las últimas 10 preguntas del usuario (con sus respuestas). Un chat nuevo llega sin historial.
+    const todos = Array.isArray(body.contents) ? body.contents : [];
+    const preguntas = todos.map((m, i) => (m.role === 'user' ? i : -1)).filter(i => i >= 0);
+    const contents = todos.slice(preguntas.length > 10 ? preguntas[preguntas.length - 10] : 0);
     if (!contents.length) return json({ error: 'empty' }, 400);
     const lastUser = [...contents].reverse().find(m => m.role === 'user');
     const userText = lastUser ? (lastUser.parts || []).map(p => p.text || '').join(' ') : '';
@@ -442,6 +447,7 @@ export default {
 
     let text = '';
     let status = 0;
+    let tokens = 0;
     for (const model of elegidos) {
       const g = await fetch(
         'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
@@ -451,13 +457,18 @@ export default {
       if (!g.ok) continue;
       const gd = await g.json();
       text = (gd.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-      if (text) break;
+      if (text) {
+        const u = gd.usageMetadata || {};
+        tokens = (u.promptTokenCount || 0) + (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);
+        console.log('uso-tokens', model, u.promptTokenCount, u.candidatesTokenCount, u.thoughtsTokenCount);
+        break;
+      }
     }
     if (!text) return json({ error: 'gemini', status }, 502);
 
     // Cuenta palabras: pedido + respuesta
     if (!owner) {
-      const inc = wordsOf(userText) + wordsOf(text);
+      const inc = tokens ? Math.ceil(tokens / TOKENS_POR_PALABRA) : wordsOf(userText) + wordsOf(text);
       if (pagado) {
         usoTotal = pal + inc;
         await env.USAGE.put(kPal, String(usoTotal), { expirationTtl: TTL_SEMANA });
