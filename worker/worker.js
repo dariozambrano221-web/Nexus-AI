@@ -317,6 +317,7 @@ async function liveToken(request, env) {
   if (!r.ok) {
     if (!pagado) await env.USAGE.delete(kRegalo);
     const detalle = (await r.text().catch(() => '')).slice(0, 300);
+    console.log('live-token google', r.status, detalle);
     return json({ error: 'live', status: r.status, detalle }, 502);
   }
   const d = await r.json();
