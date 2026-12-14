@@ -1600,10 +1600,52 @@ async function boot(){
   const T=s=>window.NXUI.T(s), toast=m=>window.NXUI.toast(m), MODELO_GUARDADO=()=>window.NXUI.modelo();
   let LIVE=null;
   const liveEl=()=>{let el=document.getElementById('livebox');if(!el){el=document.createElement('div');el.id='livebox';el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9999;color:#fff;padding:24px;text-align:center';document.body.appendChild(el)}return el};
-  const liveShow=h=>{const el=liveEl();el.innerHTML=h;el.style.display='flex';return el};
+  const liveShow=h=>{const el=liveEl();el.innerHTML=h;el.style.display='flex';el.style.padding='24px';return el};
   const liveHide=()=>{liveEl().style.display='none'};
   const pcmB64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
   const cerrarLive=(mensaje,suscribir)=>{const L=LIVE;LIVE=null;if(!L)return;clearInterval(L.tick);clearTimeout(L.corte);clearTimeout(L.limite);try{L.ws.close()}catch(e){}try{L.proc&&L.proc.disconnect()}catch(e){}try{L.stream&&L.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{L.ctx&&L.ctx.close()}catch(e){}try{L.play&&L.play.close()}catch(e){}if(mensaje)liveShow('<p>'+mensaje+'</p>'+(suscribir?'<p class="muted">'+T('Suscríbete a un plan de pago para seguir hablando.')+'</p>':'')+'<button id="livecl" class="btn primary">'+T('Cerrar')+'</button>').querySelector('#livecl').onclick=liveHide;else liveHide()};
+  const SVG_LIVE='width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  const ICONO_MIC='<svg '+SVG_LIVE+'><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  const ICONO_SAL='<svg '+SVG_LIVE+'><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  const ICONO_X='<svg '+SVG_LIVE+'><path d="M18 6L6 18M6 6l12 12"/></svg>';
+  const botonLlamada=(id,txt,icono,fondo,color)=>'<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><button id="'+id+'" aria-label="'+txt+'" style="width:56px;height:56px;border-radius:50%;border:none;background:'+fondo+';color:'+color+';display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">'+icono+'</button><span style="font-size:12px;color:rgba(255,255,255,.75)">'+txt+'</span></div>';
+  const llamadaHTML=()=>'<div id="lcall" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 16px 22px;box-sizing:border-box;background:#0b0b0d;color:#fff">'
+    +'<div style="position:relative;width:240px;height:240px;margin-top:36px;display:flex;align-items:center;justify-content:center">'
+    +'<div id="lhalo" style="position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(circle,rgba(56,138,221,.55) 0%,rgba(56,138,221,.18) 45%,rgba(56,138,221,0) 70%);filter:blur(10px);opacity:.8"></div>'
+    +'<div id="lorb" style="width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fc3f5 0%,#378add 45%,#185fa5 100%);box-shadow:0 0 60px rgba(55,138,221,.6);transform:scale(1);transition:transform .08s linear"></div>'
+    +'</div>'
+    +'<div style="text-align:center"><div id="lestado" style="font-size:15px;color:rgba(255,255,255,.8)">'+T('Conectando…')+'</div><div id="ltiempo" style="font-size:13px;color:rgba(255,255,255,.6);margin-top:4px"></div></div>'
+    +'<div style="display:flex;flex-direction:column;align-items:center;gap:20px;width:100%">'
+    +'<div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:6px 14px"><span style="width:8px;height:8px;border-radius:50%;background:#e24b4a"></span><span style="font-size:13px;font-weight:500;letter-spacing:.5px">LIVE</span></div>'
+    +'<div style="display:flex;align-items:flex-start;justify-content:center;gap:28px;width:100%">'
+    +botonLlamada('lmic',T('Silenciar'),ICONO_MIC,'rgba(255,255,255,.14)','#fff')
+    +botonLlamada('lsal',T('Sonido'),ICONO_SAL,'rgba(255,255,255,.14)','#fff')
+    +botonLlamada('lcol',T('Colgar'),ICONO_X,'#e24b4a','#fff')
+    +'</div></div></div>';
+  const enlazarLlamada=L=>{
+    const mic=document.getElementById('lmic'),sal=document.getElementById('lsal'),col=document.getElementById('lcol');
+    if(!mic||!sal||!col)return;
+    mic.onclick=()=>{L.silencio=!L.silencio;if(L.stream)L.stream.getAudioTracks().forEach(t=>t.enabled=!L.silencio);mic.style.background=L.silencio?'#ffffff':'rgba(255,255,255,.14)';mic.style.color=L.silencio?'#0b0b0d':'#ffffff'};
+    sal.onclick=()=>{L.sonido=!L.sonido;if(L.salida)L.salida.gain.value=L.sonido?1:0;sal.style.background=L.sonido?'rgba(255,255,255,.14)':'#ffffff';sal.style.color=L.sonido?'#ffffff':'#0b0b0d'};
+    col.onclick=()=>cerrarLive();
+  };
+  const nivelDe=(an,buf)=>{if(!an)return 0;an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}return Math.sqrt(s/buf.length)};
+  const animarLlamada=L=>{
+    const buf=new Uint8Array(512);let suave=0;
+    const paso=()=>{
+      if(LIVE!==L)return;
+      const voz=Math.min(1,nivelDe(L.anMic,buf)*4);
+      const ia=Math.min(1,nivelDe(L.anSal,buf)*4);
+      const n=Math.max(voz,ia);
+      suave+=(n-suave)*0.2;
+      const o=document.getElementById('lorb'),h=document.getElementById('lhalo'),e=document.getElementById('lestado');
+      if(o)o.style.transform='scale('+(1+suave*0.25).toFixed(3)+')';
+      if(h)h.style.opacity=(0.6+suave*0.4).toFixed(3);
+      if(e)e.textContent=L.silencio?T('Micrófono apagado'):ia>0.08?T('Hablando…'):T('Escuchando…');
+      requestAnimationFrame(paso);
+    };
+    paso();
+  };
   async function startLive(){
     if(LIVE)return;
     if(!auth.currentUser){toast(T('Inicia sesión para llamar.'));return}
@@ -1634,13 +1676,14 @@ async function boot(){
     L.limite=setTimeout(()=>{if(LIVE===L&&!L.listo){console.warn('live: sin setupComplete en 15 s');cerrarLive(T('No se pudo conectar con Gemini. Revisa tu conexión e inténtalo otra vez.'))}},15000);
     L.ctx=new (window.AudioContext||window.webkitAudioContext)();
     L.play=new (window.AudioContext||window.webkitAudioContext)();
+    L.salida=L.play.createGain();L.salida.connect(L.play.destination);L.anSal=L.play.createAnalyser();L.salida.connect(L.anSal);L.silencio=false;L.sonido=true;
     // En Android el audio puede quedar en pausa después de esperar: hay que reanudarlo explícitamente
     await Promise.all([L.ctx.resume(),L.play.resume()]).catch(()=>{});
     const ratio=L.ctx.sampleRate/16000;
     const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(data.token));
     L.ws=ws;
-    const pintar=()=>{const seg=L.segundos||0;const resta=seg?Math.max(0,seg-Math.floor((Date.now()-L.t0)/1000)):0;liveShow('<p><b>'+T('En llamada con Nepsus AI')+'</b></p>'+(seg?'<p class="muted">'+T('Tiempo restante')+': '+resta+' s</p>':'')+'<button id="livecolgar" class="btn primary">'+T('Colgar')+'</button>').querySelector('#livecolgar').onclick=()=>cerrarLive();};
-    const reproducir=b64=>{const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const i16=new Int16Array(u8.buffer,0,Math.floor(u8.length/2));const buf=L.play.createBuffer(1,i16.length,24000);const ch=buf.getChannelData(0);for(let i=0;i<i16.length;i++)ch[i]=i16[i]/0x8000;const src=L.play.createBufferSource();src.buffer=buf;src.connect(L.play.destination);const t=Math.max(L.play.currentTime,L.nextT);src.start(t);L.nextT=t+buf.duration;L.queue.push(src);src.onended=()=>{L.queue=L.queue.filter(x=>x!==src)}};
+    const pintar=()=>{const seg=L.segundos||0;const resta=seg?Math.max(0,seg-Math.floor((Date.now()-L.t0)/1000)):0;if(!L.vista){L.vista=true;liveShow(llamadaHTML()).style.padding='0';enlazarLlamada(L)}const t=document.getElementById('ltiempo');if(t)t.textContent=seg?T('Tiempo restante')+': '+resta+' s':''};
+    const reproducir=b64=>{const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const i16=new Int16Array(u8.buffer,0,Math.floor(u8.length/2));const buf=L.play.createBuffer(1,i16.length,24000);const ch=buf.getChannelData(0);for(let i=0;i<i16.length;i++)ch[i]=i16[i]/0x8000;const src=L.play.createBufferSource();src.buffer=buf;src.connect(L.salida);const t=Math.max(L.play.currentTime,L.nextT);src.start(t);L.nextT=t+buf.duration;L.queue.push(src);src.onended=()=>{L.queue=L.queue.filter(x=>x!==src)}};
     const cortar=()=>{L.queue.forEach(x=>{try{x.stop()}catch(e){}});L.queue=[];L.nextT=0};
     ws.onopen=()=>{ws.send(JSON.stringify({setup:{model:'models/'+data.model,generationConfig:{responseModalities:['AUDIO']},sessionResumption:{}}}))};
     ws.onmessage=async e=>{
@@ -1649,9 +1692,10 @@ async function boot(){
         L.listo=true;clearTimeout(L.limite);L.t0=Date.now();L.segundos=data.segundos||0;L.gratis=!!data.gratis;
         const src=L.ctx.createMediaStreamSource(L.stream);L.proc=L.ctx.createScriptProcessor(4096,1,1);
         const mute=L.ctx.createGain();mute.gain.value=0;
+        L.anMic=L.ctx.createAnalyser();src.connect(L.anMic);
         src.connect(L.proc);L.proc.connect(mute);mute.connect(L.ctx.destination);
         L.proc.onaudioprocess=ev=>{if(ws.readyState!==1)return;const f=ev.inputBuffer.getChannelData(0);const n=Math.floor(f.length/ratio);const out=new Int16Array(n);for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,f[Math.floor(i*ratio)]));out[i]=v<0?v*0x8000:v*0x7fff}ws.send(JSON.stringify({realtimeInput:{audio:{mimeType:'audio/pcm;rate=16000',data:pcmB64(out.buffer)}}}))};
-        pintar();L.tick=setInterval(pintar,1000);
+        pintar();animarLlamada(L);L.tick=setInterval(pintar,1000);
         if(L.segundos)L.corte=setTimeout(()=>cerrarLive(T('Se terminó el tiempo de esta llamada.'),true),L.segundos*1000);
         return;
       }
