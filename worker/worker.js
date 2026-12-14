@@ -7,26 +7,23 @@
 const FIREBASE_WEB_KEY = 'AIzaSyApojYRBd-vC934Wec_wjG15G4CNZNfHoo';
 const ORIGIN = 'https://nexus-ai-dyr.pages.dev';
 const OWNER_UID = 'hqZr0uicRpPGuTCoMhFAeKrLzRl2'; // tu cuenta de dueño: sin límite en el servidor
-const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
-// Modelos que el usuario puede escoger en el chat. paid: solo con plan activo.
-const CHAT_MODELS = {
-  'gemini-3.5-flash-lite': { paid: false },
-  'gemini-3.6-flash': { paid: false },
-  'gemini-3.8-flash': { paid: false },
-  'gemini-4-hydrogen': { paid: true },
+// Modelos de texto. Gratis: Flash-Lite y 3.6 Flash. Spark: solo Flash-Lite. Pro y Ultra MAX: todos.
+const MODELOS_TODOS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash']; // respaldo si la app no envía modelo (se filtra por plan)
+// Planes ('basic' = Spark, 'pro', 'ultra' = Ultra MAX). palabras: tope semanal de chat, herramientas y YouTube juntos.
+// llamadaSeg: tiempo máximo por llamada en vivo. semanaSeg: total semanal de llamadas.
+const PLANES = {
+  gratis: { modelos: MODELS, palabras: 24000 },
+  basic:  { modelos: ['gemini-3.5-flash-lite'], palabras: 55000, llamadaSeg: 7 * 60, semanaSeg: 10 * 60 },
+  pro:    { modelos: MODELOS_TODOS, palabras: 122000, llamadaSeg: 10 * 60, semanaSeg: 25 * 60 },
+  ultra:  { modelos: MODELOS_TODOS, palabras: 200000, llamadaSeg: 15 * 60, semanaSeg: 55 * 60 },
 };
-// Live (llamadas). Gratis: un solo minuto de regalo por cuenta. Suscriptores: sin tope de minutos por ahora.
+// Live (llamadas). Gratis: 30 s por llamada y otra cada 48 horas. Dueño: sin tope.
 const LIVE_MODEL = 'gemini-4-live';
-const LIVE_REGALO_SEG = 60;
-const LIVE_TTL_PAGO_SEG = 60 * 30;
+const LIVE_GRATIS_SEG = 30;
+const LIVE_GRATIS_CADA_MS = 48 * 3600 * 1000;
+const LIVE_OWNER_SEG = 30 * 60;
 
-// Cupos en palabras (cuenta tu mensaje y la respuesta)
-const LIM = {
-  chat: { semana: 20000, ventana: 1000 },
-  tool: { semana: 10000, ventana: 500 },
-  yt:   { semana: 5000,  ventana: 250 },
-};
-const TOTAL_SEMANA = 30000;   // chat + herramientas juntos (YouTube aparte)
 const GUEST_SEMANA = 1500;    // invitado: solo chat
 const VENTANA_MS = 5 * 3600 * 1000;
 
@@ -284,7 +281,14 @@ async function rutaPlan(request, env) {
   return json({ plan: activo ? rec.plan : 'free', hasta: activo ? rec.hasta : 0 });
 }
 
+// Plan activo del usuario: 'basic' (Spark), 'pro', 'ultra' (Ultra MAX) o 'gratis'
+async function planDe(env, uid) {
+  const rec = await leerPlan(env, uid);
+  return rec && rec.st === 'activa' && rec.hasta > Date.now() && PLANES[rec.plan] ? rec.plan : 'gratis';
+}
+
 // Token temporal para la llamada en vivo. La clave de Gemini se queda en el servidor.
+// El token vence al tiempo máximo de la llamada. En planes de pago se reserva ese tiempo del total semanal al empezar.
 async function liveToken(request, env) {
   const body = await request.json().catch(() => null);
   const who = body && (await verifyUser(body.idToken));
@@ -292,15 +296,32 @@ async function liveToken(request, env) {
   if (who.anon) return json({ error: 'plan' }, 403);
 
   const owner = who.uid === OWNER_UID;
-  const pagado = owner || (await tienePlanActivo(env, who.uid));
-  const kRegalo = 'live-regalo:' + who.uid;
-  if (!pagado) {
-    if (await env.USAGE.get(kRegalo)) return json({ error: 'regalo' }, 403);
-    await env.USAGE.put(kRegalo, String(Date.now()), { expirationTtl: 60 * 60 * 24 * 365 * 5 });
+  const ahora = Date.now();
+  const planId = owner ? 'ultra' : await planDe(env, who.uid);
+  let duracion;
+  let kSemana = null, usadoSemana = 0;
+
+  if (owner) {
+    duracion = LIVE_OWNER_SEG;
+  } else if (planId === 'gratis') {
+    // Gratis: 30 segundos, y otra llamada solo después de 48 horas
+    const kRegalo = 'live-regalo:' + who.uid;
+    const ultimo = Number(await env.USAGE.get(kRegalo)) || 0;
+    if (ultimo && ahora - ultimo < LIVE_GRATIS_CADA_MS) {
+      return json({ error: 'regalo', reset: ultimo + LIVE_GRATIS_CADA_MS }, 403);
+    }
+    await env.USAGE.put(kRegalo, String(ahora), { expirationTtl: 60 * 60 * 24 * 365 * 5 });
+    duracion = LIVE_GRATIS_SEG;
+  } else {
+    const plan = PLANES[planId];
+    kSemana = 'live-semana:' + who.uid + ':' + weekKey(new Date(ahora));
+    usadoSemana = await num(env, kSemana);
+    if (usadoSemana + plan.llamadaSeg > plan.semanaSeg) {
+      return json({ error: 'live-semana', reset: nextWeekMs(new Date(ahora)) }, 429);
+    }
+    duracion = plan.llamadaSeg;
   }
 
-  const ahora = Date.now();
-  const duracion = pagado ? LIVE_TTL_PAGO_SEG : LIVE_REGALO_SEG;
   const r = await fetch('https://generativelanguage.googleapis.com/v1alpha/auth_tokens', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY },
@@ -316,13 +337,34 @@ async function liveToken(request, env) {
     }),
   });
   if (!r.ok) {
-    if (!pagado) await env.USAGE.delete(kRegalo);
+    if (planId === 'gratis' && !owner) await env.USAGE.delete('live-regalo:' + who.uid);
     const detalle = (await r.text().catch(() => '')).slice(0, 300);
     console.log('live-token google', r.status, detalle);
     return json({ error: 'live', status: r.status, detalle }, 502);
   }
+  if (kSemana) await env.USAGE.put(kSemana, String(usadoSemana + duracion), { expirationTtl: TTL_SEMANA });
   const d = await r.json();
-  return json({ token: d.name, model: LIVE_MODEL, segundos: pagado ? 0 : LIVE_REGALO_SEG });
+  return json({ token: d.name, model: LIVE_MODEL, segundos: owner ? 0 : duracion });
+}
+
+// Uso de la semana: POST /uso { idToken }
+async function rutaUso(request, env) {
+  const body = await request.json().catch(() => null);
+  const who = body && (await verifyUser(body.idToken));
+  if (!who) return json({ error: 'auth' }, 401);
+  const now = new Date();
+  const week = weekKey(now);
+  const reinicia = nextWeekMs(now);
+  const tipos = {};
+  if (who.anon) {
+    tipos.chat = await num(env, 'semana:' + who.uid + ':' + week);
+    return json({ plan: 'invitado', total: tipos.chat, limite: GUEST_SEMANA, reinicia, tipos });
+  }
+  if (who.uid === OWNER_UID) return json({ plan: 'dueno', total: 0, limite: null, reinicia, tipos });
+  const planId = await planDe(env, who.uid);
+  const total = await num(env, 'palabras:' + who.uid + ':' + week);
+  for (const t of ['chat', 'tool', 'yt', 'tiktok']) tipos[t] = await num(env, 'pal-tipo:' + who.uid + ':' + week + ':' + t);
+  return json({ plan: planId, total, limite: PLANES[planId].palabras, reinicia, tipos });
 }
 
 export default {
@@ -338,6 +380,7 @@ export default {
       if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
       return liveToken(request, env);
     }
+    if (path === '/uso' && request.method === 'POST') return rutaUso(request, env);
     if (path === '/plan' && request.method === 'POST') {
       if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
       return rutaPlan(request, env);
@@ -356,7 +399,7 @@ export default {
     if (!contents.length) return json({ error: 'empty' }, 400);
     const lastUser = [...contents].reverse().find(m => m.role === 'user');
     const userText = lastUser ? (lastUser.parts || []).map(p => p.text || '').join(' ') : '';
-    const kind = ['chat', 'tool', 'yt'].includes(body.kind) ? body.kind : 'tool';
+    const kind = ['chat', 'tool', 'yt', 'tiktok'].includes(body.kind) ? body.kind : 'tool';
 
     // Invitados: solo chat, con su propio tope semanal
     if (who.anon && kind !== 'chat') return json({ error: 'plan' }, 403);
@@ -365,33 +408,35 @@ export default {
     const week = weekKey(now);
     const slot = Math.floor(now.getTime() / VENTANA_MS);
     const kTotal = 'semana:' + who.uid + ':' + week;
-    const kKind = kind + ':' + who.uid + ':' + week;
-    const kWin = 'ventana-' + kind + ':' + who.uid + ':' + slot;
+    const kPal = 'palabras:' + who.uid + ':' + week;
+    const kTipo = 'pal-tipo:' + who.uid + ':' + week + ':' + kind;
     const owner = who.uid === OWNER_UID;
+    const planId = owner ? 'ultra' : who.anon ? 'gratis' : await planDe(env, who.uid);
+    const plan = PLANES[planId];
+    // Planes de pago: un solo tope semanal de palabras, sin ventanas de 5 horas
+    const pagado = !owner && !who.anon && !!plan.palabras;
+    const permitidos = owner ? MODELOS_TODOS : plan.modelos;
 
-    let total = 0, kUsed = 0, win = 0;
+    // Un solo tope semanal por plan: chat, herramientas y YouTube juntos. Invitados: tope propio.
+    let total = 0, pal = 0, usoTotal = 0;
     if (!owner) {
-      total = await num(env, kTotal);
-      if (who.anon) {
-        if (total >= GUEST_SEMANA) return json({ error: 'limit', motivo: 'semana', reset: nextWeekMs(now) }, 429);
+      if (pagado) {
+        pal = await num(env, kPal);
+        if (pal >= plan.palabras) return json({ error: 'limit', motivo: 'semana', reset: nextWeekMs(now) }, 429);
       } else {
-        kUsed = await num(env, kKind);
-        win = await num(env, kWin);
-        if (kind !== 'yt' && total >= TOTAL_SEMANA) return json({ error: 'limit', motivo: 'semana', reset: nextWeekMs(now) }, 429);
-        if (kUsed >= LIM[kind].semana) return json({ error: 'limit', motivo: 'semana', reset: nextWeekMs(now) }, 429);
-        if (win >= LIM[kind].ventana) return json({ error: 'limit', motivo: 'ventana', reset: (slot + 1) * VENTANA_MS }, 429);
+        total = await num(env, kTotal);
+        if (total >= GUEST_SEMANA) return json({ error: 'limit', motivo: 'semana', reset: nextWeekMs(now) }, 429);
       }
     }
 
     const payload = { contents };
     if (body.system) payload.systemInstruction = { parts: [{ text: String(body.system).slice(0, 8000) }] };
 
-    // Modelo escogido por el usuario (validado aquí); si no envía uno, se usa el de siempre
-    let elegidos = MODELS;
+    // Modelo escogido por el usuario, validado según su plan; si no envía uno, se usa la lista de respaldo
+    let elegidos = MODELS.filter(m => permitidos.includes(m));
     if (body.model !== undefined && body.model !== null) {
-      const cfg = CHAT_MODELS[body.model];
-      if (!cfg) return json({ error: 'modelo' }, 400);
-      if (cfg.paid && !owner && !(await tienePlanActivo(env, who.uid))) return json({ error: 'plan' }, 403);
+      if (!MODELOS_TODOS.includes(body.model)) return json({ error: 'modelo' }, 400);
+      if (!permitidos.includes(body.model)) return json({ error: 'plan' }, 403);
       elegidos = [body.model];
     }
 
@@ -413,14 +458,15 @@ export default {
     // Cuenta palabras: pedido + respuesta
     if (!owner) {
       const inc = wordsOf(userText) + wordsOf(text);
-      if (who.anon) {
-        await env.USAGE.put(kTotal, String(total + inc), { expirationTtl: TTL_SEMANA });
+      if (pagado) {
+        usoTotal = pal + inc;
+        await env.USAGE.put(kPal, String(usoTotal), { expirationTtl: TTL_SEMANA });
+        await env.USAGE.put(kTipo, String((await num(env, kTipo)) + inc), { expirationTtl: TTL_SEMANA });
       } else {
-        await env.USAGE.put(kKind, String(kUsed + inc), { expirationTtl: TTL_SEMANA });
-        await env.USAGE.put(kWin, String(win + inc), { expirationTtl: 60 * 60 * 6 });
-        if (kind !== 'yt') await env.USAGE.put(kTotal, String(total + inc), { expirationTtl: TTL_SEMANA });
+        await env.USAGE.put(kTotal, String(total + inc), { expirationTtl: TTL_SEMANA });
       }
     }
-    return json({ text, reset: { semana: nextWeekMs(now), ventana: (slot + 1) * VENTANA_MS } });
+    const uso = pagado ? { total: usoTotal, limite: plan.palabras, reinicia: nextWeekMs(now) } : null;
+    return json({ text, reset: { semana: nextWeekMs(now), ventana: (slot + 1) * VENTANA_MS }, uso });
   },
 };
