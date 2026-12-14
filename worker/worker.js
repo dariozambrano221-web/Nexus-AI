@@ -16,7 +16,7 @@ const CHAT_MODELS = {
   'gemini-4-hydrogen': { paid: true },
 };
 // Live (llamadas). Gratis: un solo minuto de regalo por cuenta. Suscriptores: sin tope de minutos por ahora.
-const LIVE_MODEL = 'gemini-3.8-live';
+const LIVE_MODEL = 'gemini-4-live';
 const LIVE_REGALO_SEG = 60;
 const LIVE_TTL_PAGO_SEG = 60 * 30;
 
