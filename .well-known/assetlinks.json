@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.nepsus.ai",
+    "sha256_cert_fingerprints": ["02:6C:02:63:73:DE:93:EE:35:C6:98:70:ED:97:7C:3F:5F:47:DD:64:EB:9D:E0:9C:3A:4E:F1:0A:56:93:84:B9"]
+  }
+}]
