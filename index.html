@@ -1825,6 +1825,7 @@ async function boot(){
     $('#guest').onclick=()=>U.signInAnonymously(auth).catch(fail);
     $('#llang').onchange=e=>{lang=e.target.value;auth.languageCode=lang;try{localStorage.setItem('nx.lang',lang);localStorage.removeItem(KEY)}catch(x){}login()};
   }
+  {const sq0=$('#seo-info');if(sq0)sq0.hidden=true}
   $('#app').innerHTML='<div class="hello login-hello"><img src="logo.jpg" alt="Nepsus AI" style="width:96px;height:96px;border-radius:24px;object-fit:cover"><p>'+t('Cargando…')+'</p></div>';
   await auth.authStateReady();
   U.onAuthStateChanged(auth,u=>{
