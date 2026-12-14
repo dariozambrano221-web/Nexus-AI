@@ -8,3 +8,12 @@ compatibility_date = "2026-12-10"
 [[kv_namespaces]]
 binding = "USAGE"
 id = "11d5a5b9bd5741d3af085fe806952980"
+
+# Registros del Worker activos en cada despliegue (para no perder la configuración del panel).
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+invocation_logs = true
