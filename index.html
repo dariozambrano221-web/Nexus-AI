@@ -24,7 +24,7 @@ input,select,textarea{font:inherit;font-size:16px;width:100%;min-width:0;backgro
 textarea{min-height:80px;resize:vertical}.fld{display:flex;flex-direction:column;gap:4px}.fld>span{font-size:13px;font-weight:600;color:var(--muted)}
 .grid,.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tool{font:inherit;text-align:left;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
-.tool small{color:var(--accent);font-weight:700}.tool.wide{grid-column:1/-1;background:var(--soft)}.tool.cat{grid-column:1/-1}.tool.cat b{font-size:17px}.btn.clipb{font-size:24px;line-height:1;padding:0 14px}.composer form .clipb{width:44px;min-width:44px;height:44px;padding:0;margin:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--bg);box-shadow:none;font-size:24px;line-height:1}.composer form .clipb svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.menu{display:flex;flex-direction:column;align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:210px;box-shadow:0 6px 20px rgba(0,0,0,.12)}.menu button{font:inherit;font-weight:600;background:none;border:0;color:var(--ink);text-align:left;padding:11px 12px;border-radius:10px;cursor:pointer}.menu button:active{background:var(--soft)}
+.tool small{color:var(--accent);font-weight:700}.tool.wide{grid-column:1/-1;background:var(--soft)}.tool.cat{grid-column:1/-1}.tool.cat b{font-size:17px}.btn.clipb{font-size:24px;line-height:1;padding:0 14px}.pp{isolation:isolate;position:relative;z-index:0}.composer form .clipb{width:44px;min-width:44px;height:44px;padding:0;margin:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--bg);box-shadow:none;font-size:24px;line-height:1}.composer form .clipb svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.menu{display:flex;flex-direction:column;align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:210px;box-shadow:0 6px 20px rgba(0,0,0,.12)}.menu button{font:inherit;font-weight:600;background:none;border:0;color:var(--ink);text-align:left;padding:11px 12px;border-radius:10px;cursor:pointer}.menu button:active{background:var(--soft)}
 .hello{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;min-height:50vh;overflow:auto}.chatv .hello{min-height:0}.hello .chips{justify-content:center}
 .app-logo{width:clamp(140px,40vw,220px);height:auto;border-radius:24px;display:block;margin:0 auto}
 .app-intro{width:clamp(200px,70vw,340px);height:auto;aspect-ratio:1/1;object-fit:contain;object-position:50% 50%;border-radius:0;background:#000}
@@ -40,7 +40,7 @@ textarea{min-height:80px;resize:vertical}.fld{display:flex;flex-direction:column
 .vid{display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:8px;overflow-wrap:anywhere}.vid:first-child{border:0;padding:0}a{color:var(--accent);font-weight:600}
 .who{flex-direction:row;align-items:center;overflow-wrap:anywhere}.avatar{width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:22px;flex:none}
 .kv{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px}.kv b{white-space:nowrap}
-#nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));z-index:5}
+#nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));z-index:50}
 #nav button{font:inherit;font-size:10.5px;font-weight:600;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;border-radius:10px;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #nav button[aria-current],#nav button.cur2{background:var(--soft);color:var(--accent)}
 #nav .logo,#nav .dsk,#nav .sbtop,#nav .sbchats{display:none}
@@ -594,7 +594,7 @@ const PLANS=[
  {id:'gratis',name:'Gratis',price:0,lim:{chat:20000,tool:5,yt:2,img:1,chimg:0,chdoc:2,docgen:2}},
  {id:'basic',name:'Spark',price:6.99,year:48.99,desc:'Acceso a NEPSUS AI con chat de texto, herramientas de IA y análisis de YouTube, con límites semanales. Incluye imágenes y documentos con límite mensual.',lim:{chat:60000,tool:30,yt:10,img:20,chimg:30,chdoc:20,docgen:20}},
  {id:'pro',name:'Pro',price:14.99,year:148.99,desc:'Más uso que Basic en chat, herramientas y YouTube, con límites semanales. Más imágenes y documentos por mes.',lim:{chat:150000,tool:100,yt:30,img:80,chimg:100,chdoc:80,docgen:80}},
- {id:'ultra',name:'Ultra',price:19.99,year:199.99,desc:'El plan con más uso de NEPSUS AI, con límites semanales y mensuales para chat, herramientas, YouTube, imágenes y documentos.',lim:{chat:400000,tool:300,yt:80,img:250,chimg:250,chdoc:200,docgen:200}}
+ {id:'ultra',name:'Ultra MAX',price:19.99,year:199.99,desc:'El plan con más uso de NEPSUS AI, con límites semanales y mensuales para chat, herramientas, YouTube, imágenes y documentos.',lim:{chat:400000,tool:300,yt:80,img:250,chimg:250,chdoc:200,docgen:200}}
 ];
 const CHAT_MODELS_UI=[{id:'gemini-3.5-flash-lite',n:'Gemini 3.5 Flash-Lite'},{id:'gemini-3.6-flash',n:'Gemini 3.6 Flash'},{id:'gemini-3.8-flash',n:'Gemini 3.8 Flash'},{id:'gemini-4-hydrogen',n:'Gemini 4 Hydrogen (suscriptores)'}];
 const MODELO_GUARDADO=()=>localStorage.getItem('nx_model')||'gemini-3.5-flash-lite';
@@ -982,7 +982,7 @@ const VIEWS={
   +'<div class="card'+(plan().id==='gratis'?' on':'')+'"><div class="top"><h3>'+T('Plan gratis')+'</h3><b class="price">US$0</b></div><ul>'+featsHTML(PLANS.find(p=>p.id==='gratis'))+'</ul></div>'
   +payCard('basic',T('Plan Spark'),'6.99','76.88')
   +payCard('pro',T('Plan Pro'),'14.99','166.88')
-  +payCard('ultra',T('Plan Ultra'),'19.99','213.89')
+  +payCard('ultra',T('Plan Ultra MAX'),'19.99','213.89')
   +own;
  }
 };
@@ -1563,7 +1563,16 @@ async function boot(){
   }
   let PPSDK=null;
   const loadPP=()=>{if(PPSDK)return PPSDK;if(!CONFIG.paypalClientId)return null;PPSDK=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(CONFIG.paypalClientId)+'&vault=true&intent=subscription&currency=USD';sc.onload=()=>ok(window.paypal);sc.onerror=()=>{PPSDK=null;ko()};document.head.appendChild(sc)});return PPSDK};
-  const montarBoton=(el,planId)=>{window.paypal.Buttons({style:{shape:'rect',label:'subscribe',height:40},createSubscription:(d,a)=>a.subscription.create({plan_id:planId,custom_id:auth.currentUser.uid}),onApprove:()=>{toast(T('Pago recibido. Tu plan se activará en unos segundos.'));[3000,8000,15000].forEach(ms=>setTimeout(syncPlan,ms))},onError:()=>toast(T('No se pudo completar el pago. Intenta otra vez.'))}).render(el)};
+  const montarBoton=(el,planId)=>{
+    el.innerHTML='<p class="muted" style="margin:8px 0 4px">'+T('Paga con tu PayPal')+'</p><div data-f="paypal"></div><p class="muted" style="margin:10px 0 4px">'+T('Paga con tu tarjeta, débito o crédito')+'</p><div data-f="card"></div>';
+    const opciones=[['paypal',window.paypal.FUNDING.PAYPAL,{label:'paypal'}],['card',window.paypal.FUNDING.CARD,{}]];
+    opciones.forEach(([k,fuente,extra])=>{
+      const caja=el.querySelector('[data-f="'+k+'"]');
+      const b=window.paypal.Buttons({fundingSource:fuente,style:Object.assign({shape:'rect',height:40},extra),createSubscription:(d,a)=>a.subscription.create({plan_id:planId,custom_id:auth.currentUser.uid}),onApprove:()=>{toast(T('Pago recibido. Tu plan se activará en unos segundos.'));[3000,8000,15000].forEach(ms=>setTimeout(syncPlan,ms))},onError:()=>toast(T('No se pudo completar el pago. Intenta otra vez.'))});
+      if(b.isEligible&&!b.isEligible()){caja.innerHTML='<p class="muted">'+T('No disponible para tu país.')+'</p>';return}
+      b.render(caja);
+    });
+  };
   window.NXPAYMOUNT=async()=>{
     const cont=[...document.querySelectorAll('[data-pp-plan]')].filter(c=>!c.dataset.done);
     if(!cont.length)return;
