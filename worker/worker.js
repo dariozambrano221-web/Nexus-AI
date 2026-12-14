@@ -308,9 +308,10 @@ async function liveToken(request, env) {
       uses: 1,
       expireTime: new Date(ahora + duracion * 1000).toISOString(),
       newSessionExpireTime: new Date(ahora + 60 * 1000).toISOString(),
-      liveConnectConstraints: {
+      bidiGenerateContentSetup: {
         model: 'models/' + LIVE_MODEL,
-        config: { sessionResumption: {}, responseModalities: ['AUDIO'] },
+        generationConfig: { responseModalities: ['AUDIO'] },
+        sessionResumption: {},
       },
     }),
   });
