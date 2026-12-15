@@ -936,7 +936,7 @@ const VIEWS={
  imagen(){
   if(!IMAGE_ON)return head(T('Crear imagen'))+'<div class="card"><h3>'+T('Por el momento no está disponible')+'</h3><p class="muted">'+T('Muy pronto estará disponible esta herramienta.')+'</p></div>';
   const m=st.img,paid=plan().id!=='gratis';
-  let h=head(T('Crear imagen'))+'<p class="note">'+T('Describe la imagen que quieres crear.')+'</p><form class="card" data-form="image"><label class="fld"><span>'+T('Describe la imagen')+'</span><textarea id="idesc">'+esc(m.desc)+'</textarea></label><label class="fld"><span>'+T('Formato')+'</span><select id="ifmt">'+opts(['Cuadrado','Vertical','Horizontal'],m.fmt)+'</select></label>'+(m.loading?'<p class="muted">'+T('Dibujando…')+'</p>'+stopBtn():left('img')?'<button class="btn primary full" type="submit"'+(st.busy?' disabled':'')+'>'+T('Crear imagen')+'</button>':limitBox())+(m.err?'<p class="err">'+esc(m.err)+'</p>':'')+'</form>';
+  let h=head(T('Crear imagen'))+'<p class="note">'+T('Describe la imagen que quieres crear.')+'</p><form class="card" data-form="image"><label class="fld"><span>'+T('Describe la imagen')+'</span><textarea id="idesc">'+esc(m.desc)+'</textarea></label><label class="fld"><span>'+T('Formato')+'</span><select id="ifmt">'+opts(['Cuadrado','Vertical','Horizontal'],m.fmt)+'</select></label>'+(m.loading?'<p class="muted">'+T('Dibujando…')+'</p>'+stopBtn():left('img')?'<button class="btn primary full" type="submit"'+(st.busy?' disabled':'')+'>'+T('Crear imagen')+'</button>':limitBox())+(m.loading||!left('img')?'':'<button class="btn full" type="button" data-act="imgcf">'+T('Probar con Cloudflare (prueba)')+'</button>')+(m.err?'<p class="err">'+esc(m.err)+'</p>':'')+'</form>';
   if(m.url)h+='<div class="card"><img class="art" alt="'+esc(m.desc)+'" src="'+m.url+'"><a class="btn full" href="'+m.url+'" download="nexus-ai.png">'+T('Descargar imagen')+'</a></div>';
   h+='<div class="card"><h3>'+T('Editar una foto')+'</h3>';
   if(!paid)h+='<p class="muted">'+T('Editar fotos está disponible en los planes de pago.')+'</p><button class="btn sm" data-act="go" data-id="planes">'+T('Ver planes')+'</button>';
@@ -1220,6 +1220,15 @@ async function makeImage(){
   catch(e){m.err=errText(e)}
   m.loading=false;if(st.view==='imagen')render();
 }
+async function makeImageCF(){
+  const m=st.img;m.desc=$('#idesc').value.trim();m.fmt=$('#ifmt').value;
+  if(!m.desc||st.busy)return;
+  m.loading=true;m.err='';m.url='';
+  await aiReady;render();
+  try{m.url=await window.NXH.genImageCF(m.desc)}
+  catch(e){m.err=(e&&e.msg)||errText(e)}
+  m.loading=false;if(st.view==='imagen')render();
+}
 async function savePNG(canvas){if(!DL)return;try{const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));await DL.save({filename:'nexus-ai.png',data:blob})}catch(e){if(!e||e.code!=='declined')toast(T('No se pudo completar. Intenta otra vez.'))}}
 function downloadArt(){const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=st.img.w;c.height=st.img.h;c.getContext('2d').drawImage(i,0,0,c.width,c.height);savePNG(c)};i.onerror=()=>toast(T('No se pudo completar. Intenta otra vez.'));i.src=svgURL(st.img.svg)}
 function draw(){const e=st.ed,c=$('#canvas');if(!e||!c)return;const i=e.img,k=Math.min(1,1600/Math.max(i.width,i.height)),w=i.width*k,h=i.height*k,side=e.r%180!==0;c.width=side?h:w;c.height=side?w:h;const x=c.getContext('2d');x.filter='brightness('+e.b+'%) contrast('+e.c+'%) saturate('+e.s+'%)';x.translate(c.width/2,c.height/2);x.rotate(e.r*Math.PI/180);x.drawImage(i,-w/2,-h/2,w,h)}
@@ -1444,7 +1453,7 @@ async function wipe(){
 }
 /* eventos */
 function armed(el){if(el.dataset.armed)return true;el.dataset.armed='1';el.textContent=T('Toca otra vez para confirmar');return false}
-const ACT={
+const ACT={imgcf:()=>makeImageCF(),
  go:id=>go(id),open:id=>{st.tool=id;go('tool')},cat:id=>{st.cat=id;render()},
  stop:()=>{if(st.busy)st.busy.abort()},
  call:()=>{if(window.NXLIVE)window.NXLIVE.start()},
@@ -1833,6 +1842,7 @@ async function boot(){
       upgrade:()=>U.linkWithPopup(auth.currentUser,new U.GoogleAuthProvider()).then(()=>location.reload()).catch(e=>console.error(e)),
        leave:()=>U.signOut(auth).then(()=>location.reload()),
       genImage:async(prompt)=>{const model=AI.getGenerativeModel(ai,{model:CONFIG.imageModel,generationConfig:{responseModalities:['IMAGE']}});let r;try{r=await model.generateContent(prompt)}catch(err){throw{code:'fail',msg:String(err&&err.message||err).slice(0,300)}};const part=(r.response.inlineDataParts()||[])[0];if(!part)throw{code:'bad',msg:'La respuesta no trajo imagen'};return 'data:'+part.inlineData.mimeType+';base64,'+part.inlineData.data},
+      genImageCF:async(prompt)=>{const user=auth.currentUser;if(!user)throw{msg:'Inicia sesión para probar.'};const idToken=await user.getIdToken();const r=await fetch(CONFIG.server+'/imagen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,prompt})});const d=await r.json().catch(()=>({}));if(!r.ok)throw{msg:'Cloudflare: '+(d.error||'error')+(d.detalle?' - '+d.detalle:'')+' ['+r.status+']'};if(!d.image)throw{msg:'Cloudflare no devolvió imagen'};return 'data:image/png;base64,'+d.image},
       recent:()=>u.isAnonymous||Date.now()-Date.parse(u.metadata.lastSignInTime)<240000,
       logout:async()=>{leaving=true;await new Promise(r=>setTimeout(r,900));await U.signOut(auth);clearLocal();location.reload()},
       deleteAccount:async()=>{leaving=true;try{await U.deleteUser(u)}catch(e){await U.signOut(auth)}clearLocal();location.reload()}
