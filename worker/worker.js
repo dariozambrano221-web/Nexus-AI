@@ -357,6 +357,10 @@ const IMG_MODELOS = {
   klein: { id: '@cf/black-forest-labs/flux-2-klein-4b', max: 1 },    // FLUX.2 klein 4B: mejor calidad
 };
 const IMG_TTL = 60 * 60 * 26;
+// Tope global de Neurons por día para TODAS las imágenes (la cuenta tiene 10,000 gratis compartidos).
+// Costos estimados por imagen (según la tabla de precios de Cloudflare, 1024×1024).
+const IMG_TOPE_NEURONAS = 8000;
+const IMG_COSTO_NEURONAS = { schnell: 20, klein: 105 };
 
 async function rutaImagen(request, env) {
   const body = await request.json().catch(() => null);
@@ -381,6 +385,13 @@ async function rutaImagen(request, env) {
     return json({ error: 'limit', reset: manana, limite: modelo.max, modelo: nombre }, 429);
   }
 
+  const kNeu = 'img-neuronas:' + hoy;
+  const gastadas = await num(env, kNeu);
+  const costo = IMG_COSTO_NEURONAS[nombre];
+  if (gastadas + costo > IMG_TOPE_NEURONAS) {
+    return json({ error: 'tope', limite: IMG_TOPE_NEURONAS }, 429);
+  }
+
   try {
     let r;
     if (nombre === 'klein') {
@@ -395,6 +406,7 @@ async function rutaImagen(request, env) {
     }
     if (!r || !r.image) return json({ error: 'img' }, 502);
     await env.USAGE.put(kDia, String(usadas + 1), { expirationTtl: IMG_TTL });
+    await env.USAGE.put(kNeu, String(gastadas + costo), { expirationTtl: IMG_TTL });
     const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
     await env.USAGE.put('img:' + who.uid + ':' + id, r.image, { metadata: { prompt: prompt.slice(0, 300), ts: Date.now() } });
     await podarImagenes(env, who.uid);
