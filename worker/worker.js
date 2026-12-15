@@ -377,8 +377,8 @@ async function rutaImagen(request, env) {
   }
 
   try {
-    // steps: 4 es el valor más rápido y el que menos Neurons consume
-    const r = await env.AI.run(IMG_MODELO, { prompt, num_steps: 4 });
+    // Solo el texto: el modelo usa 4 pasos por defecto (el más rápido y el que menos Neurons consume)
+    const r = await env.AI.run(IMG_MODELO, { prompt });
     if (!r || !r.image) return json({ error: 'img' }, 502);
     await env.USAGE.put(kDia, String(usadas + 1), { expirationTtl: IMG_TTL });
     return json({ image: r.image, usadas: usadas + 1, limite: IMG_DIA_MAX });
