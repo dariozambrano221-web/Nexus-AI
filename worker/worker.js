@@ -417,7 +417,7 @@ async function rutaImagen(request, env) {
   }
 }
 
-const IMG_MAX_GUARDADAS = 9;
+const IMG_MAX_GUARDADAS = 6;
 async function podarImagenes(env, uid) {
   const { keys } = await env.USAGE.list({ prefix: 'img:' + uid + ':' });
   if (keys.length <= IMG_MAX_GUARDADAS) return;
