@@ -350,10 +350,12 @@ async function liveToken(request, env) {
   return json({ token: d.name, model: LIVE_MODEL, segundos: owner ? 0 : duracion, gratis: planId === 'gratis' });
 }
 
-// ---- Imágenes (Workers AI, FLUX.1 schnell). No lleva clave: se usa el enlace AI.
-// Los 10,000 Neurons diarios son de toda la cuenta, así que cada usuario tiene un tope diario.
-const IMG_MODELO = '@cf/black-forest-labs/flux-1-schnell';
-const IMG_DIA_MAX = 4;
+// ---- Imágenes (Workers AI). No lleva clave: se usa el enlace AI.
+// Los 10,000 Neurons diarios son de toda la cuenta, así que cada modelo tiene su tope diario por usuario.
+const IMG_MODELOS = {
+  schnell: { id: '@cf/black-forest-labs/flux-1-schnell', max: 4 },   // FLUX.1 schnell: el más barato
+  klein: { id: '@cf/black-forest-labs/flux-2-klein-4b', max: 1 },    // FLUX.2 klein 4B: mejor calidad
+};
 const IMG_TTL = 60 * 60 * 26;
 
 async function rutaImagen(request, env) {
@@ -364,34 +366,45 @@ async function rutaImagen(request, env) {
 
   const prompt = String((body && body.prompt) || '').trim().slice(0, 1000);
   if (!prompt) return json({ error: 'prompt' }, 400);
+  const nombre = body.modelo || 'schnell';
+  if (!['schnell', 'klein'].includes(nombre)) return json({ error: 'modelo' }, 400);
+  const modelo = IMG_MODELOS[nombre];
   if (!env.AI) return json({ error: 'binding' }, 500);
 
   const ahora = new Date();
   const hoy = ahora.toISOString().slice(0, 10);
-  const kDia = 'img-dia:' + who.uid + ':' + hoy;
+  const kDia = 'img-dia:' + nombre + ':' + who.uid + ':' + hoy;
   const usadas = await num(env, kDia);
   const esDueno = who.uid === OWNER_UID;
-  if (!esDueno && usadas >= IMG_DIA_MAX) {
+  if (!esDueno && usadas >= modelo.max) {
     const manana = Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), ahora.getUTCDate() + 1);
-    return json({ error: 'limit', reset: manana, limite: IMG_DIA_MAX }, 429);
+    return json({ error: 'limit', reset: manana, limite: modelo.max, modelo: nombre }, 429);
   }
 
   try {
-    // Solo el texto: el modelo usa 4 pasos por defecto (el más rápido y el que menos Neurons consume)
-    const r = await env.AI.run(IMG_MODELO, { prompt });
+    let r;
+    if (nombre === 'klein') {
+      // FLUX.2 klein 4B recibe un formulario multipart y devuelve la imagen en base64
+      const form = new FormData();
+      form.append('prompt', prompt);
+      const fr = new Response(form);
+      r = await env.AI.run(modelo.id, { multipart: { body: fr.body, contentType: fr.headers.get('content-type') } });
+    } else {
+      // FLUX.1 schnell: solo el texto; usa 4 pasos por defecto (el que menos Neurons consume)
+      r = await env.AI.run(modelo.id, { prompt });
+    }
     if (!r || !r.image) return json({ error: 'img' }, 502);
     await env.USAGE.put(kDia, String(usadas + 1), { expirationTtl: IMG_TTL });
     const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
     await env.USAGE.put('img:' + who.uid + ':' + id, r.image, { metadata: { prompt: prompt.slice(0, 300), ts: Date.now() } });
     await podarImagenes(env, who.uid);
-    return json({ image: r.image, id, usadas: usadas + 1, limite: IMG_DIA_MAX });
+    return json({ image: r.image, id, usadas: usadas + 1, limite: modelo.max, modelo: nombre });
   } catch (e) {
     console.log('imagen error', e && e.message);
     return json({ error: 'img', detalle: String((e && e.message) || '').slice(0, 200) }, 502);
   }
 }
 
-// Imágenes guardadas en KV: máximo 9 por usuario (se borran las más viejas)
 const IMG_MAX_GUARDADAS = 9;
 async function podarImagenes(env, uid) {
   const { keys } = await env.USAGE.list({ prefix: 'img:' + uid + ':' });

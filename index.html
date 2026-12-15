@@ -937,7 +937,7 @@ const VIEWS={
   if(!IMAGE_ON)return head(T('Crear imagen'))+'<div class="card"><h3>'+T('Por el momento no está disponible')+'</h3><p class="muted">'+T('Muy pronto estará disponible esta herramienta.')+'</p></div>';
   if(st.imgs===undefined&&!st.imgsLoading){st.imgsLoading=true;loadImgs().then(()=>{st.imgsLoading=false;if(st.view==='imagen')render()})}
   const m=st.img,paid=plan().id!=='gratis';
-  let h=head(T('Crear imagen'))+'<p class="note">'+T('Describe la imagen que quieres crear.')+'</p><form class="card" data-form="image"><label class="fld"><span>'+T('Describe la imagen')+'</span><textarea id="idesc">'+esc(m.desc)+'</textarea></label><p class="muted">'+T('Para mejores resultados, escribe la descripción en inglés.')+'</p><p class="muted">'+T('Las imágenes se crean cuadradas, de 1024 × 1024 píxeles.')+'</p>'+(m.loading?'<p class="muted">'+T('Dibujando…')+'</p>'+stopBtn():left('img')?'<button class="btn primary full" type="submit"'+(st.busy?' disabled':'')+'>'+T('Generar imagen')+'</button>':limitBox())+(m.err?'<p class="err">'+esc(m.err)+'</p>':'')+'</form>';
+  let h=head(T('Crear imagen'))+'<p class="note">'+T('Describe la imagen que quieres crear.')+'</p><form class="card" data-form="image"><label class="fld"><span>'+T('Describe la imagen')+'</span><textarea id="idesc">'+esc(m.desc)+'</textarea></label><label class="fld"><span>'+T('Modelo')+'</span><select id="imodelo"><option value="schnell"'+(m.modelo!=='klein'?' selected':'')+'>'+T('FLUX.1 schnell: rápido, 4 imágenes al día')+'</option><option value="klein"'+(m.modelo==='klein'?' selected':'')+'>'+T('FLUX.2 klein 4B: mejor calidad, 1 imagen al día')+'</option></select></label><p class="muted">'+T('Para mejores resultados, escribe la descripción en inglés.')+'</p><p class="muted">'+T('Las imágenes se crean cuadradas, de 1024 × 1024 píxeles.')+'</p>'+(m.loading?'<p class="muted">'+T('Dibujando…')+'</p>'+stopBtn():left('img')?'<button class="btn primary full" type="submit"'+(st.busy?' disabled':'')+'>'+T('Generar imagen')+'</button>':limitBox())+(m.err?'<p class="err">'+esc(m.err)+'</p>':'')+'</form>';
   if(m.url)h+='<div class="card"><img class="art" data-act="zoom" style="cursor:zoom-in" alt="'+esc(m.desc)+'" src="'+m.url+'"><p class="muted">'+T('Toca la imagen para verla en grande.')+'</p><button class="btn full" type="button" data-act="imgdl">'+T('Descargar imagen')+'</button></div>';
   h+=galeriaHTML()+'<div class="card"><h3>'+T('Editar una foto')+'</h3>';
   if(!paid)h+='<p class="muted">'+T('Editar fotos está disponible en los planes de pago.')+'</p><button class="btn sm" data-act="go" data-id="planes">'+T('Ver planes')+'</button>';
@@ -1232,21 +1232,12 @@ async function runTool(){
 /* imágenes */
 const svgURL=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 function cleanSVG(t){const m=String(t).match(/<svg[\s\S]*<\/svg>/i);if(!m)return'';let s=m[0];if(!/xmlns=/.test(s))s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');const d=new DOMParser().parseFromString(s,'image/svg+xml');return d.querySelector('parsererror')?'':s}
-async function makeImage(){
-  const m=st.img;m.desc=$('#idesc').value.trim();m.fmt=$('#ifmt').value;
-  if(!m.desc||st.busy||!left('img'))return;
-  m.loading=true;m.err='';m.url='';
-  await aiReady;render();
-  try{m.url=await window.NXH.genImage('Crea una imagen en formato '+({Cuadrado:'cuadrado',Vertical:'vertical',Horizontal:'horizontal'}[m.fmt])+' de: '+m.desc);spend('img')}
-  catch(e){m.err=errText(e)}
-  m.loading=false;if(st.view==='imagen')render();
-}
 async function makeImageCF(){
   const m=st.img;m.desc=$('#idesc').value.trim();
   if(!m.desc||st.busy)return;
   m.loading=true;m.err='';m.url='';
   await aiReady;render();
-  try{m.url=(await window.NXH.genImageCF(m.desc)).url;await loadImgs()}
+  try{m.url=(await window.NXH.genImageCF(m.desc,m.modelo||'schnell')).url;await loadImgs()}
   catch(e){m.err=(e&&e.msg)||errText(e)}
   m.loading=false;if(st.view==='imagen')render();
 }
@@ -1549,7 +1540,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='lang'){S.lang=t.value;touch();render()}
   else if(t.id==='modelsel'){localStorage.setItem('nx_model',t.value)}
   else if(t.id==='avfile'){const x=t.files[0];if(x)setAvatar(x);t.value=''}else if(t.id==='file'){const x0=t.files[0];t.value='';if(x0){const nm=x0.name||'';const low=nm.toLowerCase();const isImg=/image/.test(t.accept||'');if(isImg){st.att={blob:x0,name:nm};render()}else if(low.endsWith('.pdf')){st.att={blob:new File([x0],nm,{type:'application/pdf'}),name:nm};render()}else if(low.endsWith('.docx')){const x=new File([x0],nm,{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});st.att={blob:x,name:nm,text:'',loading:true};render();loadScript(MAMMOTH_URL).then(()=>x.arrayBuffer()).then(b=>window.mammoth.extractRawText({arrayBuffer:b})).then(r=>{if(st.att&&st.att.name===nm){st.att.text=r.value;st.att.loading=false}render()}).catch(()=>{if(st.att&&st.att.name===nm)st.att=null;toast(T('No se pudo leer el archivo Word.'));render()})}else if(low.endsWith('.doc')){toast(T('El formato .doc antiguo no es compatible. Guárdalo como .docx o PDF.'))}else{toast(T('Solo se admiten PDF o Word (.docx).'))}}}
-  else if(t.id==='ifmt')st.img.fmt=t.value;else if(t.id==='yto')st.yt.order=t.value;
+  else if(t.id==='imodelo')st.img.modelo=t.value;else if(t.id==='yto')st.yt.order=t.value;
   else if(t.id==='edfile'){const x=t.files[0];if(!x)return;const u=URL.createObjectURL(x),i=new Image();i.onload=()=>{st.ed={img:i,b:100,c:100,s:100,r:0};URL.revokeObjectURL(u);render()};i.onerror=()=>toast(T('No se pudo completar. Intenta otra vez.'));i.src=u}
   else if(t.dataset.f)(st.vals[st.tool]=st.vals[st.tool]||{})[t.dataset.f]=t.value;
 });
@@ -1865,8 +1856,7 @@ async function boot(){
       guest:u.isAnonymous,
       upgrade:()=>U.linkWithPopup(auth.currentUser,new U.GoogleAuthProvider()).then(()=>location.reload()).catch(e=>console.error(e)),
        leave:()=>U.signOut(auth).then(()=>location.reload()),
-      genImage:async(prompt)=>{const model=AI.getGenerativeModel(ai,{model:CONFIG.imageModel,generationConfig:{responseModalities:['IMAGE']}});let r;try{r=await model.generateContent(prompt)}catch(err){throw{code:'fail',msg:String(err&&err.message||err).slice(0,300)}};const part=(r.response.inlineDataParts()||[])[0];if(!part)throw{code:'bad',msg:'La respuesta no trajo imagen'};return 'data:'+part.inlineData.mimeType+';base64,'+part.inlineData.data},
-      genImageCF:async(prompt)=>{const user=auth.currentUser;if(!user)throw{msg:'Inicia sesión para probar.'};const idToken=await user.getIdToken();const r=await fetch(CONFIG.server+'/imagen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,prompt})});const d=await r.json().catch(()=>({}));if(r.status===429)throw{msg:'Llegaste al límite de 4 imágenes por día. Intenta mañana.'};if(!r.ok)throw{msg:'Cloudflare: '+(d.error||'error')+(d.detalle?' - '+d.detalle:'')+' ['+r.status+']'};if(!d.image)throw{msg:'Cloudflare no devolvió imagen'};return {url:'data:image/png;base64,'+d.image,id:d.id}},
+      genImageCF:async(prompt,modelo='schnell')=>{await auth.authStateReady();const user=auth.currentUser;if(!user)throw{msg:'Inicia sesión para probar.'};const idToken=await user.getIdToken();const r=await fetch(CONFIG.server+'/imagen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,prompt,modelo})});const d=await r.json().catch(()=>({}));if(r.status===429)throw{msg:'Llegaste al límite de '+(d.limite||1)+' imagen'+((d.limite||1)===1?'':'es')+' por día con este modelo. Intenta mañana.'};if(!r.ok)throw{msg:'Cloudflare: '+(d.error||'error')+(d.detalle?' - '+d.detalle:'')+' ['+r.status+']'};if(!d.image)throw{msg:'Cloudflare no devolvió imagen'};return {url:'data:image/png;base64,'+d.image,id:d.id}},
       listImgs:async()=>{const u=auth.currentUser;if(!u)return[];const idToken=await u.getIdToken();const r=await fetch(CONFIG.server+'/imagen/lista',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken})});const d=await r.json().catch(()=>({}));return d.items||[]},
       verImg:async(id)=>{const u=auth.currentUser;if(!u)return null;const idToken=await u.getIdToken();const r=await fetch(CONFIG.server+'/imagen/ver',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,id})});const d=await r.json().catch(()=>({}));return d.image?'data:image/png;base64,'+d.image:null},
       delImg:async(id)=>{const u=auth.currentUser;if(!u)return;const idToken=await u.getIdToken();await fetch(CONFIG.server+'/imagen/borrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,id})})},
