@@ -594,7 +594,7 @@ const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slic
 const today=()=>new Date().toLocaleDateString('en-CA');
 const copy=o=>JSON.parse(JSON.stringify(o));
 function md(t){
-  let out='',ul=false;const inl=s=>{let h=esc(s);h=h.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(m,t,u)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>');h=h.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,(m,q,u)=>q+'<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>');h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');h=h.replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g,'$1<em>$2</em>');return h};
+  let out='',ul=false;const inl=s=>{let h=esc(s);h=h.replace(/!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)/g,(m,a,u)=>'<img class="art" data-act="zoomUrl" data-id="'+u+'" style="cursor:zoom-in" alt="'+a+'" src="'+u+'">');h=h.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(m,t,u)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>');h=h.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,(m,q,u)=>q+'<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>');h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');h=h.replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g,'$1<em>$2</em>');return h};
   String(t).replace(/\r/g,'').split('\n').forEach(l=>{
     let m;if(/^\s*[-•*]\s+/.test(l)){if(!ul){out+='<ul>';ul=true}out+='<li>'+inl(l.replace(/^\s*[-•*]\s+/,''))+'</li>';return}
     if(ul){out+='</ul>';ul=false}if(!l.trim())return;
@@ -938,7 +938,7 @@ const VIEWS={
   const m=st.img,paid=plan().id!=='gratis';
   let h=head(T('Crear imagen'))+'<p class="note">'+T('Describe la imagen que quieres crear.')+'</p><form class="card" data-form="image"><label class="fld"><span>'+T('Describe la imagen')+'</span><textarea id="idesc">'+esc(m.desc)+'</textarea></label><p class="muted">'+T('Las imágenes se crean cuadradas, de 1024 × 1024 píxeles.')+'</p>'+(m.loading?'<p class="muted">'+T('Dibujando…')+'</p>'+stopBtn():left('img')?'<button class="btn primary full" type="submit"'+(st.busy?' disabled':'')+'>'+T('Generar imagen')+'</button>':limitBox())+(m.err?'<p class="err">'+esc(m.err)+'</p>':'')+'</form>';
   if(m.url)h+='<div class="card"><img class="art" data-act="zoom" style="cursor:zoom-in" alt="'+esc(m.desc)+'" src="'+m.url+'"><p class="muted">'+T('Toca la imagen para verla en grande.')+'</p><button class="btn full" type="button" data-act="imgdl">'+T('Descargar imagen')+'</button></div>';
-  h+='<div class="card"><h3>'+T('Editar una foto')+'</h3>';
+  h+=galeriaHTML()+'<div class="card"><h3>'+T('Editar una foto')+'</h3>';
   if(!paid)h+='<p class="muted">'+T('Editar fotos está disponible en los planes de pago.')+'</p><button class="btn sm" data-act="go" data-id="planes">'+T('Ver planes')+'</button>';
   else{h+='<label class="fld"><span>'+T('Elegir foto')+'</span><input type="file" id="edfile" accept="image/*"></label>';if(st.ed)h+='<canvas id="canvas" class="art"></canvas>'+[['b','Brillo'],['c','Contraste'],['s','Color']].map(a=>'<label class="fld"><span>'+T(a[1])+'</span><input type="range" min="0" max="200" value="'+st.ed[a[0]]+'" data-ed="'+a[0]+'"></label>').join('')+'<div class="chips"><button class="btn sm" data-act="rotate">'+T('Girar')+'</button>'+(DL?'<button class="btn sm primary" data-act="dl-ed">'+T('Descargar PNG')+'</button>':'')+'</div>'}
   return h+'</div>';
@@ -1052,7 +1052,10 @@ function render0(){
   if(st.view==='chat'){const th=$('#thread');if(th)th.scrollTop=th.scrollHeight}
   if(st.view==='imagen'&&st.ed)draw();
 }
-function go(v){st.view=v;render();window.scrollTo(0,0)}
+function go(v){st.view=v;render();window.scrollTo(0,0);if(v==='imagen')loadImgs().then(()=>{if(st.view==='imagen')render()})}
+async function loadImgs(){try{st.imgs=await window.NXH.listImgs()}catch(e){st.imgs=st.imgs||[]}}
+function galeriaHTML(){const L=st.imgs||[];if(!L.length)return '';return '<div class="card"><h3>'+T('Mis imágenes')+'</h3><p class="muted">'+T('Tus imágenes se guardan aquí. Toca una para verla en grande.')+'</p>'+L.map((it,i)=>'<div style="margin:12px 0"><img class="art" data-act="zoomUrl" data-id="'+esc(it.url)+'" style="cursor:zoom-in" alt="'+esc(it.prompt)+'" src="'+esc(it.url)+'"><p class="muted">'+esc(it.prompt)+'</p><button class="btn full" type="button" data-act="dlUrl" data-id="'+esc(it.url)+'">'+T('Descargar')+'</button><button class="btn sm" type="button" data-act="delImg" data-id="'+i+'" style="margin-top:6px">'+T('Borrar')+'</button></div>').join('')+'</div>'}
+async function borrarImg(i,el){if(!armed(el))return;const it=(st.imgs||[])[+i];if(!it)return;try{await window.NXH.delImg(it);await loadImgs();render()}catch(e){toast(T('No se pudo completar. Intenta otra vez.'))}}
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
 function copyText(t){const x=String(t).replace(/\*\*/g,'');const fb=()=>{const a=document.createElement('textarea');a.value=x;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();if(ok)toast(T('Copiado'))};try{navigator.clipboard.writeText(x).then(()=>toast(T('Copiado')),fb)}catch(e){fb()}}
 
@@ -1165,9 +1168,24 @@ function makeWord(i){const m=typeof i==='object'?i:S.chat[i];if(!m)return;try{co
   const body=D.tipo==='cv'?cvHtml(D,P):docHtml(D,P);
   const html='﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+body+'</body></html>';
   dlBlob(new Blob([html],{type:'application/msword'}),docName(m.content)+'.doc')}catch(e){toast(T('No se pudo crear el documento. Intenta otra vez.'))}}
+const IMG_RE=/\b(imagen|imagenes|imágenes|foto|fotografía|dibuja|dibújame|dibujo|ilustración|ilustra)\b/i;
+function chatImgIntent(t){return IMG_RE.test(t)&&CREA_RE.test(t)&&!docIntent(t,false)}
+async function chatImage(text){
+  if(st.busy||st.sending)return;
+  st.sending=true;S.chat.push({role:'user',content:text},{role:'assistant',content:''});render();
+  const bot=S.chat[S.chat.length-1];
+  try{
+    const url=await window.NXH.genImageCF(text);
+    let link=url;
+    try{const it=await window.NXH.saveImg(url,text);link=it.url;loadImgs()}catch(e){throw{msg:T('No se pudo guardar la imagen. Intenta de nuevo.')}}
+    bot.content='!['+text.slice(0,80).replace(/[\[\]()]/g,'')+']('+link+')';
+  }catch(e){bot.content=(e&&e.msg)||T('No se pudo crear la imagen. Intenta de nuevo.')}
+  st.sending=false;persist();saveChat();render();
+}
 async function sendChat(text){
   if(recOn&&REC)REC.stop();text=text.trim();if((!text&&!st.att)||st.busy||st.sending)return;
   if(st.conn){connSend(text);return}
+  if(!st.att&&chatImgIntent(text)){chatImage(text);return}
   if(!left('chat')||(st.att&&!left(attKind(st.att)))){toast(T('Llegaste al límite de tu plan.'));return}
   if(st.att&&st.att.loading){toast(T('Espera a que termine de leer el archivo.'));return}
   const isDoc=docIntent(text||'',!!st.att);
@@ -1225,12 +1243,12 @@ async function makeImageCF(){
   if(!m.desc||st.busy)return;
   m.loading=true;m.err='';m.url='';
   await aiReady;render();
-  try{m.url=await window.NXH.genImageCF(m.desc)}
+  try{m.url=await window.NXH.genImageCF(m.desc);try{const it=await window.NXH.saveImg(m.url,m.desc);m.url=it.url;await loadImgs()}catch(e){toast(T('No se guardó en Mis imágenes. Descárgala ahora.'))}}
   catch(e){m.err=(e&&e.msg)||errText(e)}
   m.loading=false;if(st.view==='imagen')render();
 }
-function openZoom(){const u=st.img.url;if(!u)return;const o=document.createElement('div');o.setAttribute('style','position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px');o.innerHTML='<img src="'+u+'" alt="" style="max-width:100%;max-height:100%;object-fit:contain"><button type="button" aria-label="Cerrar" style="position:absolute;top:10px;right:12px;font-size:30px;background:none;border:0;color:#fff">×</button>';o.onclick=()=>o.remove();document.body.appendChild(o)}
-async function descargarImagen(){const u=st.img.url;if(!u)return;try{const blob=await(await fetch(u)).blob();if(DL){await DL.save({filename:'nexus-ai.png',data:blob});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nexus-ai.png';document.body.appendChild(a);a.click();a.remove()}catch(e){if(!e||e.code!=='declined')toast(T('No se pudo completar. Intenta otra vez.'))}}
+function openZoom(u){if(!u)return;const o=document.createElement('div');o.setAttribute('style','position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px');o.innerHTML='<img src="'+u+'" alt="" style="max-width:100%;max-height:100%;object-fit:contain"><button type="button" aria-label="Cerrar" style="position:absolute;top:10px;right:12px;font-size:30px;background:none;border:0;color:#fff">×</button>';o.onclick=()=>o.remove();document.body.appendChild(o)}
+async function descargarImagen(u){u=u||st.img.url;if(!u)return;try{const blob=await(await fetch(u)).blob();if(DL){await DL.save({filename:'nexus-ai.png',data:blob});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nexus-ai.png';document.body.appendChild(a);a.click();a.remove()}catch(e){if(!e||e.code!=='declined')toast(T('No se pudo completar. Intenta otra vez.'))}}
 async function savePNG(canvas){if(!DL)return;try{const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));await DL.save({filename:'nexus-ai.png',data:blob})}catch(e){if(!e||e.code!=='declined')toast(T('No se pudo completar. Intenta otra vez.'))}}
 function downloadArt(){const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=st.img.w;c.height=st.img.h;c.getContext('2d').drawImage(i,0,0,c.width,c.height);savePNG(c)};i.onerror=()=>toast(T('No se pudo completar. Intenta otra vez.'));i.src=svgURL(st.img.svg)}
 function draw(){const e=st.ed,c=$('#canvas');if(!e||!c)return;const i=e.img,k=Math.min(1,1600/Math.max(i.width,i.height)),w=i.width*k,h=i.height*k,side=e.r%180!==0;c.width=side?h:w;c.height=side?w:h;const x=c.getContext('2d');x.filter='brightness('+e.b+'%) contrast('+e.c+'%) saturate('+e.s+'%)';x.translate(c.width/2,c.height/2);x.rotate(e.r*Math.PI/180);x.drawImage(i,-w/2,-h/2,w,h)}
@@ -1460,7 +1478,7 @@ const ACT={
  stop:()=>{if(st.busy)st.busy.abort()},
  call:()=>{if(window.NXLIVE)window.NXLIVE.start()},
  suggest:id=>sendChat(T(id)),
- zoom:()=>openZoom(),imgdl:()=>descargarImagen(),
+ zoom:()=>openZoom(st.img.url),zoomUrl:u=>openZoom(u),imgdl:()=>descargarImagen(),dlUrl:u=>descargarImagen(u),delImg:(i,el)=>borrarImg(i,el),
  newchat:()=>{if(st.busy)st.busy.abort();archiveChat();S.chat=[];S.chatName=null;st.cmenu=false;st.docs=false;st.view='chat';S.chatId=String(Date.now());S.chatPin=false;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
   'mic':()=>toggleMic(),
   'rec-cancel':()=>{recCancel=true;st.draft=recOrig;const x=$('#msg');if(x)x.value=recOrig;if(REC&&recOn)REC.stop();recOn=false;render()},
@@ -1597,12 +1615,13 @@ const t=s=>{const r=TXT.find(x=>x[0]===s);return r?r[L.indexOf(lang)]:s};
 const $=s=>document.querySelector(s);
 
 async function boot(){
-  const [A,U,F,AI,C]=await Promise.all(['app','auth','firestore','ai','app-check'].map(n=>import(V+n+'.js')));
+  const [A,U,F,AI,C,ST]=await Promise.all(['app','auth','firestore','ai','app-check','storage'].map(n=>import(V+n+'.js')));
   const app=A.initializeApp(CONFIG.firebase);
   if(CONFIG.appCheckKey)C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(CONFIG.appCheckKey),isTokenAutoRefreshEnabled:true});
   const auth=U.getAuth(app),fs=F.getFirestore(app);
   auth.languageCode=lang;
   const ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});
+   const stor=ST.getStorage(app);
 
   /* IA */
 
@@ -1846,6 +1865,9 @@ async function boot(){
        leave:()=>U.signOut(auth).then(()=>location.reload()),
       genImage:async(prompt)=>{const model=AI.getGenerativeModel(ai,{model:CONFIG.imageModel,generationConfig:{responseModalities:['IMAGE']}});let r;try{r=await model.generateContent(prompt)}catch(err){throw{code:'fail',msg:String(err&&err.message||err).slice(0,300)}};const part=(r.response.inlineDataParts()||[])[0];if(!part)throw{code:'bad',msg:'La respuesta no trajo imagen'};return 'data:'+part.inlineData.mimeType+';base64,'+part.inlineData.data},
       genImageCF:async(prompt)=>{const user=auth.currentUser;if(!user)throw{msg:'Inicia sesión para probar.'};const idToken=await user.getIdToken();const r=await fetch(CONFIG.server+'/imagen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,prompt})});const d=await r.json().catch(()=>({}));if(r.status===429)throw{msg:'Llegaste al límite de 4 imágenes por día. Intenta mañana.'};if(!r.ok)throw{msg:'Cloudflare: '+(d.error||'error')+(d.detalle?' - '+d.detalle:'')+' ['+r.status+']'};if(!d.image)throw{msg:'Cloudflare no devolvió imagen'};return 'data:image/png;base64,'+d.image},
+      saveImg:async(dataUrl,prompt)=>{const u=auth.currentUser;if(!u)throw new Error('sin sesion');const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);const path='users/'+u.uid+'/imagenes/'+id+'.png';const ref=ST.ref(stor,path);const blob=await(await fetch(dataUrl)).blob();await ST.uploadBytes(ref,blob,{contentType:'image/png'});const url=await ST.getDownloadURL(ref);const item={id,path,url,prompt:String(prompt).slice(0,300),ts:Date.now()};await F.setDoc(F.doc(fs,'users',u.uid,'imagenes',id),item);return item},
+      listImgs:async()=>{const u=auth.currentUser;if(!u)return[];const snap=await F.getDocs(F.query(F.collection(fs,'users',u.uid,'imagenes'),F.orderBy('ts','desc'),F.limit(30)));return snap.docs.map(d=>d.data())},
+      delImg:async(it)=>{const u=auth.currentUser;if(!u)return;await ST.deleteObject(ST.ref(stor,it.path)).catch(()=>{});await F.deleteDoc(F.doc(fs,'users',u.uid,'imagenes',it.id))},
       recent:()=>u.isAnonymous||Date.now()-Date.parse(u.metadata.lastSignInTime)<240000,
       logout:async()=>{leaving=true;await new Promise(r=>setTimeout(r,900));await U.signOut(auth);clearLocal();location.reload()},
       deleteAccount:async()=>{leaving=true;try{await U.deleteUser(u)}catch(e){await U.signOut(auth)}clearLocal();location.reload()}
