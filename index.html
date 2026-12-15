@@ -1047,7 +1047,7 @@ const JSPDF_URL='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
 const MAMMOTH_URL='https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';
 const FMT_RE=/\b(pdf|word|docx|documento|documentos|curr[ií]culum|cv|hoja de vida)\b/i;
 const DOCNOUN_RE=/\b(carta|informe|ensayo|reporte)\b/i;
-const CREA_RE=/\b(crea|crear|cr[eé]ame|genera|generar|redacta|redactar|elabora|elaborar|escribe|escr[ií]beme|haz|hazme|hazmelo|prepara|preparar|dame|pasa|env[ií]ame|ayuda|ayúdame|ayudame)\b/i;
+const CREA_RE=/\b(crea|crear|cr[eé]ame|genera|generar|gen[eé]rame|generame|redacta|redactar|elabora|elaborar|escribe|escr[ií]beme|haz|hazme|hazmelo|prepara|preparar|dame|d[aá]melo|d[aá]me|pasa|pas[aá]me|pasame|entrega|entr[eé]game|entregame|entr[eé]gamelo|entregamelo|env[ií]ame|ayuda|ayúdame|ayudame)\b/i;
 function docIntent(t,hasAtt){if(!t)return false;if(FMT_RE.test(t)&&CREA_RE.test(t))return true;if(DOCNOUN_RE.test(t)&&CREA_RE.test(t)&&/\b(crea|crear|cr[eé]ame|genera|generar|redacta|redactar|elabora|elaborar|escribe|escr[ií]beme)\b/i.test(t))return true;return false}
 const ACT_RE=/\b(crea|crear|cr[eé]ame|haz|hazme|genera|generar|redacta|redactar|arregla|arr[eé]glame|corrige|corregir|dame|pasa|quiero|quisiera|necesito|necesitamos|ayúdame|ayudame|ayuda|puedes|podrías|podrias|me\s+(?:das|haces|env[ií]as|preparas)|env[ií]ame|prepara|preparar|elabora|elaborar|escribe|escr[ií]beme|hazmelo|hacer|tengo\s+que|me\s+hace\s+falta)\b/i;
 const LIBS={};
