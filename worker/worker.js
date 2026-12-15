@@ -381,11 +381,51 @@ async function rutaImagen(request, env) {
     const r = await env.AI.run(IMG_MODELO, { prompt });
     if (!r || !r.image) return json({ error: 'img' }, 502);
     await env.USAGE.put(kDia, String(usadas + 1), { expirationTtl: IMG_TTL });
-    return json({ image: r.image, usadas: usadas + 1, limite: IMG_DIA_MAX });
+    const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+    await env.USAGE.put('img:' + who.uid + ':' + id, r.image, { metadata: { prompt: prompt.slice(0, 300), ts: Date.now() } });
+    await podarImagenes(env, who.uid);
+    return json({ image: r.image, id, usadas: usadas + 1, limite: IMG_DIA_MAX });
   } catch (e) {
     console.log('imagen error', e && e.message);
     return json({ error: 'img', detalle: String((e && e.message) || '').slice(0, 200) }, 502);
   }
+}
+
+// Imágenes guardadas en KV: máximo 9 por usuario (se borran las más viejas)
+const IMG_MAX_GUARDADAS = 9;
+async function podarImagenes(env, uid) {
+  const { keys } = await env.USAGE.list({ prefix: 'img:' + uid + ':' });
+  if (keys.length <= IMG_MAX_GUARDADAS) return;
+  keys.sort((a, b) => (b.metadata?.ts || 0) - (a.metadata?.ts || 0));
+  for (const k of keys.slice(IMG_MAX_GUARDADAS)) await env.USAGE.delete(k.name);
+}
+// POST /imagen/lista, /imagen/ver, /imagen/borrar
+async function rutaImagenes(request, env, accion) {
+  const body = await request.json().catch(() => null);
+  const who = body && (await verifyUser(body.idToken));
+  if (!who) return json({ error: 'auth' }, 401);
+  if (who.anon) return json({ error: 'plan' }, 403);
+  const prefijo = 'img:' + who.uid + ':';
+  if (accion === 'lista') {
+    const { keys } = await env.USAGE.list({ prefix: prefijo });
+    const items = keys
+      .map(k => ({ id: k.name.slice(prefijo.length), prompt: k.metadata?.prompt || '', ts: k.metadata?.ts || 0 }))
+      .sort((a, b) => b.ts - a.ts)
+      .slice(0, IMG_MAX_GUARDADAS);
+    return json({ items });
+  }
+  const id = String((body && body.id) || '');
+  if (!/^[a-z0-9]{1,40}$/i.test(id)) return json({ error: 'id' }, 400);
+  if (accion === 'ver') {
+    const image = await env.USAGE.get(prefijo + id);
+    if (!image) return json({ error: 'notfound' }, 404);
+    return json({ image });
+  }
+  if (accion === 'borrar') {
+    await env.USAGE.delete(prefijo + id);
+    return json({ ok: true });
+  }
+  return json({ error: 'ruta' }, 404);
 }
 
 // Uso de la semana: POST /uso { idToken }
@@ -425,6 +465,10 @@ export default {
     if (path === '/imagen' && request.method === 'POST') {
       if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
       return rutaImagen(request, env);
+    }
+    if (path.startsWith('/imagen/') && request.method === 'POST') {
+      if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
+      return rutaImagenes(request, env, path.slice('/imagen/'.length));
     }
     if (path === '/plan' && request.method === 'POST') {
       if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
