@@ -353,7 +353,7 @@ async function liveToken(request, env) {
 // ---- Imágenes (Workers AI, FLUX.1 schnell). No lleva clave: se usa el enlace AI.
 // Los 10,000 Neurons diarios son de toda la cuenta, así que cada usuario tiene un tope diario.
 const IMG_MODELO = '@cf/black-forest-labs/flux-1-schnell';
-const IMG_DIA_MAX = 10;
+const IMG_DIA_MAX = 4;
 const IMG_TTL = 60 * 60 * 26;
 
 async function rutaImagen(request, env) {
