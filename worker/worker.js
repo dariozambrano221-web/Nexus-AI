@@ -2,7 +2,8 @@
 // Verifica la sesión de Firebase, aplica los cupos en KV y llama a Gemini.
 // Secretos en Cloudflare (no van en este archivo): GEMINI_KEY, PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID
 // Enlace KV (binding): USAGE
-// Rutas: POST / (chat), POST /plan (plan del usuario), POST /paypal/webhook (avisos de PayPal), /tiktok/* (TikTok)
+// Rutas: POST / (chat), POST /plan (plan del usuario), POST /imagen (imágenes con Workers AI), POST /paypal/webhook (avisos de PayPal), /tiktok/* (TikTok)
+// Enlace de IA (binding): AI (Workers AI, definido en wrangler.toml). No necesita clave.
 
 const FIREBASE_WEB_KEY = 'AIzaSyApojYRBd-vC934Wec_wjG15G4CNZNfHoo';
 const ORIGIN = 'https://nexus-ai-dyr.pages.dev';
@@ -349,6 +350,44 @@ async function liveToken(request, env) {
   return json({ token: d.name, model: LIVE_MODEL, segundos: owner ? 0 : duracion, gratis: planId === 'gratis' });
 }
 
+// ---- Imágenes (Workers AI, FLUX.1 schnell). No lleva clave: se usa el enlace AI.
+// Los 10,000 Neurons diarios son de toda la cuenta, así que cada usuario tiene un tope diario.
+const IMG_MODELO = '@cf/black-forest-labs/flux-1-schnell';
+const IMG_DIA_MAX = 10;
+const IMG_TTL = 60 * 60 * 26;
+
+async function rutaImagen(request, env) {
+  const body = await request.json().catch(() => null);
+  const who = body && (await verifyUser(body.idToken));
+  if (!who) return json({ error: 'auth' }, 401);
+  if (who.anon) return json({ error: 'plan' }, 403);
+
+  const prompt = String((body && body.prompt) || '').trim().slice(0, 1000);
+  if (!prompt) return json({ error: 'prompt' }, 400);
+  if (!env.AI) return json({ error: 'binding' }, 500);
+
+  const ahora = new Date();
+  const hoy = ahora.toISOString().slice(0, 10);
+  const kDia = 'img-dia:' + who.uid + ':' + hoy;
+  const usadas = await num(env, kDia);
+  const esDueno = who.uid === OWNER_UID;
+  if (!esDueno && usadas >= IMG_DIA_MAX) {
+    const manana = Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), ahora.getUTCDate() + 1);
+    return json({ error: 'limit', reset: manana, limite: IMG_DIA_MAX }, 429);
+  }
+
+  try {
+    // steps: 4 es el valor más rápido y el que menos Neurons consume
+    const r = await env.AI.run(IMG_MODELO, { prompt, num_steps: 4 });
+    if (!r || !r.image) return json({ error: 'img' }, 502);
+    await env.USAGE.put(kDia, String(usadas + 1), { expirationTtl: IMG_TTL });
+    return json({ image: r.image, usadas: usadas + 1, limite: IMG_DIA_MAX });
+  } catch (e) {
+    console.log('imagen error', e && e.message);
+    return json({ error: 'img', detalle: String((e && e.message) || '').slice(0, 200) }, 502);
+  }
+}
+
 // Uso de la semana: POST /uso { idToken }
 async function rutaUso(request, env) {
   const body = await request.json().catch(() => null);
@@ -383,6 +422,10 @@ export default {
       return liveToken(request, env);
     }
     if (path === '/uso' && request.method === 'POST') return rutaUso(request, env);
+    if (path === '/imagen' && request.method === 'POST') {
+      if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
+      return rutaImagen(request, env);
+    }
     if (path === '/plan' && request.method === 'POST') {
       if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
       return rutaPlan(request, env);

@@ -9,6 +9,10 @@ compatibility_date = "2026-12-10"
 binding = "USAGE"
 id = "11d5a5b9bd5741d3af085fe806952980"
 
+# Workers AI (imágenes con FLUX). No lleva clave: el código usa env.AI.
+[ai]
+binding = "AI"
+
 # Registros del Worker activos en cada despliegue (para no perder la configuración del panel).
 [observability]
 enabled = true
