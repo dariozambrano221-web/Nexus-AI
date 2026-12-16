@@ -47,6 +47,14 @@ async function llamarGemini(model, env, payload, kind, stream) {
   await avisar('error-sin-nivel', r2);
   return r2;
 }
+// Si Google responde 503 (alta demanda), se vuelve a intentar el mismo modelo una vez, a los 3 segundos.
+async function llamarConReintento(model, env, payload, kind, stream) {
+  const r = await llamarGemini(model, env, payload, kind, stream);
+  if (r.status !== 503) return r;
+  console.log('reintento-503', model);
+  await new Promise(resolver => setTimeout(resolver, 3000));
+  return llamarGemini(model, env, payload, kind, stream);
+}
 const LIVE_GRATIS_SEG = 30;
 // Conversión de tokens a palabras para los topes (1 palabra ≈ 1,5 tokens; ajustable según los registros)
 const TOKENS_POR_PALABRA = 1.5;
@@ -601,11 +609,11 @@ export default {
       let g = null, status = 0, usado = null;
       const inicio = Date.now();
       for (const model of elegidos) {
-        const r = await llamarGemini(model, env, payload, kind, true);
+        const r = await llamarConReintento(model, env, payload, kind, true);
         status = r.status;
         if (r.ok && r.body) { g = r; usado = model; break; }
       }
-      if (!g) return json({ error: 'gemini', status }, 502);
+      if (!g) return json({ error: status === 503 ? 'saturado' : 'gemini', status }, status === 503 ? 503 : 502);
 
       const enc = new TextEncoder();
       const dec = new TextDecoder();
@@ -657,7 +665,7 @@ export default {
     let status = 0;
     let tokens = 0;
     for (const model of elegidos) {
-      const g = await llamarGemini(model, env, payload, kind, false);
+      const g = await llamarConReintento(model, env, payload, kind, false);
       status = g.status;
       if (!g.ok) continue;
       const gd = await g.json();
@@ -669,7 +677,7 @@ export default {
         break;
       }
     }
-    if (!text) return json({ error: 'gemini', status }, 502);
+    if (!text) return json({ error: status === 503 ? 'saturado' : 'gemini', status }, status === 503 ? 503 : 502);
 
     // Cuenta palabras: pedido + respuesta
     if (!owner) {
