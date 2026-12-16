@@ -1771,9 +1771,31 @@ async function boot(){
     const msgs=typeof input==='string'?[{role:'user',content:input}]:input;
     const contents=msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
     if(!(o.images&&o.images.length)&&auth.currentUser){
+      const streaming=!!(o.onText&&o.kind==='chat');
       let res;
-      try{res=await fetch(CONFIG.server,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({idToken:await auth.currentUser.getIdToken(),system:o.system||'',kind:o.kind||'tool',contents},o.kind==='chat'?{model:MODELO_GUARDADO()}:{})),signal:o.signal})}
+      try{res=await fetch(CONFIG.server,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({idToken:await auth.currentUser.getIdToken(),system:o.system||'',kind:o.kind||'tool',contents,stream:streaming},o.kind==='chat'?{model:MODELO_GUARDADO()}:{})),signal:o.signal})}
       catch(e){throw o.signal&&o.signal.aborted?{code:'cancelled'}:{code:'fail'}}
+      if(streaming&&res.ok&&(res.headers.get('content-type')||'').includes('text/event-stream')){
+        const lector=res.body.getReader();const dec=new TextDecoder();let pend='',text='';
+        try{
+          for(;;){
+            const {done,value}=await lector.read();
+            if(done)break;
+            pend+=dec.decode(value,{stream:true});
+            let i;
+            while((i=pend.indexOf('\n'))>=0){
+              const linea=pend.slice(0,i).trim();pend=pend.slice(i+1);
+              if(!linea.startsWith('data:'))continue;
+              let ev;try{ev=JSON.parse(linea.slice(5))}catch{continue}
+              if(ev.error)throw{code:'fail',msg:'respuesta vacía'};
+              if(ev.t){text+=ev.t;if(o.onText)o.onText({text})}
+              if(ev.fin)window.NXUSO=null;
+            }
+          }
+        }catch(e){if(o.signal&&o.signal.aborted)throw{code:'cancelled'};throw e&&e.code?e:{code:'fail'}}
+        if(!text)throw{code:'fail',msg:'respuesta vacía'};
+        return{text};
+      }
       const data=await res.json().catch(()=>({}));
       window.NXUSO=null;
       if(res.status===429)throw{code:'limit',motivo:data.motivo,reset:data.reset};

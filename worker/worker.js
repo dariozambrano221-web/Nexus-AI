@@ -570,6 +570,64 @@ export default {
       elegidos = [body.model];
     }
 
+    // Respuesta en tiempo real (chat): el texto llega en trozos como eventos SSE.
+    if (body.stream === true) {
+      let g = null, status = 0;
+      for (const model of elegidos) {
+        const r = await fetch(
+          'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':streamGenerateContent?alt=sse',
+          { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body: JSON.stringify(payload) }
+        );
+        status = r.status;
+        if (r.ok && r.body) { g = r; break; }
+      }
+      if (!g) return json({ error: 'gemini', status }, 502);
+
+      const enc = new TextEncoder();
+      const dec = new TextDecoder();
+      const emitir = obj => enc.encode('data: ' + JSON.stringify(obj) + '\n\n');
+      let pendiente = '', texto = '', tokens = 0;
+      const salida = new TransformStream({
+        transform(chunk, ctl) {
+          pendiente += dec.decode(chunk, { stream: true });
+          let i;
+          while ((i = pendiente.indexOf('\n')) >= 0) {
+            const linea = pendiente.slice(0, i).trim();
+            pendiente = pendiente.slice(i + 1);
+            if (!linea.startsWith('data:')) continue;
+            let ev;
+            try { ev = JSON.parse(linea.slice(5)); } catch { continue; }
+            const t = (ev.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+            if (t) { texto += t; ctl.enqueue(emitir({ t })); }
+            if (ev.usageMetadata) {
+              const u = ev.usageMetadata;
+              tokens = (u.promptTokenCount || 0) + (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);
+            }
+          }
+        },
+        async flush(ctl) {
+          if (!texto) { ctl.enqueue(emitir({ error: 'vacio' })); return; }
+          let uso = null;
+          // Cuenta palabras igual que la respuesta normal: pedido + respuesta
+          if (!owner) {
+            const inc = tokens ? Math.ceil(tokens / TOKENS_POR_PALABRA) : wordsOf(userText) + wordsOf(texto);
+            if (pagado) {
+              const nuevo = pal + inc;
+              await env.USAGE.put(kPal, String(nuevo), { expirationTtl: TTL_SEMANA });
+              await env.USAGE.put(kTipo, String((await num(env, kTipo)) + inc), { expirationTtl: TTL_SEMANA });
+              uso = { total: nuevo, limite: plan.palabras, reinicia: nextWeekMs(now) };
+            } else {
+              await env.USAGE.put(kTotal, String(total + inc), { expirationTtl: TTL_SEMANA });
+            }
+          }
+          ctl.enqueue(emitir({ fin: true, uso, reset: { semana: nextWeekMs(now), ventana: (slot + 1) * VENTANA_MS } }));
+        },
+      });
+      return new Response(g.body.pipeThrough(salida), {
+        headers: { ...cors, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' },
+      });
+    }
+
     let text = '';
     let status = 0;
     let tokens = 0;
