@@ -21,6 +21,22 @@ const PLANES = {
 };
 // Live (llamadas). Gratis: 30 s por llamada y otra cada 48 horas. Dueño: sin tope.
 const LIVE_MODEL = 'gemini-4-live';
+// Razonamiento del chat: solo modelos cuyo soporte de nivel "low" está confirmado en la documentación.
+// Si Gemini rechaza el parámetro (400), la petición se reenvía sin él; así el chat nunca se rompe.
+const NIVEL_CHAT = { 'gemini-3.6-flash': 'low', 'gemini-3.8-flash': 'low' };
+async function llamarGemini(model, env, payload, kind, stream) {
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + (stream ? ':streamGenerateContent?alt=sse' : ':generateContent');
+  const cabezas = { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY };
+  const nivel = kind === 'chat' ? NIVEL_CHAT[model] : null;
+  if (nivel) {
+    const r = await fetch(url, {
+      method: 'POST', headers: cabezas,
+      body: JSON.stringify({ ...payload, generationConfig: { thinkingConfig: { thinkingLevel: nivel } } }),
+    });
+    if (r.status !== 400) return r;
+  }
+  return fetch(url, { method: 'POST', headers: cabezas, body: JSON.stringify(payload) });
+}
 const LIVE_GRATIS_SEG = 30;
 // Conversión de tokens a palabras para los topes (1 palabra ≈ 1,5 tokens; ajustable según los registros)
 const TOKENS_POR_PALABRA = 1.5;
@@ -574,10 +590,7 @@ export default {
     if (body.stream === true) {
       let g = null, status = 0;
       for (const model of elegidos) {
-        const r = await fetch(
-          'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':streamGenerateContent?alt=sse',
-          { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body: JSON.stringify(payload) }
-        );
+        const r = await llamarGemini(model, env, payload, kind, true);
         status = r.status;
         if (r.ok && r.body) { g = r; break; }
       }
@@ -632,10 +645,7 @@ export default {
     let status = 0;
     let tokens = 0;
     for (const model of elegidos) {
-      const g = await fetch(
-        'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
-        { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body: JSON.stringify(payload) }
-      );
+      const g = await llamarGemini(model, env, payload, kind, false);
       status = g.status;
       if (!g.ok) continue;
       const gd = await g.json();
