@@ -1189,7 +1189,7 @@ async function chatImage(text){
 async function sendChat(text){
   if(recOn&&REC)REC.stop();text=text.trim();if((!text&&!st.att)||st.busy||st.sending)return;
   if(st.conn){connSend(text);return}
-  if(!st.att&&chatImgIntent(text)){chatImage(text);return}
+  if(!st.att&&chatImgIntent(text)){st.draft='';chatImage(text);return}
   if(!left('chat')||(st.att&&!left(attKind(st.att)))){toast(T('Llegaste al límite de tu plan.'));return}
   if(st.att&&st.att.loading){toast(T('Espera a que termine de leer el archivo.'));return}
   const isDoc=docIntent(text||'',!!st.att);
