@@ -11,8 +11,8 @@ const OWNER_UID = 'hqZr0uicRpPGuTCoMhFAeKrLzRl2'; // tu cuenta de dueño: sin l�
 // Modelos de texto. Gratis: Flash-Lite y 3.6 Flash. Spark: solo Flash-Lite. Pro y Ultra MAX: todos.
 const MODELOS_TODOS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash']; // respaldo si la app no envía modelo (se filtra por plan)
-// Modelos en pausa: solo el dueño puede usarlos. Para reactivarlos, vacía esta lista (y quita el aviso en index.html).
-const MODELOS_EN_PAUSA = ['gemini-3.8-flash', 'gemini-4-hydrogen'];
+// Modelos en pausa (ocultos para todos menos el dueño). Vacía = ninguno en pausa; cada plan usa su lista de modelos.
+const MODELOS_EN_PAUSA = [];
 // Planes ('basic' = Spark, 'pro', 'ultra' = Ultra MAX). palabras: tope semanal de chat, herramientas y YouTube juntos.
 // llamadaSeg: tiempo máximo por llamada en vivo. semanaSeg: total semanal de llamadas.
 const PLANES = {
