@@ -28,14 +28,21 @@ async function llamarGemini(model, env, payload, kind, stream) {
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + (stream ? ':streamGenerateContent?alt=sse' : ':generateContent');
   const cabezas = { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY };
   const nivel = kind === 'chat' ? NIVEL_CHAT[model] : null;
+  // Diagnóstico: deja en los logs el estado y el inicio del error de Gemini (sin datos del usuario)
+  const avisar = async (etiqueta, r) => {
+    if (!r.ok) console.log(etiqueta, model, r.status, (await r.clone().text()).slice(0, 300));
+  };
   if (nivel) {
     const r = await fetch(url, {
       method: 'POST', headers: cabezas,
       body: JSON.stringify({ ...payload, generationConfig: { thinkingConfig: { thinkingLevel: nivel } } }),
     });
-    if (r.status !== 400) return r;
+    if (r.status !== 400) { await avisar('error-con-nivel', r); return r; }
+    console.log('nivel-rechazado', model, (await r.text()).slice(0, 300));
   }
-  return fetch(url, { method: 'POST', headers: cabezas, body: JSON.stringify(payload) });
+  const r2 = await fetch(url, { method: 'POST', headers: cabezas, body: JSON.stringify(payload) });
+  await avisar('error-sin-nivel', r2);
+  return r2;
 }
 const LIVE_GRATIS_SEG = 30;
 // Conversión de tokens a palabras para los topes (1 palabra ≈ 1,5 tokens; ajustable según los registros)
@@ -588,11 +595,12 @@ export default {
 
     // Respuesta en tiempo real (chat): el texto llega en trozos como eventos SSE.
     if (body.stream === true) {
-      let g = null, status = 0;
+      let g = null, status = 0, usado = null;
+      const inicio = Date.now();
       for (const model of elegidos) {
         const r = await llamarGemini(model, env, payload, kind, true);
         status = r.status;
-        if (r.ok && r.body) { g = r; break; }
+        if (r.ok && r.body) { g = r; usado = model; break; }
       }
       if (!g) return json({ error: 'gemini', status }, 502);
 
@@ -611,7 +619,7 @@ export default {
             let ev;
             try { ev = JSON.parse(linea.slice(5)); } catch { continue; }
             const t = (ev.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-            if (t) { texto += t; ctl.enqueue(emitir({ t })); }
+            if (t) { if (!texto) console.log('primer-texto', usado, Date.now() - inicio, 'ms'); texto += t; ctl.enqueue(emitir({ t })); }
             if (ev.usageMetadata) {
               const u = ev.usageMetadata;
               tokens = (u.promptTokenCount || 0) + (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);
@@ -633,6 +641,7 @@ export default {
               await env.USAGE.put(kTotal, String(total + inc), { expirationTtl: TTL_SEMANA });
             }
           }
+          console.log('fin-stream', usado, Date.now() - inicio, 'ms');
           ctl.enqueue(emitir({ fin: true, uso, reset: { semana: nextWeekMs(now), ventana: (slot + 1) * VENTANA_MS } }));
         },
       });
