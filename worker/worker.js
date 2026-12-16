@@ -351,16 +351,33 @@ async function liveToken(request, env) {
 }
 
 // ---- Imágenes (Workers AI). No lleva clave: se usa el enlace AI.
-// Los 10,000 Neurons diarios son de toda la cuenta, así que cada modelo tiene su tope diario por usuario.
+// Los Neurons diarios son de toda la cuenta: hay un tope global (IMG_TOPE_NEURONAS) y un tope por usuario y modelo.
+// Para no gastar listas ni escrituras de KV, cada usuario tiene UNA clave de índice ('imgidx:uid') con:
+// el día, cuántas imágenes usó de cada modelo y la lista de sus últimas imágenes (sin listar KV en cada consulta).
 const IMG_MODELOS = {
   schnell: { id: '@cf/black-forest-labs/flux-1-schnell', max: 4 },   // FLUX.1 schnell: el más barato
   klein: { id: '@cf/black-forest-labs/flux-2-klein-4b', max: 1 },    // FLUX.2 klein 4B: mejor calidad
 };
 const IMG_TTL = 60 * 60 * 26;
-// Tope global de Neurons por día para TODAS las imágenes (la cuenta tiene 10,000 gratis compartidos).
-// Costos estimados por imagen (según la tabla de precios de Cloudflare, 1024×1024).
 const IMG_TOPE_NEURONAS = 8000;
 const IMG_COSTO_NEURONAS = { schnell: 20, klein: 105 };
+const IMG_MAX_GUARDADAS = 6;
+
+// Lee el índice del usuario. La primera vez (usuarios con imágenes de antes) lo construye una sola vez.
+async function leerIndice(env, uid) {
+  const kIdx = 'imgidx:' + uid;
+  const idx = await env.USAGE.get(kIdx, 'json');
+  if (idx) return idx;
+  const prefijo = 'img:' + uid + ':';
+  const { keys } = await env.USAGE.list({ prefix: prefijo });
+  const items = keys
+    .map(k => ({ id: k.name.slice(prefijo.length), prompt: (k.metadata && k.metadata.prompt) || '', ts: (k.metadata && k.metadata.ts) || 0 }))
+    .sort((x, y) => y.ts - x.ts);
+  for (const viejo of items.slice(IMG_MAX_GUARDADAS)) await env.USAGE.delete(prefijo + viejo.id);
+  const nuevo = { dia: '', usadas: {}, items: items.slice(0, IMG_MAX_GUARDADAS) };
+  await env.USAGE.put(kIdx, JSON.stringify(nuevo));
+  return nuevo;
+}
 
 async function rutaImagen(request, env) {
   const body = await request.json().catch(() => null);
@@ -377,8 +394,9 @@ async function rutaImagen(request, env) {
 
   const ahora = new Date();
   const hoy = ahora.toISOString().slice(0, 10);
-  const kDia = 'img-dia:' + nombre + ':' + who.uid + ':' + hoy;
-  const usadas = await num(env, kDia);
+  const idx = await leerIndice(env, who.uid);
+  if (idx.dia !== hoy) { idx.dia = hoy; idx.usadas = {}; }
+  const usadas = (idx.usadas && idx.usadas[nombre]) || 0;
   const esDueno = who.uid === OWNER_UID;
   if (!esDueno && usadas >= modelo.max) {
     const manana = Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), ahora.getUTCDate() + 1);
@@ -405,11 +423,15 @@ async function rutaImagen(request, env) {
       r = await env.AI.run(modelo.id, { prompt });
     }
     if (!r || !r.image) return json({ error: 'img' }, 502);
-    await env.USAGE.put(kDia, String(usadas + 1), { expirationTtl: IMG_TTL });
-    await env.USAGE.put(kNeu, String(gastadas + costo), { expirationTtl: IMG_TTL });
+
     const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
-    await env.USAGE.put('img:' + who.uid + ':' + id, r.image, { metadata: { prompt: prompt.slice(0, 300), ts: Date.now() } });
-    await podarImagenes(env, who.uid);
+    await env.USAGE.put('img:' + who.uid + ':' + id, r.image);
+    idx.usadas = Object.assign({}, idx.usadas, { [nombre]: usadas + 1 });
+    const todas = [{ id, prompt: prompt.slice(0, 300), ts: Date.now() }, ...idx.items];
+    idx.items = todas.slice(0, IMG_MAX_GUARDADAS);
+    await env.USAGE.put('imgidx:' + who.uid, JSON.stringify(idx));
+    await env.USAGE.put(kNeu, String(gastadas + costo), { expirationTtl: IMG_TTL });
+    for (const s of todas.slice(IMG_MAX_GUARDADAS)) await env.USAGE.delete('img:' + who.uid + ':' + s.id);
     return json({ image: r.image, id, usadas: usadas + 1, limite: modelo.max, modelo: nombre });
   } catch (e) {
     console.log('imagen error', e && e.message);
@@ -417,37 +439,28 @@ async function rutaImagen(request, env) {
   }
 }
 
-const IMG_MAX_GUARDADAS = 6;
-async function podarImagenes(env, uid) {
-  const { keys } = await env.USAGE.list({ prefix: 'img:' + uid + ':' });
-  if (keys.length <= IMG_MAX_GUARDADAS) return;
-  keys.sort((a, b) => (b.metadata?.ts || 0) - (a.metadata?.ts || 0));
-  for (const k of keys.slice(IMG_MAX_GUARDADAS)) await env.USAGE.delete(k.name);
-}
 // POST /imagen/lista, /imagen/ver, /imagen/borrar
 async function rutaImagenes(request, env, accion) {
   const body = await request.json().catch(() => null);
   const who = body && (await verifyUser(body.idToken));
   if (!who) return json({ error: 'auth' }, 401);
   if (who.anon) return json({ error: 'plan' }, 403);
-  const prefijo = 'img:' + who.uid + ':';
   if (accion === 'lista') {
-    const { keys } = await env.USAGE.list({ prefix: prefijo });
-    const items = keys
-      .map(k => ({ id: k.name.slice(prefijo.length), prompt: k.metadata?.prompt || '', ts: k.metadata?.ts || 0 }))
-      .sort((a, b) => b.ts - a.ts)
-      .slice(0, IMG_MAX_GUARDADAS);
-    return json({ items });
+    const idx = await leerIndice(env, who.uid);
+    return json({ items: idx.items });
   }
   const id = String((body && body.id) || '');
   if (!/^[a-z0-9]{1,40}$/i.test(id)) return json({ error: 'id' }, 400);
   if (accion === 'ver') {
-    const image = await env.USAGE.get(prefijo + id);
+    const image = await env.USAGE.get('img:' + who.uid + ':' + id);
     if (!image) return json({ error: 'notfound' }, 404);
     return json({ image });
   }
   if (accion === 'borrar') {
-    await env.USAGE.delete(prefijo + id);
+    const idx = await leerIndice(env, who.uid);
+    idx.items = idx.items.filter(i => i.id !== id);
+    await env.USAGE.put('imgidx:' + who.uid, JSON.stringify(idx));
+    await env.USAGE.delete('img:' + who.uid + ':' + id);
     return json({ ok: true });
   }
   return json({ error: 'ruta' }, 404);
