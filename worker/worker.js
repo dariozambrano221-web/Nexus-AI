@@ -11,6 +11,8 @@ const OWNER_UID = 'hqZr0uicRpPGuTCoMhFAeKrLzRl2'; // tu cuenta de dueño: sin l�
 // Modelos de texto. Gratis: Flash-Lite y 3.6 Flash. Spark: solo Flash-Lite. Pro y Ultra MAX: todos.
 const MODELOS_TODOS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash']; // respaldo si la app no envía modelo (se filtra por plan)
+// Modelos en pausa: solo el dueño puede usarlos. Para reactivarlos, vacía esta lista (y quita el aviso en index.html).
+const MODELOS_EN_PAUSA = ['gemini-3.8-flash', 'gemini-4-hydrogen'];
 // Planes ('basic' = Spark, 'pro', 'ultra' = Ultra MAX). palabras: tope semanal de chat, herramientas y YouTube juntos.
 // llamadaSeg: tiempo máximo por llamada en vivo. semanaSeg: total semanal de llamadas.
 const PLANES = {
@@ -21,9 +23,10 @@ const PLANES = {
 };
 // Live (llamadas). Gratis: 30 s por llamada y otra cada 48 horas. Dueño: sin tope.
 const LIVE_MODEL = 'gemini-4-live';
-// Razonamiento del chat: solo modelos cuyo soporte de nivel "low" está confirmado en la documentación.
+// Razonamiento del chat: nivel fijo por modelo (vacío = el nivel normal de cada modelo).
 // Si Gemini rechaza el parámetro (400), la petición se reenvía sin él; así el chat nunca se rompe.
-const NIVEL_CHAT = { 'gemini-3.6-flash': 'low', 'gemini-3.8-flash': 'low' };
+// Sin límite de razonamiento: los modelos piensan con su nivel normal. Para limitarlo de nuevo, agrega aquí el modelo y su nivel.
+const NIVEL_CHAT = {};
 async function llamarGemini(model, env, payload, kind, stream) {
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + (stream ? ':streamGenerateContent?alt=sse' : ':generateContent');
   const cabezas = { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY };
@@ -568,7 +571,7 @@ export default {
     const plan = PLANES[planId];
     // Planes de pago: un solo tope semanal de palabras, sin ventanas de 5 horas
     const pagado = !owner && !who.anon && !!plan.palabras;
-    const permitidos = owner ? MODELOS_TODOS : plan.modelos;
+    const permitidos = owner ? MODELOS_TODOS : plan.modelos.filter(m => !MODELOS_EN_PAUSA.includes(m));
 
     // Un solo tope semanal por plan: chat, herramientas y YouTube juntos. Invitados: tope propio.
     let total = 0, pal = 0, usoTotal = 0;
