@@ -14,7 +14,7 @@ h1,h3,h4{margin:0;line-height:1.15}h1{font:800 26px/1.15 -apple-system,BlinkMacS
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.row2{display:flex;gap:6px}.row2 select{width:auto}
 .brand,.logo{font:800 19px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;letter-spacing:-.02em}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.card.on{border:2px solid var(--accent)}.card ul{margin:0;padding-left:18px}details.card{display:block}details .out{margin:10px 0}summary{cursor:pointer;overflow-wrap:anywhere}
+.card.on{border:2px solid var(--accent)}.billopt{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}.billopt .muted{margin:0}.card ul{margin:0;padding-left:18px}details.card{display:block}details .out{margin:10px 0}summary{cursor:pointer;overflow-wrap:anywhere}
 .btn,.chip{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:42px;cursor:pointer}
 .btn.primary,.chip[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:var(--on);box-shadow:var(--glow)}
 .btn.danger{color:var(--bad);border-color:var(--bad)}.btn.sm{min-height:36px;padding:5px 11px;font-size:13.5px}.btn.full{width:100%}.btn[disabled]{opacity:.5}
@@ -1015,7 +1015,9 @@ const VIEWS={
  },
  planes(){
   const soon=(n,pr,per)=>'<div class="card"><div class="top"><h3>'+n+'</h3><b class="price">US$'+pr+' / '+per+'</b></div><p class="muted">'+T('Próximamente. Aún no está activo, pero muy pronto lo estará.')+'</p></div>';
-  const payCard=(id,n,m,y)=>'<div class="card"><div class="top"><h3>'+n+'</h3><b class="price">US$'+m+' / '+T('mes')+'</b></div><p class="muted">'+T('O anual')+': US$'+y+' / '+T('año')+'</p><div class="pp" data-pp-plan="'+id+'"></div></div>';
+  const payCard=(id,n,m,y)=>'<div class="card"><h3>'+n+'</h3>'
+    +'<div class="billopt"><div class="top"><b>'+T('Plan mensual')+'</b><b class="price">US$'+m+' / '+T('mes')+'</b></div><div class="pp" data-pp-plan="'+id+'" data-pp-cycle="m"></div></div>'
+    +'<div class="billopt"><div class="top"><b>'+T('Plan anual')+'</b><b class="price">US$'+y+' / '+T('año')+'</b></div><p class="muted">'+T('Ahorras')+' US$'+(m*12-y).toFixed(2)+' '+T('al año frente al plan mensual.')+'</p><div class="pp" data-pp-plan="'+id+'" data-pp-cycle="y"></div></div></div>';
   setTimeout(()=>window.NXPAYMOUNT&&window.NXPAYMOUNT(),50);
   const own=OWNER?'<div class="card"><h3>'+T('Probar como dueño')+'</h3>'+PLANS.filter(p=>p.id!=='invitado').map(p=>'<button class="btn full" data-act="testplan" data-id="'+p.id+'">'+T(p.name)+(plan().id===p.id?' ✓':'')+'</button>').join('')+'</div>':'';
   return head(T('Planes'),'perfil')
@@ -1646,7 +1648,7 @@ async function boot(){
   let PPSDK=null;
   const loadPP=()=>{if(PPSDK)return PPSDK;if(!CONFIG.paypalClientId)return null;PPSDK=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(CONFIG.paypalClientId)+'&vault=true&intent=subscription&currency=USD';sc.onload=()=>ok(window.paypal);sc.onerror=()=>{PPSDK=null;ko()};document.head.appendChild(sc)});return PPSDK};
   const montarBoton=(el,planId)=>{
-    el.innerHTML='<p class="muted" style="margin:8px 0 4px">'+T('Paga con tu PayPal')+'</p><div data-f="paypal"></div><p class="muted" style="margin:10px 0 4px">'+T('Paga con tu tarjeta, débito o crédito')+'</p><div data-f="card"></div>';
+    el.innerHTML='<p class="muted" style="margin:4px 0">'+T('Paga con tu PayPal')+'</p><div data-f="paypal"></div><p class="muted" style="margin:8px 0 0">'+T('o paga con tarjeta de débito o crédito')+'</p><div data-f="card"></div>';
     const opciones=[['paypal',window.paypal.FUNDING.PAYPAL,{label:'paypal'}],['card',window.paypal.FUNDING.CARD,{}]];
     opciones.forEach(([k,fuente,extra])=>{
       const caja=el.querySelector('[data-f="'+k+'"]');
@@ -1662,7 +1664,7 @@ async function boot(){
     if(!auth.currentUser){cont.forEach(c=>{c.dataset.done='1';c.innerHTML='<p class="muted">'+T('Inicia sesión para suscribirte.')+'</p>'});return}
     const pp=await loadPP();
     if(!pp)return;
-    cont.forEach(c=>{c.dataset.done='1';const pl=CONFIG.paypalPlans[c.dataset.ppPlan];if(!pl)return;c.innerHTML='<p class="muted">'+T('Mensual')+'</p><div data-m></div><p class="muted">'+T('Anual')+'</p><div data-y></div>';montarBoton(c.querySelector('[data-m]'),pl.m);montarBoton(c.querySelector('[data-y]'),pl.y)});
+    cont.forEach(c=>{c.dataset.done='1';const pl=CONFIG.paypalPlans[c.dataset.ppPlan];if(!pl)return;montarBoton(c,c.dataset.ppCycle==='y'?pl.y:pl.m)});
   };
 
   /* Llamada en vivo (Gemini Live). El navegador recibe solo un token temporal del Worker. */
