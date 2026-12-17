@@ -929,6 +929,7 @@ function avisosChat(){
   const aviso36='<div class="banner aviso-chat" id="aviso36" role="note" style="display:'+(m36?'flex':'none')+'"><span>'+T('Gemini 3.6 puede tardar más o fallar por ahora. Si tienes problemas, cambia a Gemini 3.5.')+'</span></div>';
   return pausa+aviso36+'<p class="ai-note">'+T('Nepsus AI es una IA y puede equivocarse.')+'</p>';
 }
+const FX=[['none','Original'],['bn','Blanco y negro'],['sepia','Sepia'],['vintage','Vintage'],['calido','Cálido'],['frio','Frío'],['vivido','Vívido'],['vineta','Viñeta']];
 const VIEWS={
  chat(){
   let h='<header class="top chead"><span class="hl"><button class="btn sm ham" data-act="togglechats" aria-label="'+T('Chats')+'">'+ICON_MENU+'</button><b class="brand">'+T('Chat Nepsus AI')+'</b></span><span class="hr"><button class="btn sm ico" data-act="docs" aria-label="'+T('Documentos')+'">'+ICON_DOC+'</button><button class="btn sm ico" data-act="newchat" aria-label="'+T('Nuevo chat')+'">'+ICON_NEW+'</button><button class="btn sm ico" data-act="chatmenu" aria-label="'+T('Opciones del chat')+'">'+ICON_DOTS+'</button></span></header>'+(st.cmenu?chatMenu():'')+(st.docs?docsPanel():'');
@@ -939,7 +940,8 @@ const VIEWS={
   return '<div class="chatgrid"><aside class="chatlist'+(st.showList?' open':'')+'">'+chatsPanel()+'</aside><section class="chatmain">'+h+'</section></div>';
  },
  crear(){
-  return head(T('Herramientas'))+'<input id="search" type="search" placeholder="'+T('Busca una herramienta')+'" value="'+esc(st.q)+'"><div class="grid" id="grid">'+(st.q?'':ttCard())+grid()+'</div>';
+  if(st.hub!=='herr')return head(T('Herramientas y editores'))+'<div class="grid"><button class="tool wide" data-act="hub" data-id="herr"><b>'+T('Herramientas')+'</b><span class="muted">'+T('Guiones, ganchos, ideas y más para tus videos.')+'</span></button><button class="tool wide" data-act="go" data-id="editor"><b>'+T('Editor de imagen')+'</b><span class="muted">'+T('Recorta, filtra y ajusta tus fotos.')+'</span></button></div>';
+  return '<button class="back" data-act="hub" data-id="">‹ '+T('Volver')+'</button><h1>'+T('Herramientas')+'</h1><input id="search" type="search" placeholder="'+T('Busca una herramienta')+'" value="'+esc(st.q)+'"><div class="grid" id="grid">'+(st.q?'':ttCard())+grid()+'</div>';
  },
  tool(){
   const t=TOOLS.find(x=>x.id===st.tool);if(!t)return VIEWS.crear();const v=vals(t),r=st.run&&st.run.tool===t.id?st.run:null;
@@ -951,9 +953,21 @@ const VIEWS={
   const m=st.img,paid=plan().id!=='gratis';
   let h=head(T('Crear imagen'))+'<p class="note">'+T('Describe la imagen que quieres crear.')+'</p><form class="card" data-form="image"><label class="fld"><span>'+T('Describe la imagen')+'</span><textarea id="idesc">'+esc(m.desc)+'</textarea></label><label class="fld"><span>'+T('Modelo')+'</span><select id="imodelo"><option value="schnell"'+((m.modelo||IMG_MODELO_GUARDADO())==='schnell'?' selected':'')+'>'+T('FLUX.1 schnell: rápido, 4 imágenes al día')+'</option><option value="klein"'+((m.modelo||IMG_MODELO_GUARDADO())==='klein'?' selected':'')+'>'+T('FLUX.2 klein 4B: mejor calidad, 1 imagen al día')+'</option></select></label><p class="muted">'+T('Para mejores resultados, escribe la descripción en inglés.')+'</p><p class="muted">'+T('Las imágenes se crean cuadradas, de 1024 × 1024 píxeles.')+'</p>'+(m.loading?'<p class="muted">'+T('Dibujando…')+'</p>'+stopBtn():left('img')?'<button class="btn primary full" type="submit"'+(st.busy?' disabled':'')+'>'+T('Generar imagen')+'</button>':limitBox())+(m.err?'<p class="err">'+esc(m.err)+'</p>':'')+'</form>';
   if(m.url)h+='<div class="card"><img class="art" data-act="zoom" style="cursor:zoom-in" alt="'+esc(m.desc)+'" src="'+m.url+'"><p class="muted">'+T('Toca la imagen para verla en grande.')+'</p><button class="btn full" type="button" data-act="imgdl">'+T('Descargar imagen')+'</button></div>';
-  h+=galeriaHTML()+'<div class="card"><h3>'+T('Editar una foto')+'</h3>';
-  if(!paid)h+='<p class="muted">'+T('Editar fotos está disponible en los planes de pago.')+'</p><button class="btn sm" data-act="go" data-id="planes">'+T('Ver planes')+'</button>';
-  else{h+='<label class="fld"><span>'+T('Elegir foto')+'</span><input type="file" id="edfile" accept="image/*"></label>';if(st.ed)h+='<canvas id="canvas" class="art"></canvas>'+[['b','Brillo'],['c','Contraste'],['s','Color']].map(a=>'<label class="fld"><span>'+T(a[1])+'</span><input type="range" min="0" max="200" value="'+st.ed[a[0]]+'" data-ed="'+a[0]+'"></label>').join('')+'<div class="chips"><button class="btn sm" data-act="rotate">'+T('Girar')+'</button>'+(DL?'<button class="btn sm primary" data-act="dl-ed">'+T('Descargar PNG')+'</button>':'')+'</div>'}
+  h+=galeriaHTML()+'<div class="card"><h3>'+T('Editar una foto')+'</h3><p class="muted">'+T('Abre el editor para recortar, filtrar y ajustar tu foto.')+'</p><button class="btn full" data-act="go" data-id="editor">'+T('Abrir editor de imagen')+'</button></div>';
+  return h;
+ },
+ editor(){
+  const paid=plan().id!=='gratis';
+  let h=head(T('Editor de imagen'),'crear');
+  if(!paid)return h+'<div class="card"><p class="muted">'+T('Editar fotos está disponible en los planes de pago.')+'</p><button class="btn sm" data-act="go" data-id="planes">'+T('Ver planes')+'</button></div>';
+  h+='<div class="card"><label class="fld"><span>'+T('Elegir foto')+'</span><input type="file" id="edfile" accept="image/*"></label>';
+  if(st.ed){
+    h+='<canvas id="canvas" class="art"></canvas>';
+    h+='<label class="fld"><span>'+T('Recorte')+'</span><select id="edcrop">'+[['','Sin recortar'],['1:1','Cuadrado 1:1'],['4:5','Publicación 4:5'],['9:16','Vertical 9:16'],['16:9','Horizontal 16:9']].map(a=>'<option value="'+a[0]+'"'+((st.ed.ar||'')===a[0]?' selected':'')+'>'+T(a[1])+'</option>').join('')+'</select></label>';
+    h+=[['b','Brillo'],['c','Contraste'],['s','Color']].map(a=>'<label class="fld"><span>'+T(a[1])+'</span><input type="range" min="0" max="200" value="'+st.ed[a[0]]+'" data-ed="'+a[0]+'"></label>').join('');
+    h+='<p class="muted">'+T('Efectos')+'</p><div class="chips">'+FX.map(f=>'<button class="chip" data-act="fx" data-id="'+f[0]+'" aria-pressed="'+((st.ed.f||'none')===f[0])+'">'+T(f[1])+'</button>').join('')+'</div>';
+    h+='<div class="chips"><button class="btn sm" data-act="rotate">'+T('Girar')+'</button><button class="btn sm" data-act="edreset">'+T('Restablecer')+'</button>'+(DL?'<button class="btn sm primary" data-act="dl-ed">'+T('Descargar PNG')+'</button>':'')+'</div>';
+  }
   return h+'</div>';
  },
  tiktok(){
@@ -1062,12 +1076,12 @@ function render0(){
   $('#nav').hidden=false;
   $('#app').innerHTML=VIEWS[st.view]();
   $('#app').className=st.view==='chat'?'chatv':'';
-  const cur={tool:'crear',historial:'perfil',planes:'perfil'}[st.view]||st.view;
-  $('#nav').innerHTML='<b class="logo">Nepsus AI</b><div class="sbtop"><button class="btn" data-act="newchat">+ '+T('Nuevo chat')+'</button></div>'+[['chat','Chat'],['crear','Herramientas'],['imagen','Imagen'],['youtube','YouTube'],['perfil','Perfil'],['config','Ajustes']].map(n=>'<button data-act="go" data-id="'+n[0]+'"'+(cur===n[0]?' aria-current="page"':'')+'><span aria-hidden="true">'+ICONS[n[0]]+'</span>'+T(n[1])+'</button>').join('');
+  const cur={tool:'crear',editor:'crear',historial:'perfil',planes:'perfil'}[st.view]||st.view;
+  $('#nav').innerHTML='<b class="logo">Nepsus AI</b><div class="sbtop"><button class="btn" data-act="newchat">+ '+T('Nuevo chat')+'</button></div>'+[['chat','Chat'],['crear','Herramientas y editores'],['imagen','Imagen'],['youtube','YouTube'],['perfil','Perfil'],['config','Ajustes']].map(n=>'<button data-act="go" data-id="'+n[0]+'"'+(cur===n[0]?' aria-current="page"':'')+'><span aria-hidden="true">'+ICONS[n[0]]+'</span>'+T(n[1])+'</button>').join('');
   if(st.view==='chat'){const th=$('#thread');if(th)th.scrollTop=th.scrollHeight}
-  if(st.view==='imagen'&&st.ed)draw();
+  if((st.view==='imagen'||st.view==='editor')&&st.ed)draw();
 }
-function go(v){st.view=v;render();window.scrollTo(0,0);if(v==='imagen')loadImgs().then(()=>{if(st.view==='imagen')render()})}
+function go(v){st.view=v;if(v==='crear')st.hub=null;render();window.scrollTo(0,0);if(v==='imagen')loadImgs().then(()=>{if(st.view==='imagen')render()})}
 async function loadImgs(){for(let i=0;i<50&&(!window.NXH||!window.NXH.listImgs);i++)await new Promise(r=>setTimeout(r,300));try{st.imgs=await window.NXH.listImgs()}catch(e){st.imgs=st.imgs||[]}}
 const IMGCACHE=new Map();
 function getImg(id){if(!IMGCACHE.has(id))IMGCACHE.set(id,window.NXH.verImg(id).catch(()=>null));return IMGCACHE.get(id)}
@@ -1259,7 +1273,21 @@ function openZoom(u){if(!u)return;const o=document.createElement('div');o.setAtt
 async function descargarImagen(u){u=u||st.img.url;if(!u)return;const nombre='nexus-ai-'+Date.now()+'.png';try{const blob=await(await fetch(u)).blob();if(DL){await DL.save({filename:nombre,data:blob});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();a.remove()}catch(e){if(!e||e.code!=='declined')toast(T('No se pudo completar. Intenta otra vez.'))}}
 async function savePNG(canvas){if(!DL)return;try{const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));await DL.save({filename:'nexus-ai.png',data:blob})}catch(e){if(!e||e.code!=='declined')toast(T('No se pudo completar. Intenta otra vez.'))}}
 function downloadArt(){const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=st.img.w;c.height=st.img.h;c.getContext('2d').drawImage(i,0,0,c.width,c.height);savePNG(c)};i.onerror=()=>toast(T('No se pudo completar. Intenta otra vez.'));i.src=svgURL(st.img.svg)}
-function draw(){const e=st.ed,c=$('#canvas');if(!e||!c)return;const i=e.img,k=Math.min(1,1600/Math.max(i.width,i.height)),w=i.width*k,h=i.height*k,side=e.r%180!==0;c.width=side?h:w;c.height=side?w:h;const x=c.getContext('2d');x.filter='brightness('+e.b+'%) contrast('+e.c+'%) saturate('+e.s+'%)';x.translate(c.width/2,c.height/2);x.rotate(e.r*Math.PI/180);x.drawImage(i,-w/2,-h/2,w,h)}
+function draw(){
+ const e=st.ed,c=$('#canvas');if(!e||!c)return;
+ const i=e.img,k=Math.min(1,1600/Math.max(i.width,i.height)),w=i.width*k,h=i.height*k,side=e.r%180!==0;
+ const t=document.createElement('canvas');t.width=side?h:w;t.height=side?w:h;
+ const x=t.getContext('2d');
+ const fx={bn:'grayscale(100%)',sepia:'sepia(100%)',vintage:'sepia(40%) contrast(110%) saturate(80%)',calido:'sepia(25%) saturate(120%)',frio:'hue-rotate(-15deg) saturate(110%)',vivido:'saturate(160%) contrast(115%)'}[e.f]||'';
+ x.filter='brightness('+e.b+'%) contrast('+e.c+'%) saturate('+e.s+'%) '+fx;
+ x.translate(t.width/2,t.height/2);x.rotate(e.r*Math.PI/180);x.drawImage(i,-w/2,-h/2,w,h);
+ const ar=e.ar?e.ar.split(':').map(Number):null;
+ let sx=0,sy=0,sw=t.width,sh=t.height;
+ if(ar&&ar.length===2&&ar[0]>0&&ar[1]>0){const want=ar[0]/ar[1];if(t.width/t.height>want){sw=t.height*want;sx=(t.width-sw)/2}else{sh=t.width/want;sy=(t.height-sh)/2}}
+ c.width=Math.round(sw);c.height=Math.round(sh);
+ const o=c.getContext('2d');o.drawImage(t,sx,sy,sw,sh,0,0,c.width,c.height);
+ if(e.f==='vineta'){const g=o.createRadialGradient(c.width/2,c.height/2,Math.min(c.width,c.height)*0.3,c.width/2,c.height/2,Math.max(c.width,c.height)*0.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.6)');o.fillStyle=g;o.fillRect(0,0,c.width,c.height)}
+}
 
 /* YouTube */
 function parseYT(raw){
@@ -1525,6 +1553,9 @@ const ACT={
  ytmode:id=>{if(st.yt.stage)return;Object.assign(st.yt,{mode:id,err:'',text:'',items:[]});render()},
  'dl-img':()=>downloadArt(),'dl-ed':()=>savePNG($('#canvas')),
  rotate:()=>{st.ed.r=(st.ed.r+90)%360;draw()},
+ hub:id=>{st.hub=id||null;render()},
+ fx:id=>{st.ed.f=id;render()},
+ edreset:()=>{Object.assign(st.ed,{b:100,c:100,s:100,f:'none',ar:''});render()},
  testplan:id=>{if(OWNER){S.testPlan=id;touch();render()}},
  interest:id=>{S.interest=S.interest===id?'':id;touch();render()},
  logout:(id,el)=>{if(window.NXH.guest&&!armed(el))return;if(st.busy)st.busy.abort();window.NXH.logout()},
@@ -1555,7 +1586,8 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='modelsel'){localStorage.setItem('nx_model2',t.value);const av=document.getElementById('aviso36');if(av)av.style.display=t.value==='gemini-3.6-flash'?'flex':'none';const as=document.getElementById('avisoSat');if(as)as.style.display=['gemini-3.8-flash','gemini-4-hydrogen'].includes(t.value)?'flex':'none'}
   else if(t.id==='avfile'){const x=t.files[0];if(x)setAvatar(x);t.value=''}else if(t.id==='file'){const x0=t.files[0];t.value='';if(x0){const nm=x0.name||'';const low=nm.toLowerCase();const isImg=/image/.test(t.accept||'');if(isImg){st.att={blob:x0,name:nm};render()}else if(low.endsWith('.pdf')){st.att={blob:new File([x0],nm,{type:'application/pdf'}),name:nm};render()}else if(low.endsWith('.docx')){const x=new File([x0],nm,{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});st.att={blob:x,name:nm,text:'',loading:true};render();loadScript(MAMMOTH_URL).then(()=>x.arrayBuffer()).then(b=>window.mammoth.extractRawText({arrayBuffer:b})).then(r=>{if(st.att&&st.att.name===nm){st.att.text=r.value;st.att.loading=false}render()}).catch(()=>{if(st.att&&st.att.name===nm)st.att=null;toast(T('No se pudo leer el archivo Word.'));render()})}else if(low.endsWith('.doc')){toast(T('El formato .doc antiguo no es compatible. Guárdalo como .docx o PDF.'))}else{toast(T('Solo se admiten PDF o Word (.docx).'))}}}
   else if(t.id==='imodelo'||t.id==='imgsel'){st.img.modelo=t.value;localStorage.setItem('nx_imgmodel',t.value)}else if(t.id==='yto')st.yt.order=t.value;
-  else if(t.id==='edfile'){const x=t.files[0];if(!x)return;const u=URL.createObjectURL(x),i=new Image();i.onload=()=>{st.ed={img:i,b:100,c:100,s:100,r:0};URL.revokeObjectURL(u);render()};i.onerror=()=>toast(T('No se pudo completar. Intenta otra vez.'));i.src=u}
+  else if(t.id==='edcrop'){st.ed.ar=t.value;draw()}
+  else if(t.id==='edfile'){const x=t.files[0];if(!x)return;const u=URL.createObjectURL(x),i=new Image();i.onload=()=>{st.ed={img:i,b:100,c:100,s:100,r:0,f:'none',ar:''};URL.revokeObjectURL(u);render()};i.onerror=()=>toast(T('No se pudo completar. Intenta otra vez.'));i.src=u}
   else if(t.dataset.f)(st.vals[st.tool]=st.vals[st.tool]||{})[t.dataset.f]=t.value;
 });
 
