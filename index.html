@@ -8,7 +8,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 h1,h3,h4{margin:0;line-height:1.15}h1{font:800 26px/1.15 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;letter-spacing:-.02em}h3{font-size:16px}h4{color:var(--accent);margin:12px 0 4px}p{margin:0}
 #app{max-width:720px;margin:0 auto;padding:12px 12px calc(82px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
-#app.chatv{height:100vh;height:100dvh;padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+#app.chatv{height:100vh;height:100dvh;padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 .muted{color:var(--muted);font-size:13.5px}.note{color:var(--muted);font-size:12.5px}.ai-note{margin:6px 0 0;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.35}.banner.aviso-chat{font-size:12px;font-weight:600;padding:6px 10px;margin:0 0 6px;background:#f5c542;color:#1a1200;border-radius:10px}
 .tt-head{display:flex;align-items:center;gap:8px}.tt-thumb{width:100%;max-width:220px;border-radius:12px}.vid-meta{display:flex;flex-direction:column;gap:6px}.err{color:var(--bad);font-weight:600}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.row2{display:flex;gap:6px}.row2 select{width:auto}
@@ -1077,7 +1077,7 @@ function render0(){
   $('#app').innerHTML=VIEWS[st.view]();
   $('#app').className=st.view==='chat'?'chatv':'';
   const cur={tool:'crear',editor:'crear',historial:'config',planes:'config',perfil:'config'}[st.view]||st.view;
-  $('#nav').innerHTML='<b class="logo">Nepsus AI</b><div class="sbtop"><button class="btn" data-act="newchat">+ '+T('Nuevo chat')+'</button></div>'+[['chat','Chat'],['crear','Herramientas<br>y editores'],['imagen','Imagen'],['youtube','YouTube'],['config','Ajustes']].map(n=>'<button data-act="go" data-id="'+n[0]+'"'+(cur===n[0]?' aria-current="page"':'')+'><span aria-hidden="true">'+ICONS[n[0]]+'</span>'+T(n[1])+'</button>').join('');
+  $('#nav').innerHTML='<b class="logo">Nepsus AI</b><div class="sbtop"><button class="btn" data-act="newchat">+ '+T('Nuevo chat')+'</button></div>'+[['chat','Chat'],['crear','Herramientas<br>y editores'],['imagen','Imagen'],['youtube','YouTube'],['config','Ajustes<br>y perfil']].map(n=>'<button data-act="go" data-id="'+n[0]+'"'+(cur===n[0]?' aria-current="page"':'')+'><span aria-hidden="true">'+ICONS[n[0]]+'</span>'+T(n[1])+'</button>').join('');
   if(st.view==='chat'){const th=$('#thread');if(th)th.scrollTop=th.scrollHeight}
   if((st.view==='imagen'||st.view==='editor')&&st.ed)draw();
 }
