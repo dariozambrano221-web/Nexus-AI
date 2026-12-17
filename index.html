@@ -934,7 +934,7 @@ function avisosChat(){
   const aviso36='<div class="banner aviso-chat" id="aviso36" role="note" style="display:'+(m36?'flex':'none')+'"><span>'+T('Gemini 3.6 puede tardar más o fallar por ahora. Si tienes problemas, cambia a Gemini 3.5.')+'</span></div>';
   return pausa+aviso36+'<p class="ai-note">'+T('Nepsus AI es una IA y puede equivocarse.')+'</p>';
 }
-const FX=[['none','Original'],['bn','Blanco y negro'],['sepia','Sepia'],['vintage','Vintage'],['calido','Cálido'],['frio','Frío'],['vivido','Vívido'],['vineta','Viñeta'],['pastel','Pastel'],['cinematico','Cinemático'],['dramatico','Dramático']];
+const FX=[['none','Original'],['bn','Blanco y negro'],['sepia','Sepia'],['vintage','Vintage'],['calido','Cálido'],['frio','Frío'],['vivido','Vívido'],['vineta','Viñeta'],['pastel','Pastel'],['cinematico','Cinemático'],['dramatico','Dramático'],['nordico','Nórdico'],['dorado','Dorado'],['rosa','Rosa'],['retro','Retro 70'],['mate','Mate'],['contraste','Alto contraste'],['negativo','Negativo'],['duotono','Duotono azul']];
 const VIEWS={
  chat(){
   let h='<header class="top chead"><span class="hl"><button class="btn sm ham" data-act="togglechats" aria-label="'+T('Chats')+'">'+ICON_MENU+'</button><b class="brand">'+T('Chat Nepsus AI')+'</b></span><span class="hr"><button class="btn sm ico" data-act="docs" aria-label="'+T('Documentos')+'">'+ICON_DOC+'</button><button class="btn sm ico" data-act="newchat" aria-label="'+T('Nuevo chat')+'">'+ICON_NEW+'</button><button class="btn sm ico" data-act="chatmenu" aria-label="'+T('Opciones del chat')+'">'+ICON_DOTS+'</button></span></header>'+(st.cmenu?chatMenu():'')+(st.docs?docsPanel():'');
@@ -962,9 +962,7 @@ const VIEWS={
   return h;
  },
  editor(){
-  const paid=plan().id!=='gratis';
   let h=head(T('Editor de imagen'),'crear');
-  if(!paid)return h+'<div class="card"><p class="muted">'+T('Editar fotos está disponible en los planes de pago.')+'</p><button class="btn sm" data-act="go" data-id="planes">'+T('Ver planes')+'</button></div>';
   h+='<div class="card edpick"><label class="edbtn" for="edfile">'+T('Elegir foto')+'</label><span class="edname">'+(st.ed&&st.ed.name?esc(st.ed.name):T('Ninguna foto seleccionada'))+'</span><input type="file" id="edfile" accept="image/*" class="edhide">';
   if(st.ed){
     h+='<canvas id="canvas" class="art"></canvas>';
@@ -1276,14 +1274,23 @@ async function makeImageCF(){
 }
 function openZoom(u){if(!u)return;const o=document.createElement('div');o.setAttribute('style','position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:12px');o.innerHTML='<img src="'+u+'" alt="" style="max-width:100%;max-height:100%;object-fit:contain"><button type="button" data-z="x" aria-label="Cerrar" style="position:absolute;top:8px;left:10px;font-size:30px;background:none;border:0;color:#fff;padding:0 8px">×</button><button type="button" data-z="menu" aria-label="Más opciones" style="position:absolute;top:8px;right:10px;font-size:28px;line-height:1;background:none;border:0;color:#fff;padding:0 10px">⋮</button><div data-z="panel" hidden style="position:absolute;top:46px;right:10px;background:#1c1f26;border-radius:12px;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.5)"><button type="button" data-z="dl" style="display:block;width:100%;background:none;border:0;color:#fff;padding:10px 14px;font-size:16px;text-align:left;white-space:nowrap">'+T('Descargar imagen')+'</button></div>';o.addEventListener('click',e=>{const t=e.target.closest('[data-z]');const k=t?t.dataset.z:'';if(k==='menu'){e.stopPropagation();const p=o.querySelector('[data-z="panel"]');p.hidden=!p.hidden;return}if(k==='dl'){e.stopPropagation();descargarImagen(u);o.remove();return}if(k==='x'||k===''){if(k==='')e.stopPropagation();o.remove();return}e.stopPropagation()});document.body.appendChild(o)}
 async function descargarImagen(u){u=u||st.img.url;if(!u)return;const nombre='nexus-ai-'+Date.now()+'.png';try{const blob=await(await fetch(u)).blob();if(DL){await DL.save({filename:nombre,data:blob});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();a.remove()}catch(e){if(!e||e.code!=='declined')toast(T('No se pudo completar. Intenta otra vez.'))}}
-async function savePNG(canvas){if(!DL)return;let blob=null;try{blob=await new Promise(r=>canvas.toBlob(r,'image/png'))}catch(e){}if(!blob){toast(T('No se pudo completar. Intenta otra vez.'));return}const name='nexus-ai.png';try{await DL.save({filename:uniqName(name),data:blob})}catch(e){if(e&&e.code==='declined')return;try{dlBlob(blob,name)}catch(_){toast(T('No se pudo completar. Intenta otra vez.'))}}}
+async function permisoEfecto(){
+ try{
+  const u=auth.currentUser;if(!u){toast(T('Inicia sesión para descargar.'));return false}
+  const idToken=await u.getIdToken();
+  const r=await fetch(CONFIG.server+'/efecto/descarga',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken})});
+  if(r.status===429){toast(T('Llegaste a tus 5 descargas gratis de hoy. Se reinician a medianoche (hora de Nueva York). Con un plan de pago descargas sin límite.'));return false}
+  return true;
+ }catch(e){return true}
+}
+async function savePNG(canvas){if(!DL)return;if(!await permisoEfecto())return;let blob=null;try{blob=await new Promise(r=>canvas.toBlob(r,'image/png'))}catch(e){}if(!blob){toast(T('No se pudo completar. Intenta otra vez.'));return}const name='nexus-ai.png';try{await DL.save({filename:uniqName(name),data:blob})}catch(e){if(e&&e.code==='declined')return;try{dlBlob(blob,name)}catch(_){toast(T('No se pudo completar. Intenta otra vez.'))}}}
 function downloadArt(){const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=st.img.w;c.height=st.img.h;c.getContext('2d').drawImage(i,0,0,c.width,c.height);savePNG(c)};i.onerror=()=>toast(T('No se pudo completar. Intenta otra vez.'));i.src=svgURL(st.img.svg)}
 function draw(){
  const e=st.ed,c=$('#canvas');if(!e||!c)return;
  const i=e.img,k=Math.min(1,1600/Math.max(i.width,i.height)),w=i.width*k,h=i.height*k,side=e.r%180!==0;
  const t=document.createElement('canvas');t.width=side?h:w;t.height=side?w:h;
  const x=t.getContext('2d');
- const fx={bn:'grayscale(100%)',sepia:'sepia(100%)',vintage:'sepia(40%) contrast(110%) saturate(80%)',calido:'sepia(25%) saturate(120%)',frio:'hue-rotate(-15deg) saturate(110%)',vivido:'saturate(160%) contrast(115%)',pastel:'brightness(108%) saturate(80%) contrast(90%)',cinematico:'sepia(20%) saturate(130%) hue-rotate(-10deg) contrast(115%)',dramatico:'contrast(150%) saturate(85%) brightness(92%)'}[e.f]||'';
+ const fx={bn:'grayscale(100%)',sepia:'sepia(100%)',vintage:'sepia(40%) contrast(110%) saturate(80%)',calido:'sepia(25%) saturate(120%)',frio:'hue-rotate(-15deg) saturate(110%)',vivido:'saturate(160%) contrast(115%)',pastel:'brightness(108%) saturate(80%) contrast(90%)',cinematico:'sepia(20%) saturate(130%) hue-rotate(-10deg) contrast(115%)',dramatico:'contrast(150%) saturate(85%) brightness(92%)',nordico:'saturate(60%) contrast(105%) hue-rotate(-20deg) brightness(104%)',dorado:'sepia(30%) saturate(140%) brightness(108%) hue-rotate(-5deg)',rosa:'sepia(20%) hue-rotate(300deg) saturate(130%) brightness(106%)',retro:'sepia(35%) saturate(150%) hue-rotate(-15deg) contrast(105%)',mate:'contrast(92%) brightness(110%) saturate(90%)',contraste:'contrast(180%) saturate(110%)',negativo:'invert(100%)',duotono:'grayscale(100%) contrast(110%)'}[e.f]||'';
  x.filter='brightness('+e.b+'%) contrast('+e.c+'%) saturate('+e.s+'%) '+fx;
  x.translate(t.width/2,t.height/2);x.rotate(e.r*Math.PI/180);x.drawImage(i,-w/2,-h/2,w,h);
  const ar=e.ar?e.ar.split(':').map(Number):null;
@@ -1292,6 +1299,7 @@ function draw(){
  c.width=Math.round(sw);c.height=Math.round(sh);
  const o=c.getContext('2d');o.drawImage(t,sx,sy,sw,sh,0,0,c.width,c.height);
  if(e.f==='vineta'){const g=o.createRadialGradient(c.width/2,c.height/2,Math.min(c.width,c.height)*0.3,c.width/2,c.height/2,Math.max(c.width,c.height)*0.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.6)');o.fillStyle=g;o.fillRect(0,0,c.width,c.height)}
+ if(e.f==='duotono'){o.globalCompositeOperation='multiply';o.fillStyle='rgb(40,90,200)';o.fillRect(0,0,c.width,c.height);o.globalCompositeOperation='source-over'}
 }
 
 /* YouTube */

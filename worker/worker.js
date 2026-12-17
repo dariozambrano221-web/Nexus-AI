@@ -413,6 +413,26 @@ async function leerIndice(env, uid) {
   return nuevo;
 }
 
+// Descargas PNG del editor: gratis 5 al día; el día se cuenta en hora de Nueva York
+const EFX_GRATIS_DIA = 5;
+function diaNuevaYork(d) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+async function rutaEfecto(request, env) {
+  const body = await request.json().catch(() => null);
+  const who = body && (await verifyUser(body.idToken));
+  if (!who) return json({ error: 'auth' }, 401);
+  if (who.anon) return json({ error: 'plan' }, 403);
+  if (who.uid === OWNER_UID) return json({ ok: true, ilimitado: true });
+  if ((await planDe(env, who.uid)) !== 'gratis') return json({ ok: true, ilimitado: true });
+  const dia = diaNuevaYork(new Date());
+  const clave = 'efx:' + who.uid + ':' + dia;
+  const usadas = Number(await env.USAGE.get(clave)) || 0;
+  if (usadas >= EFX_GRATIS_DIA) return json({ error: 'limit', limite: EFX_GRATIS_DIA }, 429);
+  await env.USAGE.put(clave, String(usadas + 1), { expirationTtl: 60 * 60 * 72 });
+  return json({ ok: true, usadas: usadas + 1, limite: EFX_GRATIS_DIA });
+}
+
 async function rutaImagen(request, env) {
   const body = await request.json().catch(() => null);
   const who = body && (await verifyUser(body.idToken));
@@ -537,6 +557,10 @@ export default {
     if (path === '/imagen' && request.method === 'POST') {
       if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
       return rutaImagen(request, env);
+    }
+    if (path === '/efecto/descarga' && request.method === 'POST') {
+      if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
+      return rutaEfecto(request, env);
     }
     if (path.startsWith('/imagen/') && request.method === 'POST') {
       if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
