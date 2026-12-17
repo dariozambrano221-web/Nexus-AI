@@ -70,6 +70,10 @@ textarea{min-height:80px;resize:vertical}.fld{display:flex;flex-direction:column
 #nav button.sact:hover{opacity:1;color:var(--ink)}
 #nav .srow .stitle{cursor:pointer}
 #nav .srow.cur .stitle{font-weight:700}.conn .vid span{font-size:13px}
+.edpick{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative}
+.edbtn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 18px;border-radius:12px;background:var(--grad);color:var(--on);font-weight:700;cursor:pointer;border:1px solid var(--line);box-shadow:var(--glow)}
+.edname{flex:1;min-width:0;font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.edhide{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 
 
 .brand::before,.logo::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-right:8px;box-shadow:0 0 10px var(--accent)}.card,.tool{border-radius:18px}.msg.me{background:var(--soft);border:1px solid var(--line)}input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
@@ -930,7 +934,7 @@ function avisosChat(){
   const aviso36='<div class="banner aviso-chat" id="aviso36" role="note" style="display:'+(m36?'flex':'none')+'"><span>'+T('Gemini 3.6 puede tardar más o fallar por ahora. Si tienes problemas, cambia a Gemini 3.5.')+'</span></div>';
   return pausa+aviso36+'<p class="ai-note">'+T('Nepsus AI es una IA y puede equivocarse.')+'</p>';
 }
-const FX=[['none','Original'],['bn','Blanco y negro'],['sepia','Sepia'],['vintage','Vintage'],['calido','Cálido'],['frio','Frío'],['vivido','Vívido'],['vineta','Viñeta']];
+const FX=[['none','Original'],['bn','Blanco y negro'],['sepia','Sepia'],['vintage','Vintage'],['calido','Cálido'],['frio','Frío'],['vivido','Vívido'],['vineta','Viñeta'],['pastel','Pastel'],['cinematico','Cinemático'],['dramatico','Dramático']];
 const VIEWS={
  chat(){
   let h='<header class="top chead"><span class="hl"><button class="btn sm ham" data-act="togglechats" aria-label="'+T('Chats')+'">'+ICON_MENU+'</button><b class="brand">'+T('Chat Nepsus AI')+'</b></span><span class="hr"><button class="btn sm ico" data-act="docs" aria-label="'+T('Documentos')+'">'+ICON_DOC+'</button><button class="btn sm ico" data-act="newchat" aria-label="'+T('Nuevo chat')+'">'+ICON_NEW+'</button><button class="btn sm ico" data-act="chatmenu" aria-label="'+T('Opciones del chat')+'">'+ICON_DOTS+'</button></span></header>'+(st.cmenu?chatMenu():'')+(st.docs?docsPanel():'');
@@ -961,7 +965,7 @@ const VIEWS={
   const paid=plan().id!=='gratis';
   let h=head(T('Editor de imagen'),'crear');
   if(!paid)return h+'<div class="card"><p class="muted">'+T('Editar fotos está disponible en los planes de pago.')+'</p><button class="btn sm" data-act="go" data-id="planes">'+T('Ver planes')+'</button></div>';
-  h+='<div class="card"><label class="fld"><span>'+T('Elegir foto')+'</span><input type="file" id="edfile" accept="image/*"></label>';
+  h+='<div class="card edpick"><label class="edbtn" for="edfile">'+T('Elegir foto')+'</label><span class="edname">'+(st.ed&&st.ed.name?esc(st.ed.name):T('Ninguna foto seleccionada'))+'</span><input type="file" id="edfile" accept="image/*" class="edhide">';
   if(st.ed){
     h+='<canvas id="canvas" class="art"></canvas>';
     h+='<label class="fld"><span>'+T('Recorte')+'</span><select id="edcrop">'+[['','Sin recortar'],['1:1','Cuadrado 1:1'],['4:5','Publicación 4:5'],['9:16','Vertical 9:16'],['16:9','Horizontal 16:9']].map(a=>'<option value="'+a[0]+'"'+((st.ed.ar||'')===a[0]?' selected':'')+'>'+T(a[1])+'</option>').join('')+'</select></label>';
@@ -1278,7 +1282,7 @@ function draw(){
  const i=e.img,k=Math.min(1,1600/Math.max(i.width,i.height)),w=i.width*k,h=i.height*k,side=e.r%180!==0;
  const t=document.createElement('canvas');t.width=side?h:w;t.height=side?w:h;
  const x=t.getContext('2d');
- const fx={bn:'grayscale(100%)',sepia:'sepia(100%)',vintage:'sepia(40%) contrast(110%) saturate(80%)',calido:'sepia(25%) saturate(120%)',frio:'hue-rotate(-15deg) saturate(110%)',vivido:'saturate(160%) contrast(115%)'}[e.f]||'';
+ const fx={bn:'grayscale(100%)',sepia:'sepia(100%)',vintage:'sepia(40%) contrast(110%) saturate(80%)',calido:'sepia(25%) saturate(120%)',frio:'hue-rotate(-15deg) saturate(110%)',vivido:'saturate(160%) contrast(115%)',pastel:'brightness(108%) saturate(80%) contrast(90%)',cinematico:'sepia(20%) saturate(130%) hue-rotate(-10deg) contrast(115%)',dramatico:'contrast(150%) saturate(85%) brightness(92%)'}[e.f]||'';
  x.filter='brightness('+e.b+'%) contrast('+e.c+'%) saturate('+e.s+'%) '+fx;
  x.translate(t.width/2,t.height/2);x.rotate(e.r*Math.PI/180);x.drawImage(i,-w/2,-h/2,w,h);
  const ar=e.ar?e.ar.split(':').map(Number):null;
@@ -1587,7 +1591,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='avfile'){const x=t.files[0];if(x)setAvatar(x);t.value=''}else if(t.id==='file'){const x0=t.files[0];t.value='';if(x0){const nm=x0.name||'';const low=nm.toLowerCase();const isImg=/image/.test(t.accept||'');if(isImg){st.att={blob:x0,name:nm};render()}else if(low.endsWith('.pdf')){st.att={blob:new File([x0],nm,{type:'application/pdf'}),name:nm};render()}else if(low.endsWith('.docx')){const x=new File([x0],nm,{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});st.att={blob:x,name:nm,text:'',loading:true};render();loadScript(MAMMOTH_URL).then(()=>x.arrayBuffer()).then(b=>window.mammoth.extractRawText({arrayBuffer:b})).then(r=>{if(st.att&&st.att.name===nm){st.att.text=r.value;st.att.loading=false}render()}).catch(()=>{if(st.att&&st.att.name===nm)st.att=null;toast(T('No se pudo leer el archivo Word.'));render()})}else if(low.endsWith('.doc')){toast(T('El formato .doc antiguo no es compatible. Guárdalo como .docx o PDF.'))}else{toast(T('Solo se admiten PDF o Word (.docx).'))}}}
   else if(t.id==='imodelo'||t.id==='imgsel'){st.img.modelo=t.value;localStorage.setItem('nx_imgmodel',t.value)}else if(t.id==='yto')st.yt.order=t.value;
   else if(t.id==='edcrop'){st.ed.ar=t.value;draw()}
-  else if(t.id==='edfile'){const x=t.files[0];if(!x)return;const u=URL.createObjectURL(x),i=new Image();i.onload=()=>{st.ed={img:i,b:100,c:100,s:100,r:0,f:'none',ar:''};URL.revokeObjectURL(u);render()};i.onerror=()=>toast(T('No se pudo completar. Intenta otra vez.'));i.src=u}
+  else if(t.id==='edfile'){const x=t.files[0];if(!x)return;const u=URL.createObjectURL(x),i=new Image();i.onload=()=>{st.ed={img:i,name:x.name,b:100,c:100,s:100,r:0,f:'none',ar:''};URL.revokeObjectURL(u);render()};i.onerror=()=>toast(T('No se pudo completar. Intenta otra vez.'));i.src=u}
   else if(t.dataset.f)(st.vals[st.tool]=st.vals[st.tool]||{})[t.dataset.f]=t.value;
 });
 
