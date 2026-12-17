@@ -40,8 +40,8 @@ textarea{min-height:80px;resize:vertical}.fld{display:flex;flex-direction:column
 .vid{display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:8px;overflow-wrap:anywhere}.vid:first-child{border:0;padding:0}a{color:var(--accent);font-weight:600}
 .who{flex-direction:row;align-items:center;overflow-wrap:anywhere}.avatar{width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:22px;flex:none}
 .kv{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px}.kv b{white-space:nowrap}
-#nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));z-index:50}
-#nav button{font:inherit;font-size:10.5px;font-weight:600;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;border-radius:10px;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));z-index:50}
+#nav button{font:inherit;font-size:11.5px;font-weight:600;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;border-radius:10px;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #nav button[aria-current],#nav button.cur2{background:var(--soft);color:var(--accent)}
 #nav .logo,#nav .dsk,#nav .sbtop,#nav .sbchats{display:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:14px;font-weight:600;z-index:9;width:max-content;max-width:90%;text-align:center}
