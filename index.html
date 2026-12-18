@@ -467,6 +467,20 @@ France|France|França|France|Frankreich|Франция|法国|フランス|Franc
 Deutschland|Germany|Alemanha|Allemagne|Deutschland|Германия|德国|ドイツ|Germania|독일
 United States|United States|Estados Unidos|États-Unis|Vereinigte Staaten|США|美国|アメリカ|Stati Uniti|미국
 Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX
+Hoy|Today|Hoje|Aujourd’hui|Heute|Сегодня|今天|今日|Oggi|오늘
+Esta semana|This week|Esta semana|Cette semaine|Diese Woche|Эта неделя|本周|今週|Questa settimana|이번 주
+Palabras|Words|Palavras|Mots|Wörter|Слова|字数|単語数|Parole|단어
+Llamadas en vivo|Live calls|Chamadas ao vivo|Appels en direct|Live-Anrufe|Звонки в реальном времени|实时通话|ライブ通話|Chiamate dal vivo|실시간 통화
+Imágenes con FLUX.2 klein|Images with FLUX.2 klein|Imagens com FLUX.2 klein|Images avec FLUX.2 klein|Bilder mit FLUX.2 klein|Изображения FLUX.2 klein|FLUX.2 klein 图片|FLUX.2 klein の画像|Immagini con FLUX.2 klein|FLUX.2 klein 이미지
+Descargas PNG|PNG downloads|Downloads PNG|Téléchargements PNG|PNG-Downloads|Загрузки PNG|PNG 下载|PNGダウンロード|Download PNG|PNG 다운로드
+Documentos leídos|Documents read|Documentos lidos|Documents lus|Gelesene Dokumente|Прочитанные документы|已读文档|読み取った文書|Documenti letti|읽은 문서
+Documentos creados|Documents created|Documentos criados|Documents créés|Erstellte Dokumente|Созданные документы|已创建文档|作成した文書|Documenti creati|생성한 문서
+Fotos al chat|Photos in chat|Fotos no chat|Photos dans le chat|Fotos im Chat|Фото в чате|聊天照片|チャットの写真|Foto in chat|채팅 사진
+Se restablece a medianoche (hora de Nueva York)|Resets at midnight (New York time)|Reinicia à meia-noite (horário de Nova York)|Se réinitialise à minuit (heure de New York)|Wird um Mitternacht (New Yorker Zeit) zurückgesetzt|Сброс в полночь (по времени Нью-Йорка)|午夜（纽约时间）重置|午前0時（ニューヨーク時間）にリセット|Si reimposta a mezzanotte (ora di New York)|자정(뉴욕 시간)에 초기화
+Cada chat se llena a las 3.500 palabras; después continúas en un chat nuevo.|Each chat fills up at 3,500 words; then you continue in a new chat.|Cada chat enche com 3.500 palavras; depois você continua em um novo chat.|Chaque chat est plein à 3 500 mots ; ensuite vous continuez dans un nouveau chat.|Jeder Chat ist bei 3.500 Wörtern voll; danach machst du in einem neuen Chat weiter.|Каждый чат заполняется на 3 500 слов; затем продолжите в новом чате.|每个对话达到3,500字即满，之后请在新对话中继续。|各チャットは3,500語でいっぱいになります。その後は新しいチャットで続けます。|Ogni chat si riempie a 3.500 parole; poi continui in una nuova chat.|각 채팅은 3,500단어에서 가득 차며, 이후에는 새 채팅에서 이어갑니다.
+Este chat ya está lleno (3.500 palabras). Para seguir chateando, continúa en un chat nuevo.|This chat is full (3,500 words). To keep chatting, continue in a new chat.|Este chat está cheio (3.500 palavras). Para continuar, siga em um novo chat.|Ce chat est plein (3 500 mots). Pour continuer, passez à un nouveau chat.|Dieser Chat ist voll (3.500 Wörter). Zum Weiterchatten öffne einen neuen Chat.|Этот чат заполнен (3 500 слов). Чтобы продолжить, откройте новый чат.|此对话已满（3,500字）。请在新对话中继续。|このチャットはいっぱいです（3,500語）。新しいチャットで続けてください。|Questa chat è piena (3.500 parole). Per continuare, passa a una nuova chat.|이 채팅이 가득 찼습니다(3,500단어). 계속하려면 새 채팅으로 이어가세요.
+Continuar en un chat nuevo|Continue in a new chat|Continuar em um novo chat|Continuer dans un nouveau chat|In neuem Chat fortsetzen|Продолжить в новом чате|在新对话中继续|新しいチャットで続ける|Continua in una nuova chat|새 채팅에서 계속
+Este chat ya está lleno. Continúa en un chat nuevo.|This chat is full. Continue in a new chat.|Este chat está cheio. Continue em um novo chat.|Ce chat est plein. Continuez dans un nouveau chat.|Dieser Chat ist voll. Mach in einem neuen Chat weiter.|Этот чат заполнен. Продолжите в новом чате.|此对话已满。请在新对话中继续。|このチャットはいっぱいです。新しいチャットで続けてください。|Questa chat è piena. Continua in una nuova chat.|이 채팅이 가득 찼습니다. 새 채팅에서 이어가세요.
 Semanal|Weekly|Semanal|Hebdomadaire|Wöchentlich|Недельный|每周|週間|Settimanale|주간
 Plan Semanal|Weekly plan|Plano semanal|Forfait hebdomadaire|Wochenplan|Недельный тариф|每周套餐|週間プラン|Piano settimanale|주간 요금제
 7 días gratis y luego US$1.99 cada semana.|7 days free, then US$1.99 every week.|7 dias grátis e depois US$1,99 por semana.|7 jours gratuits, puis 1,99 US$ par semaine.|7 Tage gratis, danach 1,99 US$ pro Woche.|7 дней бесплатно, затем 1,99 $ в неделю.|免费试用7天，之后每周1.99美元。|7日間無料、その後は毎週1.99米ドル。|7 giorni gratis, poi 1,99 US$ a settimana.|7일 무료, 이후 매주 US$1.99.
@@ -641,7 +655,7 @@ function md(t){
 const PLANS=[
  {id:'invitado',name:'Invitado',price:0,lim:{chat:1500,tool:0,yt:0,img:0,chimg:0,chdoc:0,docgen:0}},
  {id:'gratis',name:'Gratis',price:0,lim:{chat:24000,tool:24000,yt:24000,img:1,chimg:0,chdoc:2,docgen:2}},
- {id:'semanal',name:'Semanal',price:1.99,desc:'7 días gratis y luego US$1.99 cada semana. Chat, herramientas, YouTube y TikTok con 12.000 palabras por semana, todos los modelos de texto de Gemini, imágenes con FLUX.2 klein y llamadas en vivo con tope diario.',lim:{chat:12000,tool:12000,yt:12000,img:100,chimg:0,chdoc:0,docgen:0}},
+ {id:'semanal',name:'Semanal',price:1.99,desc:'7 días gratis y luego US$1.99 cada semana. Chat, herramientas, YouTube y TikTok con 12.000 palabras por semana, todos los modelos de texto de Gemini, imágenes con FLUX.2 klein, documentos y fotos al chat con tope diario, y llamadas en vivo de 90 segundos por día (7 minutos por semana).',lim:{chat:12000,tool:12000,yt:12000,img:100,chimg:3,chdoc:3,docgen:3}},
  {id:'basic',name:'Spark',price:6.99,year:76.88,desc:'Acceso a NEPSUS AI con chat de texto, herramientas de IA y análisis de YouTube, con límites semanales. Incluye imágenes y documentos con límite mensual.',lim:{chat:55000,tool:55000,yt:55000,img:20,chimg:30,chdoc:20,docgen:20}},
  {id:'pro',name:'Pro',price:14.99,year:166.88,desc:'Más uso que Basic en chat, herramientas y YouTube, con límites semanales. Más imágenes y documentos por mes.',lim:{chat:122000,tool:122000,yt:122000,img:80,chimg:100,chdoc:80,docgen:80}},
  {id:'ultra',name:'Ultra MAX',price:19.99,year:213.89,desc:'El plan con más uso de NEPSUS AI, con límites semanales y mensuales para chat, herramientas, YouTube, imágenes y documentos.',lim:{chat:200000,tool:200000,yt:200000,img:250,chimg:250,chdoc:200,docgen:200}}
@@ -653,7 +667,7 @@ const MODELOS_EN_PAUSA=[];
 const MODELO_PREDETERMINADO='gemini-3.5-flash-lite';
 const MODELOS_OK=()=>OWNER?CHAT_MODELS_UI.map(m=>m.id):(MODELOS_PLAN[plan().id]||MODELOS_PLAN.gratis).filter(m=>!MODELOS_EN_PAUSA.includes(m));
 const MODELO_GUARDADO=()=>{const g=localStorage.getItem('nx_model2');return MODELOS_OK().includes(g)?g:MODELO_PREDETERMINADO};
-const IMG_MODELO_GUARDADO=()=>localStorage.getItem('nx_imgmodel')==='klein'?'klein':'schnell';
+const IMG_MODELO_GUARDADO=()=>plan().id==='semanal'||localStorage.getItem('nx_imgmodel')==='klein'?'klein':'schnell';
 const LIMTXT={chat:'chat (esta semana, en palabras)',tool:'herramientas (esta semana)',yt:'YouTube (esta semana)',img:'imágenes (este mes)',chimg:'imágenes al chat (este mes)',chdoc:'Documentos leídos (PDF o Word)',docgen:'Documentos creados (PDF o Word)'};
 const FEAT={chat:'Chat con Nepsus AI',tool:'Herramientas de IA',yt:'Análisis de YouTube',img:'Creación de imágenes',chimg:'Enviar imágenes al chat',chdoc:'Leer documentos (PDF o Word) en el chat',docgen:'Crear documentos (PDF o Word)'};
 const featsHTML=p=>Object.keys(FEAT).filter(k=>p.lim[k]).map(k=>'<li>'+T(FEAT[k])+'</li>').join('');
@@ -707,7 +721,7 @@ const TOOLS=[
 const CATS=['Guiones','Ganchos','Contenido','Visual','Marca','Marketing'];
 
 /* estado */
-function blank(){return{lang:(LANGS.some(l=>l[0]===(navigator.language||'es').slice(0,2))?(navigator.language||'es').slice(0,2):'es'),theme:'graphite',settings:{country:'Neutro (toda Latinoamérica)',niche:'',name:''},convs:[],chatId:'',hist:[],del:{},use:{w:{key:'',n:{}},m:{key:'',n:{}}},interest:'',testPlan:'gratis',paused:false,out:false,chat:[],chatTs:0,ts:0}}
+function blank(){return{lang:(LANGS.some(l=>l[0]===(navigator.language||'es').slice(0,2))?(navigator.language||'es').slice(0,2):'es'),theme:'graphite',settings:{country:'Neutro (toda Latinoamérica)',niche:'',name:''},convs:[],chatId:'',hist:[],del:{},use:{w:{key:'',n:{}},m:{key:'',n:{}}},interest:'',testPlan:'gratis',paused:false,out:false,chat:[],carry:null,chatTs:0,ts:0}}
 let S;
 function load(){const b=blank();try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.keys(b).forEach(k=>{if(d[k]!=null)b[k]=d[k]});if(!b.use.w||!b.use.m)b.use={w:{key:'',n:{}},m:{key:'',n:{}}}}}catch(e){}if(!b.chatId)b.chatId=String(Date.now());return b}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -718,11 +732,13 @@ const st={view:'chat',conn:null,tool:null,cat:'Todas',q:'',vals:{},run:null,busy
 const plan=()=>{if(OWNER)return PLANS.find(p=>p.id===S.testPlan)||PLANS[0];if(window.NXH&&window.NXH.guest)return PLANS.find(p=>p.id==='invitado');if(window.NXPLAN&&window.NXPLAN.plan&&window.NXPLAN.plan!=='free'){const pp=PLANS.find(p=>p.id===window.NXPLAN.plan);if(pp)return pp}return PLANS.find(p=>p.id==='gratis')};
 const wk=()=>{const d=new Date();const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-S'+Math.ceil(((t-y)/86400000+1)/7)};
 const mes=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
-const PERIODO=k=>['img','chimg'].includes(k)?'m':(['chdoc','docgen'].includes(k)?(plan().id==='gratis'?'h2':'m'):'w');
+const diaNY=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const proxDiaNY=()=>{const q=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date());const v=t=>Number(q.find(x=>x.type===t).value);return Date.now()+(86400-(v('hour')*3600+v('minute')*60+v('second')))*1000};
+const PERIODO=k=>plan().id==='semanal'&&['chimg','chdoc','docgen'].includes(k)?'d':['img','chimg'].includes(k)?'m':(['chdoc','docgen'].includes(k)?(plan().id==='gratis'?'h2':'m'):'w');
 const h5=()=>Math.floor(Date.now()/(5*36e5));
 const h2=()=>Math.floor(Date.now()/(2*36e5));
 const h4=()=>Math.floor(Date.now()/(4*36e5));
-function bucket(k){const p=PERIODO(k);const pk=p==='m'?mes():p==='h4'?h4():p==='h5'?h5():p==='h2'?h2():wk();const b=S.use[p];const known=!!window.NXH&&typeof window.NXH.guest==='boolean';if(!known&&b&&(b.key===pk||b.key==='todo'))return b;const key=known&&window.NXH.guest?'todo':pk;if(!b||b.key!==key)S.use[p]={key,n:{}};return S.use[p]}
+function bucket(k){const p=PERIODO(k);const pk=p==='d'?diaNY():p==='m'?mes():p==='h4'?h4():p==='h5'?h5():p==='h2'?h2():wk();const b=S.use[p];const known=!!window.NXH&&typeof window.NXH.guest==='boolean';if(!known&&b&&(b.key===pk||b.key==='todo'))return b;const key=known&&window.NXH.guest?'todo':pk;if(!b||b.key!==key)S.use[p]={key,n:{}};return S.use[p]}
 function used(k){return bucket(k).n[k]||0}
 const left=k=>Math.max(0,plan().lim[k]-used(k));
 function spend(k,c){const b=bucket(k);b.n[k]=(b.n[k]||0)+(c||1);persist();saveProfile()}
@@ -914,20 +930,49 @@ async function mailAct(i,how){
  persist();saveChat();render();
 }
 function chatsPanel(){const all=convList();const row=c=>'<div class="crow'+(c.current?' cur':'')+'"><button class="link ctitle" data-act="'+(c.current?'togglechats':'openchat')+'" data-id="'+esc(c.id)+'">'+(c.pin?'📌 ':'')+esc(c.title)+'</button><span class="cacts"><button class="link" data-act="pinchat" data-id="'+esc(c.id)+'">'+T(c.pin?'Quitar fijo':'Fijar')+'</button>'+(c.current?'':'<button class="link" data-act="delchat" data-id="'+esc(c.id)+'">'+T('Borrar')+'</button>')+'</span></div>';const pinned=all.filter(c=>c.pin).map(row).join('');const rec=all.filter(c=>!c.pin).map(row).join('');const conn=connPanel();return '<div class="panelhead"><h3 class="cxh">'+ICON_PLUG+'<span>'+T('Conectores')+'</span></h3><button class="link" data-act="togglechats" aria-label="'+T('Cerrar')+'">×</button></div>'+'<div class="sec"><button class="btn full" data-act="go" data-id="tiktok">'+ICONS.tiktok+' TikTok</button></div>'+conn+'<div class="sec"><h3 class="grp">'+T('Mis chats')+'</h3><h4>'+T('Fijados')+'</h4>'+(pinned||'<p class="muted">'+T('Nada aquí todavía.')+'</p>')+'</div><div class="sec"><h4>'+T('Recientes')+'</h4>'+(rec||'<p class="muted">'+T('Aún no tienes chats guardados.')+'</p>')+'</div>'}
-const resetTxt=k=>{if(window.NXH&&window.NXH.guest)return T('Nunca se restablece');const d=new Date();let r;if(PERIODO(k)==='h2'){r=new Date((h2()+1)*2*36e5)}else if(PERIODO(k)==='h4'){r=new Date((h4()+1)*4*36e5)}else if(PERIODO(k)==='m'){r=new Date(d.getFullYear(),d.getMonth()+1,1)}else{const dow=(d.getDay()+6)%7;r=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(7-dow))}const ms=Math.max(0,r-d);const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);return T('Se restablece en')+' '+(dd?dd+' '+T('días')+' ':'')+hh+' '+T('horas')+' '+mm+' '+T('minutos')};
+const resetTxt=k=>{if(window.NXH&&window.NXH.guest)return T('Nunca se restablece');const d=new Date();let r;if(PERIODO(k)==='d'){r=new Date(proxDiaNY())}else if(PERIODO(k)==='h2'){r=new Date((h2()+1)*2*36e5)}else if(PERIODO(k)==='h4'){r=new Date((h4()+1)*4*36e5)}else if(PERIODO(k)==='m'){r=new Date(d.getFullYear(),d.getMonth()+1,1)}else{const dow=(d.getDay()+6)%7;r=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(7-dow))}const ms=Math.max(0,r-d);const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);return T('Se restablece en')+' '+(dd?dd+' '+T('días')+' ':'')+hh+' '+T('horas')+' '+mm+' '+T('minutos')};
 const TIPOS_USO=[['chat','Chat con Nepsus'],['tool','Herramientas'],['yt','YouTube'],['tiktok','TikTok']];
+const fmtSeg=x=>x>=60?Math.floor(x/60)+' min'+(x%60?' '+(x%60)+' s':''):x+' s';
+const barraUso=(n,u,l,fmt)=>{const f=fmt||(x=>x.toLocaleString());const pct=l?Math.min(100,Math.round(u/l*100)):0;return '<div class="use"><div class="kv"><span>'+T(n)+'</span><b>'+f(u)+' / '+f(l)+'</b></div><div class="bar"><i style="width:'+pct+'%"></i></div></div>'};
 function usoPanel(p){
   const U=window.NXUSO;
   if(!U){if(!window.NXUSO_CARGANDO)cargarUso();return '<p class="muted">'+T('Cargando uso…')+'</p>'}
   if(U.error)return '<p class="muted">'+T('No se pudo cargar el uso. Intenta de nuevo.')+'</p>';
   if(!U.limite)return '<p class="muted">'+T('Sin límite de palabras.')+'</p>';
   const lim=U.limite,tot=U.total||0,rest=Math.max(0,lim-tot),pct=Math.min(100,Math.round(tot/lim*100));
-  return TIPOS_USO.map(([k,n])=>'<div class="kv"><span>'+T(n)+'</span><b>'+((U.tipos&&U.tipos[k])||0).toLocaleString()+' '+T('palabras')+'</b></div>').join('')
+  const notaPalabras='<p class="muted">'+T('Cada palabra equivale aprox. a 1,5 tokens de la IA. Cuenta tu mensaje, las últimas 10 preguntas del chat y la respuesta de Nepsus.')+'</p><p class="muted">'+T('Cada chat se llena a las 3.500 palabras; después continúas en un chat nuevo.')+'</p>';
+  const palabras=TIPOS_USO.map(([k,n])=>'<div class="kv"><span>'+T(n)+'</span><b>'+((U.tipos&&U.tipos[k])||0).toLocaleString()+' '+T('palabras')+'</b></div>').join('')
     +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
-    +'<p class="muted">'+T('Te quedan')+' '+rest.toLocaleString()+' '+T('de')+' '+lim.toLocaleString()+' '+T('palabras esta semana')+' · '+T('Se restablece')+' '+new Date(U.reinicia).toLocaleString()+'</p>'+'<p class="muted">'+T('Cada palabra equivale aprox. a 1,5 tokens de la IA. Cuenta tu mensaje, las últimas 10 preguntas del chat y la respuesta de Nepsus.')+'</p>'};
+    +'<p class="muted">'+T('Te quedan')+' '+rest.toLocaleString()+' '+T('de')+' '+lim.toLocaleString()+' '+T('palabras esta semana')+' · '+T('Se restablece')+' '+new Date(U.reinicia).toLocaleString()+'</p>';
+  const X=U.semanal;
+  if(!X)return palabras+notaPalabras;
+  // Plan semanal: una barra por cada tope diario y por cada tope semanal
+  const D=X.dia||{},W=X.semana||{},L=plan().lim;
+  const hoy='<p><b>'+T('Hoy')+'</b></p>'
+    +barraUso('Llamadas en vivo',(D.live||{}).u||0,(D.live||{}).l||0,fmtSeg)
+    +barraUso('Imágenes con FLUX.2 klein',(D.img||{}).u||0,(D.img||{}).l||0)
+    +barraUso('YouTube',(D.yt||{}).u||0,(D.yt||{}).l||0)
+    +barraUso('TikTok',(D.tiktok||{}).u||0,(D.tiktok||{}).l||0)
+    +barraUso('Descargas PNG',(D.png||{}).u||0,(D.png||{}).l||0)
+    +barraUso('Documentos leídos',used('chdoc'),L.chdoc)
+    +barraUso('Documentos creados',used('docgen'),L.docgen)
+    +barraUso('Fotos al chat',used('chimg'),L.chimg)
+    +'<p class="muted">'+T('Se restablece a medianoche (hora de Nueva York)')+' · '+new Date(X.reiniciaDia).toLocaleString()+'</p>';
+  const sem='<p><b>'+T('Esta semana')+'</b></p>'
+    +barraUso('Llamadas en vivo',(W.live||{}).u||0,(W.live||{}).l||0,fmtSeg)
+    +barraUso('Imágenes con FLUX.2 klein',(W.img||{}).u||0,(W.img||{}).l||0)
+    +barraUso('Descargas PNG',(W.png||{}).u||0,(W.png||{}).l||0)
+    +'<p><b>'+T('Palabras')+'</b></p>'+palabras;
+  return hoy+sem+notaPalabras;
+}
 async function cargarUso(){window.NXUSO_CARGANDO=true;try{window.NXUSO=(window.NXUSOFETCH&&await window.NXUSOFETCH())||{error:true}}catch(e){window.NXUSO={error:true}}finally{window.NXUSO_CARGANDO=false}render()}
 function setAvatar(f){const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const c=document.createElement('canvas');const s=256/Math.max(i.width,i.height,1);c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);S.settings.avatar=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);touch();render();toast(T('Foto guardada'))};i.onerror=()=>toast(T('No se pudo usar esa imagen'));i.src=u}
 const wordsOf=t=>Math.max(1,(t||'').split(/\s+/).filter(Boolean).length);
+/* Cada chat se llena a las 3.500 palabras: hay que continuar en un chat nuevo */
+const CHAT_MAX_PALABRAS=3500;
+const chatPalabras=()=>(S.chat||[]).reduce((n,m)=>n+((m.content||'').split(/\s+/).filter(Boolean).length),0);
+const chatLleno=()=>chatPalabras()>=CHAT_MAX_PALABRAS;
+const chatLlenoBox=()=>'<div class="composer"><div class="banner"><span>'+T('Este chat ya está lleno (3.500 palabras). Para seguir chateando, continúa en un chat nuevo.')+'</span> <button class="btn sm primary" data-act="continuechat">'+T('Continuar en un chat nuevo')+'</button></div></div>';
 const attKind=a=>a&&a.blob&&(/\.(pdf|docx)$/i.test(a.name||'')||a.blob.type==='application/pdf')?'chdoc':'chimg';
 const limitBox=()=>{const g=window.NXH&&window.NXH.guest;if(g)return '<div class="banner">'+T('Llegaste a 1500 palabras como invitado. Para seguir chateando, inicia sesión con Google o con tu correo.')+' <button class="btn sm" data-act="upgrade">Google</button> <button class="btn sm" data-act="leave-guest">'+T('Iniciar sesión con correo')+'</button></div>';return '<div class="banner">'+T('Llegaste al límite de tu plan. Se restablece pronto.')+' <button class="btn sm" data-act="go" data-id="planes">'+T('Ver planes')+'</button></div>'};
 
@@ -970,7 +1015,7 @@ const VIEWS={
   h+=connBanner();
   if(!S.chat.length)h+='<div class="hello"><h1>'+esc(greeting())+'</h1><p>'+T('¿Qué creamos hoy?')+'</p><div class="chips">'+['Dame 5 ideas de videos','Ayúdame a escribir un guion','¿Cómo vendo más?'].map(x=>'<button class="chip" data-act="suggest" data-id="'+esc(x)+'">'+T(x)+'</button>').join('')+'</div></div>';
   else h+='<div class="thread" id="thread">'+bubbles()+'</div>';
-  h+=avisosChat()+'<div class="composer">'+(left('chat')?'':limitBox())+(st.att?'<div class="att"><span class="pill">'+esc(st.att.name)+'</span><button class="link" data-act="unattach">'+T('Quitar')+'</button></div>':'')+''+'<div class="mrow"><select id="modelsel" class="modelsel" aria-label="'+T('Modelo')+'">'+CHAT_MODELS_UI.map(m=>{const ok=MODELOS_OK().includes(m.id);return '<option value="'+m.id+'"'+(m.id===MODELO_GUARDADO()?' selected':'')+(ok?'':' disabled')+'>'+esc(m.n)+(ok?'':' · '+T('solo suscriptores'))+'</option>'}).join('')+'</select><select id="imgsel" class="modelsel" aria-label="'+T('Modelo de imagen')+'"><option value="schnell"'+(IMG_MODELO_GUARDADO()==='schnell'?' selected':'')+'>'+T('FLUX.1 schnell · 4/día')+'</option><option value="klein"'+(IMG_MODELO_GUARDADO()==='klein'?' selected':'')+'>'+T('FLUX.2 klein · 1/día')+'</option></select></div>'+'<form data-form="chat">'+(recOn?'<button type="button" class="btn clipb" data-act="rec-cancel" aria-label="'+T('Descartar dictado')+'">'+ICON_X+'</button>':'<button type="button" class="btn clipb" data-act="attach" aria-label="'+T('Adjuntar imagen')+'">+</button><button type="button" class="btn clipb" data-act="pick-doc" aria-label="'+T('Adjuntar documento')+'">'+ICON_DOC+'</button><button type="button" class="btn clipb" data-act="mic" aria-label="'+T('Dictar')+'">'+ICON_MIC+'</button>')+'<input type="file" id="file" accept="image/*" hidden><textarea id="msg" rows="1" placeholder="'+T('Escribe tu mensaje')+'">'+esc(st.draft||'')+'</textarea>'+(recOn?'<button type="button" class="stopbtn" data-act="mic" style="margin-left:auto" aria-label="'+T('Detener dictado')+'">'+ICON_STOP+'</button><button class="btn primary sendbtn" type="button" data-act="rec-send" style="margin-left:0" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>':(st.busy?'<button class="btn primary sendstop" type="button" data-act="stop" aria-label="'+T('Detener')+'">'+ICON_STOP+'</button>':'<button class="btn primary sendbtn" type="submit" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>'))+'<button class="btn clipb" type="button" data-act="call" aria-label="'+T('Llamar a Nepsus AI')+'" title="'+T('Llamar a Nepsus AI')+'">'+ICON_WAVE+'</button>'+'</form></div>';
+  h+=avisosChat()+(chatLleno()?chatLlenoBox():'<div class="composer">'+(left('chat')?'':limitBox())+(st.att?'<div class="att"><span class="pill">'+esc(st.att.name)+'</span><button class="link" data-act="unattach">'+T('Quitar')+'</button></div>':'')+''+'<div class="mrow"><select id="modelsel" class="modelsel" aria-label="'+T('Modelo')+'">'+CHAT_MODELS_UI.map(m=>{const ok=MODELOS_OK().includes(m.id);return '<option value="'+m.id+'"'+(m.id===MODELO_GUARDADO()?' selected':'')+(ok?'':' disabled')+'>'+esc(m.n)+(ok?'':' · '+T('solo suscriptores'))+'</option>'}).join('')+'</select><select id="imgsel" class="modelsel" aria-label="'+T('Modelo de imagen')+'"><option value="schnell"'+(IMG_MODELO_GUARDADO()==='schnell'?' selected':'')+(plan().id==='semanal'?' disabled':'')+'>'+T('FLUX.1 schnell · 4/día')+'</option><option value="klein"'+(IMG_MODELO_GUARDADO()==='klein'?' selected':'')+'>'+(plan().id==='semanal'?T('FLUX.2 klein · 5/día'):T('FLUX.2 klein · 1/día'))+'</option></select></div>'+'<form data-form="chat">'+(recOn?'<button type="button" class="btn clipb" data-act="rec-cancel" aria-label="'+T('Descartar dictado')+'">'+ICON_X+'</button>':'<button type="button" class="btn clipb" data-act="attach" aria-label="'+T('Adjuntar imagen')+'">+</button><button type="button" class="btn clipb" data-act="pick-doc" aria-label="'+T('Adjuntar documento')+'">'+ICON_DOC+'</button><button type="button" class="btn clipb" data-act="mic" aria-label="'+T('Dictar')+'">'+ICON_MIC+'</button>')+'<input type="file" id="file" accept="image/*" hidden><textarea id="msg" rows="1" placeholder="'+T('Escribe tu mensaje')+'">'+esc(st.draft||'')+'</textarea>'+(recOn?'<button type="button" class="stopbtn" data-act="mic" style="margin-left:auto" aria-label="'+T('Detener dictado')+'">'+ICON_STOP+'</button><button class="btn primary sendbtn" type="button" data-act="rec-send" style="margin-left:0" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>':(st.busy?'<button class="btn primary sendstop" type="button" data-act="stop" aria-label="'+T('Detener')+'">'+ICON_STOP+'</button>':'<button class="btn primary sendbtn" type="submit" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>'))+'<button class="btn clipb" type="button" data-act="call" aria-label="'+T('Llamar a Nepsus AI')+'" title="'+T('Llamar a Nepsus AI')+'">'+ICON_WAVE+'</button>'+'</form></div>');
   return '<div class="chatgrid"><aside class="chatlist'+(st.showList?' open':'')+'">'+chatsPanel()+'</aside><section class="chatmain">'+h+'</section></div>';
  },
  crear(){
@@ -985,7 +1030,7 @@ const VIEWS={
   if(!IMAGE_ON)return head(T('Crear imagen'))+'<div class="card"><h3>'+T('Por el momento no está disponible')+'</h3><p class="muted">'+T('Muy pronto estará disponible esta herramienta.')+'</p></div>';
   if(st.imgs===undefined&&!st.imgsLoading){st.imgsLoading=true;loadImgs().then(()=>{st.imgsLoading=false;if(st.view==='imagen')render()})}
   const m=st.img,paid=plan().id!=='gratis';
-  let h=head(T('Crear imagen'))+'<p class="note">'+T('Describe la imagen que quieres crear.')+'</p><form class="card" data-form="image"><label class="fld"><span>'+T('Describe la imagen')+'</span><textarea id="idesc">'+esc(m.desc)+'</textarea></label><label class="fld"><span>'+T('Modelo')+'</span><select id="imodelo"><option value="schnell"'+((m.modelo||IMG_MODELO_GUARDADO())==='schnell'?' selected':'')+'>'+T('FLUX.1 schnell: rápido, 4 imágenes al día')+'</option><option value="klein"'+((m.modelo||IMG_MODELO_GUARDADO())==='klein'?' selected':'')+'>'+T('FLUX.2 klein 4B: mejor calidad, 1 imagen al día')+'</option></select></label><p class="muted">'+T('Para mejores resultados, escribe la descripción en inglés.')+'</p><p class="muted">'+T('Las imágenes se crean cuadradas, de 1024 × 1024 píxeles.')+'</p>'+(m.loading?'<p class="muted">'+T('Dibujando…')+'</p>'+stopBtn():left('img')?'<button class="btn primary full" type="submit"'+(st.busy?' disabled':'')+'>'+T('Generar imagen')+'</button>':limitBox())+(m.err?'<p class="err">'+esc(m.err)+'</p>':'')+'</form>';
+  let h=head(T('Crear imagen'))+'<p class="note">'+T('Describe la imagen que quieres crear.')+'</p><form class="card" data-form="image"><label class="fld"><span>'+T('Describe la imagen')+'</span><textarea id="idesc">'+esc(m.desc)+'</textarea></label><label class="fld"><span>'+T('Modelo')+'</span><select id="imodelo"><option value="schnell"'+((m.modelo||IMG_MODELO_GUARDADO())==='schnell'?' selected':'')+(plan().id==='semanal'?' disabled':'')+'>'+T('FLUX.1 schnell: rápido, 4 imágenes al día')+'</option><option value="klein"'+((m.modelo||IMG_MODELO_GUARDADO())==='klein'?' selected':'')+'>'+(plan().id==='semanal'?T('FLUX.2 klein 4B: mejor calidad, 5 imágenes al día'):T('FLUX.2 klein 4B: mejor calidad, 1 imagen al día'))+'</option></select></label><p class="muted">'+T('Para mejores resultados, escribe la descripción en inglés.')+'</p><p class="muted">'+T('Las imágenes se crean cuadradas, de 1024 × 1024 píxeles.')+'</p>'+(m.loading?'<p class="muted">'+T('Dibujando…')+'</p>'+stopBtn():left('img')?'<button class="btn primary full" type="submit"'+(st.busy?' disabled':'')+'>'+T('Generar imagen')+'</button>':limitBox())+(m.err?'<p class="err">'+esc(m.err)+'</p>':'')+'</form>';
   if(m.url)h+='<div class="card"><img class="art" data-act="zoom" style="cursor:zoom-in" alt="'+esc(m.desc)+'" src="'+m.url+'"><p class="muted">'+T('Toca la imagen para verla en grande.')+'</p><button class="btn full" type="button" data-act="imgdl">'+T('Descargar imagen')+'</button></div>';
   h+=galeriaHTML()+'<div class="card"><h3>'+T('Editar una foto')+'</h3><p class="muted">'+T('Abre el editor para recortar, filtrar y ajustar tu foto.')+'</p><button class="btn full" data-act="go" data-id="editor">'+T('Abrir editor de imagen')+'</button></div>';
   return h;
@@ -1251,15 +1296,19 @@ async function sendChat(text){
   if(recOn&&REC)REC.stop();text=text.trim();if((!text&&!st.att)||st.busy||st.sending)return;
   if(st.conn){connSend(text);return}
   if(!st.att&&chatImgIntent(text)){st.draft='';chatImage(text);return}
+  if(chatLleno()){toast(T('Este chat ya está lleno. Continúa en un chat nuevo.'));return}
   if(!left('chat')||(st.att&&!left(attKind(st.att)))){toast(T('Llegaste al límite de tu plan.'));return}
   if(st.att&&st.att.loading){toast(T('Espera a que termine de leer el archivo.'));return}
   const isDoc=docIntent(text||'',!!st.att);
-  if(isDoc&&!left('docgen')){toast(T('Llegaste al límite de documentos. Se restablece cada 2 horas.'));return}
+  if(isDoc&&!left('docgen')){toast(plan().id==='semanal'?T('Llegaste al límite de documentos de hoy. Se restablece a medianoche (hora de Nueva York).'):T('Llegaste al límite de documentos. Se restablece cada 2 horas.'));return}
   const docPages=pagesOf(text);
   st.sending=true;const att=st.att;st.att=null;st.draft='';
   const user={role:'user',content:text||T('Analiza este archivo')};if(att){user.img=att.name.slice(0,40);user.kind=attKind(att)}
   const bot={role:'assistant',content:''};if(isDoc)bot.docOut={pages:docPages,paleta:paletaOf(text)};
-  const hist=S.chat.filter(m=>m.content).slice(-12);S.chat.push(user,bot);
+  let hist=S.chat.filter(m=>m.content).slice(-12);
+  // Primer mensaje de un chat que continúa uno lleno: solo se lee el último mensaje del usuario y la última respuesta de Nepsus
+  if(!hist.length&&S.carry){hist=[];if(S.carry.u)hist.push({role:'user',content:S.carry.u});if(S.carry.a)hist.push({role:'assistant',content:S.carry.a})}
+  S.chat.push(user,bot);
   const msgs=hist.concat(user).map(m=>({role:m.role,content:m.content}));
   while(msgs[0].role!=='user')msgs.shift();
   const lastU=msgs[msgs.length-1];
@@ -1271,7 +1320,7 @@ async function sendChat(text){
   const paint=()=>{if(st.view==='chat'&&S.chat===chat){const th=$('#thread');if(th){th.innerHTML=bubbles();th.scrollTop=th.scrollHeight}}};
   const p=ask(msgs,Object.assign({system:context(),kind:'chat',onText:u=>{bot.content=u.text;paint()}},(att&&(attKind(att)==='chimg'||att.blob.type==='application/pdf'))?{images:[att.blob]}:{}));
   await aiReady;render();
-  try{const r=await p;bot.content=r.text;if(r.cortado)toast(T('La respuesta se cortó. Escribe «continúa» para seguir.'));if(isDoc){const D=parseDoc(r.text)||docFromMd(r.text);bot.docOut.data=D;bot.content=docToMd(D)}spend('chat',wordsOf(text)+wordsOf(r.text));if(att)spend(attKind(att));if(isDoc&&bot.content){spend('docgen');saveItem('documento',(bot.docOut&&bot.docOut.data&&bot.docOut.data.titulo)||docName(bot.content).replace(/_/g,' ')||'Documento',bot.content)}}
+  try{const r=await p;bot.content=r.text;S.carry=null;if(r.cortado)toast(T('La respuesta se cortó. Escribe «continúa» para seguir.'));if(isDoc){const D=parseDoc(r.text)||docFromMd(r.text);bot.docOut.data=D;bot.content=docToMd(D)}spend('chat',wordsOf(text)+wordsOf(r.text));if(att)spend(attKind(att));if(isDoc&&bot.content){spend('docgen');saveItem('documento',(bot.docOut&&bot.docOut.data&&bot.docOut.data.titulo)||docName(bot.content).replace(/_/g,' ')||'Documento',bot.content)}}
   catch(e){if(e&&e.code==='cancelled'&&bot.content)spend('chat',wordsOf(text));else{const i=chat.indexOf(user);if(i>=0)chat.splice(i,2);st.draft=text;st.att=att;toast(errText(e))}}
   st.sending=false;
   if(S.chat===chat){if(chat.length>40)chat.splice(0,chat.length-40);S.chatTs=Date.now();persist();saveChat()}
@@ -1559,7 +1608,8 @@ const ACT={
  call:()=>{if(window.NXLIVE)window.NXLIVE.start()},
  suggest:id=>sendChat(T(id)),
  zoom:()=>openZoom(st.img.url),zoomImg:async(id,el)=>openZoom(el.src||await getImg(id)),imgdl:()=>descargarImagen(),dlImg:async id=>{const u=await getImg(id);if(u)descargarImagen(u);else toast(T('No se pudo completar. Intenta otra vez.'))},delImg:(id,el)=>borrarImg(id,el),
- newchat:()=>{if(st.busy)st.busy.abort();archiveChat();S.chat=[];S.chatName=null;st.cmenu=false;st.docs=false;st.view='chat';S.chatId=String(Date.now());S.chatPin=false;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
+ continuechat:()=>{const c=S.chat.filter(m=>m.content);const ult=r=>[...c].reverse().find(m=>m.role===r);const u=ult('user'),a=ult('assistant');const carry=(u||a)?{u:u?String(u.content).slice(0,4000):'',a:a?String(a.content).slice(0,4000):''}:null;ACT.newchat();S.carry=carry;persist()},
+ newchat:()=>{if(st.busy)st.busy.abort();archiveChat();S.chat=[];S.carry=null;S.chatName=null;st.cmenu=false;st.docs=false;st.view='chat';S.chatId=String(Date.now());S.chatPin=false;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
   'mic':()=>toggleMic(),
   'rec-cancel':()=>{recCancel=true;st.draft=recOrig;const x=$('#msg');if(x)x.value=recOrig;if(REC&&recOn)REC.stop();recOn=false;render()},
   'rec-send':()=>{recSend=true;if(REC&&recOn)REC.stop()},

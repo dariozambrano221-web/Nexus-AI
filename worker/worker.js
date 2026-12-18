@@ -21,10 +21,10 @@ const PLANES = {
   pro:    { modelos: MODELOS_TODOS, palabras: 122000, llamadaSeg: 10 * 60, semanaSeg: 25 * 60 },
   ultra:  { modelos: MODELOS_TODOS, palabras: 200000, llamadaSeg: 15 * 60, semanaSeg: 55 * 60 },
   // Semanal ("Nepsus AI Semanal - 7 días gratis"): palabras por semana calendario; el resto son topes por día (hora de Nueva York).
-  // usosDia: usos de YouTube y de TikTok por día. liveDiaSeg: segundos de llamada en vivo por día.
+  // usosDia: usos de YouTube y de TikTok por día. liveDiaSeg: segundos de llamada en vivo por día; liveSemanaSeg: total semanal (no es 7 veces el diario).
   // imgDia/imgSemana: imágenes con FLUX.2 klein (FLUX.1 schnell no está incluido). pngDia/pngSemana: descargas PNG del editor.
   semanal: {
-    modelos: MODELOS_TODOS, palabras: 12000, usosDia: { yt: 6, tiktok: 6 }, liveDiaSeg: 90,
+    modelos: MODELOS_TODOS, palabras: 12000, usosDia: { yt: 6, tiktok: 6 }, liveDiaSeg: 90, liveSemanaSeg: 7 * 60,
     imgDia: 5, imgSemana: 25, pngDia: 10, pngSemana: 45,
   },
 };
@@ -450,13 +450,18 @@ async function liveToken(request, env) {
     await env.USAGE.put(kRegalo, String(ahora), { expirationTtl: 60 * 60 * 24 * 365 * 5 });
     duracion = LIVE_GRATIS_SEG;
   } else if (planId === 'semanal') {
-    // Semanal: 90 segundos por día (hora de Nueva York). La llamada puede durar lo que quede del día; se reserva al empezar.
+    // Semanal: 90 segundos por día (hora de Nueva York) y 7 minutos por semana. La llamada puede durar lo que quede del día
+    // o de la semana (lo menor); ese tiempo se reserva al empezar.
     const dia = diaNuevaYork(new Date(ahora));
     kDiaLive = 'live-dia:' + who.uid + ':' + dia;
     usadoDia = await num(env, kDiaLive);
-    const resta = PLANES.semanal.liveDiaSeg - usadoDia;
-    if (resta < LIVE_MIN_SEG) return json({ error: 'live-dia', reset: proximoDiaNY(new Date(ahora)) }, 429);
-    duracion = resta;
+    kSemana = 'live-semana:' + who.uid + ':' + weekKey(new Date(ahora));
+    usadoSemana = await num(env, kSemana);
+    const restaDia = PLANES.semanal.liveDiaSeg - usadoDia;
+    const restaSemana = PLANES.semanal.liveSemanaSeg - usadoSemana;
+    if (restaSemana < LIVE_MIN_SEG) return json({ error: 'live-semana', reset: nextWeekMs(new Date(ahora)) }, 429);
+    if (restaDia < LIVE_MIN_SEG) return json({ error: 'live-dia', reset: proximoDiaNY(new Date(ahora)) }, 429);
+    duracion = Math.min(restaDia, restaSemana);
   } else {
     const plan = PLANES[planId];
     kSemana = 'live-semana:' + who.uid + ':' + weekKey(new Date(ahora));
@@ -662,7 +667,26 @@ async function rutaUso(request, env) {
   const planId = await planDe(env, who.uid);
   const total = await num(env, 'palabras:' + who.uid + ':' + week);
   for (const t of ['chat', 'tool', 'yt', 'tiktok']) tipos[t] = await num(env, 'pal-tipo:' + who.uid + ':' + week + ':' + t);
-  return json({ plan: planId, total, limite: PLANES[planId].palabras, reinicia, tipos });
+  let semanal = null;
+  if (planId === 'semanal') {
+    // Barras del plan semanal: lo usado hoy (hora de Nueva York) y esta semana, con su tope
+    const P = PLANES.semanal, dNY = diaNuevaYork(now);
+    const d = async tipo => ({ u: await num(env, 'tope-dia:' + who.uid + ':' + tipo + ':' + dNY) });
+    const w = async tipo => ({ u: await num(env, 'tope-sem:' + who.uid + ':' + tipo + ':' + week) });
+    const yt = await d('uso-yt'), tt = await d('uso-tiktok'), img = await d('img'), png = await d('png');
+    semanal = {
+      reiniciaDia: proximoDiaNY(now),
+      dia: {
+        live: { u: await num(env, 'live-dia:' + who.uid + ':' + dNY), l: P.liveDiaSeg },
+        img: { ...img, l: P.imgDia }, yt: { ...yt, l: P.usosDia.yt }, tiktok: { ...tt, l: P.usosDia.tiktok }, png: { ...png, l: P.pngDia },
+      },
+      semana: {
+        live: { u: await num(env, 'live-semana:' + who.uid + ':' + week), l: P.liveSemanaSeg },
+        img: { ...(await w('img')), l: P.imgSemana }, png: { ...(await w('png')), l: P.pngSemana },
+      },
+    };
+  }
+  return json({ plan: planId, total, limite: PLANES[planId].palabras, reinicia, tipos, semanal });
 }
 
 export default {
