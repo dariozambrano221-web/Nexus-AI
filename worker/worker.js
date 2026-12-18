@@ -14,12 +14,19 @@ const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash']; // respaldo si la 
 // Modelos en pausa (ocultos para todos menos el dueño). Vacía = ninguno en pausa; cada plan usa su lista de modelos.
 const MODELOS_EN_PAUSA = [];
 // Planes ('basic' = Spark, 'pro', 'ultra' = Ultra MAX). palabras: tope semanal de chat, herramientas y YouTube juntos.
-// llamadaSeg: tiempo máximo por llamada en vivo. semanaSeg: total semanal de llamadas.
+// llamadaSeg: tiempo máximo por llamada en vivo. semanaSeg: total semanal de llamadas (el semanal usa tope diario, ver abajo).
 const PLANES = {
   gratis: { modelos: MODELS, palabras: 24000 },
   basic:  { modelos: ['gemini-3.5-flash-lite'], palabras: 55000, llamadaSeg: 7 * 60, semanaSeg: 10 * 60 },
   pro:    { modelos: MODELOS_TODOS, palabras: 122000, llamadaSeg: 10 * 60, semanaSeg: 25 * 60 },
   ultra:  { modelos: MODELOS_TODOS, palabras: 200000, llamadaSeg: 15 * 60, semanaSeg: 55 * 60 },
+  // Semanal ("Nepsus AI Semanal - 7 días gratis"): palabras por semana calendario; el resto son topes por día (hora de Nueva York).
+  // usosDia: usos de YouTube y de TikTok por día. liveDiaSeg: segundos de llamada en vivo por día.
+  // imgDia/imgSemana: imágenes con FLUX.2 klein (FLUX.1 schnell no está incluido). pngDia/pngSemana: descargas PNG del editor.
+  semanal: {
+    modelos: MODELOS_TODOS, palabras: 12000, usosDia: { yt: 6, tiktok: 6 }, liveDiaSeg: 90,
+    imgDia: 5, imgSemana: 25, pngDia: 10, pngSemana: 45,
+  },
 };
 // Live (llamadas). Gratis: 30 s por llamada y otra cada 48 horas. Dueño: sin tope.
 const LIVE_MODEL = 'gemini-4-live';
@@ -62,6 +69,7 @@ const LIVE_GRATIS_SEG = 30;
 const TOKENS_POR_PALABRA = 1.5;
 const LIVE_GRATIS_CADA_MS = 48 * 3600 * 1000;
 const LIVE_OWNER_SEG = 30 * 60;
+const LIVE_MIN_SEG = 5; // si queda menos que esto en el día, no se abre la llamada
 
 const GUEST_SEMANA = 1500;    // invitado: solo chat
 const VENTANA_MS = 5 * 3600 * 1000;
@@ -108,6 +116,37 @@ async function verifyUser(idToken) {
 
 const num = async (env, k) => parseInt((await env.USAGE.get(k)) || '0', 10);
 const TTL_SEMANA = 60 * 60 * 24 * 40;
+const TTL_DIA = 60 * 60 * 72;
+
+// Próxima medianoche de Nueva York (cuando se restablecen los topes por día).
+// En los dos días del año con cambio de hora puede errar hasta 1 hora.
+function proximoDiaNY(d = new Date()) {
+  const partes = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).formatToParts(d);
+  const v = t => Number(partes.find(p => p.type === t).value);
+  const seg = v('hour') * 3600 + v('minute') * 60 + v('second');
+  return d.getTime() - d.getMilliseconds() + (86400 - seg) * 1000;
+}
+
+// Topes por día (hora de Nueva York) y por semana (semana calendario) de un tipo de uso.
+// Devuelve { error, motivo, reset, limite } si ya llegó al tope; si no, las claves y el uso actual para sumar después.
+async function revisarTope(env, uid, tipo, limDia, limSemana, ahora) {
+  const kDia = 'tope-dia:' + uid + ':' + tipo + ':' + diaNuevaYork(ahora);
+  const kSem = 'tope-sem:' + uid + ':' + tipo + ':' + weekKey(ahora);
+  const dia = limDia != null ? await num(env, kDia) : 0;
+  if (limDia != null && dia >= limDia) return { error: 'limit', motivo: 'dia', reset: proximoDiaNY(ahora), limite: limDia, tipo };
+  const sem = limSemana != null ? await num(env, kSem) : 0;
+  if (limSemana != null && sem >= limSemana) return { error: 'limit', motivo: 'semana', reset: nextWeekMs(ahora), limite: limSemana, tipo };
+  return { kDia, kSem, dia, sem, usaDia: limDia != null, usaSem: limSemana != null };
+}
+async function sumarTope(env, t) {
+  if (t.usaDia) await env.USAGE.put(t.kDia, String(t.dia + 1), { expirationTtl: TTL_DIA });
+  if (t.usaSem) await env.USAGE.put(t.kSem, String(t.sem + 1), { expirationTtl: TTL_SEMANA });
+}
+
+// Un plan da acceso mientras no venza, aunque el usuario haya cancelado el cobro ('cancelled' conserva el acceso hasta 'hasta')
+const accesoVigente = rec => !!(rec && rec.hasta > Date.now() && (rec.st === 'activa' || rec.st === 'cancelled'));
 
 // ---- TikTok (Login Kit + Display API). Secretos en Cloudflare: TIKTOK_CLIENT_SECRET y TIKTOK_CLIENT_KEY.
 const TT_CORS = {
@@ -205,7 +244,26 @@ const PLAN_DE_PAYPAL = {
   'P-3LR7715776980651UNMPJK3I': { plan: 'basic', dias: 400 }, // Spark anual    76.88
   'P-84642585G68464039NMPJLXQ': { plan: 'pro', dias: 400 },   // Pro anual       166.88
   'P-9WE91137SG873881TNMPJNLQ': { plan: 'ultra', dias: 400 }, // Ultra MAX anual 213.89
+  'P-9FY68352BT164231CNMSNCRI': { plan: 'semanal', dias: 7 },  // Semanal: 7 días gratis y luego $1.99 cada semana
 };
+// Margen del plan semanal para que el aviso de cobro de PayPal llegue sin cortar el acceso
+const GRACIA_SEMANAL_MS = 6 * 3600 * 1000;
+
+// Cancela una suscripción en PayPal. true si quedó cancelada (o ya lo estaba).
+async function paypalCancelar(env, subId, motivo) {
+  const token = await paypalToken(env);
+  if (!token) { console.log('paypal-cancelar sin-token', subId); return false; }
+  const r = await fetch(PAYPAL_API + '/v1/billing/subscriptions/' + encodeURIComponent(subId) + '/cancel', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason: String(motivo).slice(0, 120) }),
+  });
+  if (r.status === 204) return true;
+  const txt = (await r.text().catch(() => '')).slice(0, 300);
+  if (r.status === 422 && /SUBSCRIPTION_STATUS_INVALID/.test(txt)) return true; // ya estaba cancelada o vencida
+  console.log('paypal-cancelar', subId, r.status, txt);
+  return false;
+}
 
 async function paypalToken(env) {
   const r = await fetch(PAYPAL_API + '/v1/oauth2/token', {
@@ -268,37 +326,76 @@ async function paypalWebhook(request, env) {
   const tipo = evento.event_type || '';
   const r = evento.resource || {};
 
-  // Primer pago de la suscripción: el uid viene en custom_id (lo envía la app al suscribirse)
+  const ok = () => new Response('ok', { status: 200 });
+
+  // Suscripción activada: el uid viene en custom_id (lo envía la app al suscribirse)
   if (tipo === 'BILLING.SUBSCRIPTION.ACTIVATED') {
     const info = PLAN_DE_PAYPAL[r.plan_id];
-    if (!r.custom_id || !info) return new Response('ok', { status: 200 });
+    if (!r.custom_id || !info) return ok();
+    const uid = r.custom_id;
+    const actual = await leerPlan(env, uid);
+
+    if (info.plan === 'semanal') {
+      // La prueba gratis se da una sola vez por usuario. Si ya la usó (o ya tiene un plan de pago vigente), se cancela y no da acceso.
+      const prueba = await env.USAGE.get('prueba:' + uid, 'json');
+      if (prueba && prueba.sub === r.id) return ok(); // aviso repetido de la misma suscripción
+      const tienePago = accesoVigente(actual) && actual.plan !== 'semanal';
+      if (prueba || tienePago) {
+        const listo = await paypalCancelar(env, r.id, prueba ? 'La prueba gratis ya fue usada' : 'Ya tienes un plan de pago activo');
+        return new Response(listo ? 'ok' : 'cancelar', { status: listo ? 200 : 500 }); // 500: PayPal reintenta el aviso
+      }
+      // La prueba dura hasta el primer cobro (next_billing_time); si no viene, 7 días
+      const proximo = Date.parse((r.billing_info && r.billing_info.next_billing_time) || '');
+      const ahora = Date.now();
+      const finPrueba = proximo > ahora && proximo - ahora <= 8 * 86400000 ? proximo : ahora + info.dias * 86400000;
+      await env.USAGE.put('sub:' + r.id, JSON.stringify({ uid, plan: info.plan, dias: info.dias }));
+      await env.USAGE.put('semanal-sub:' + uid, r.id);
+      await guardarPlan(env, uid, { plan: 'semanal', hasta: finPrueba + GRACIA_SEMANAL_MS, st: 'activa', sub: r.id });
+      await env.USAGE.put('prueba:' + uid, JSON.stringify({ sub: r.id, ts: ahora })); // al final: si algo falla antes, el reintento vuelve a entrar
+      return ok();
+    }
+
     await env.USAGE.put('sub:' + r.id, JSON.stringify({ uid: r.custom_id, plan: info.plan, dias: info.dias }));
-    await guardarPlan(env, r.custom_id, {
+    await guardarPlan(env, uid, {
       plan: info.plan, hasta: Date.now() + info.dias * 86400000, st: 'activa', sub: r.id,
     });
-    return new Response('ok', { status: 200 });
+    // Al pasar a un plan de pago se cancela el cobro semanal
+    const semanalSub = await env.USAGE.get('semanal-sub:' + uid);
+    if (semanalSub && semanalSub !== r.id) {
+      const listo = await paypalCancelar(env, semanalSub, 'Cambió a un plan de pago');
+      if (!listo) return new Response('cancelar', { status: 500 }); // PayPal reintenta; el plan nuevo ya quedó activo
+      await env.USAGE.delete('semanal-sub:' + uid);
+    }
+    return ok();
   }
 
-  // Cada renovación mensual
+  // Cada renovación (el cobro de $0 de la prueba no cuenta)
   if (tipo === 'PAYMENT.SALE.COMPLETED') {
-    const s = await env.USAGE.get('sub:' + r.billing_agreement_id);
-    if (!s) return new Response('ok', { status: 200 });
+    const subId = r.billing_agreement_id;
+    const s = subId && (await env.USAGE.get('sub:' + subId));
+    if (!s) return ok();
+    if (Number(r.amount && r.amount.total) === 0) return ok();
     const { uid, plan, dias } = JSON.parse(s);
     const actual = await leerPlan(env, uid);
-    if (actual && actual.st !== 'activa') return new Response('ok', { status: 200 });
+    if (actual && actual.sub !== subId) return ok(); // cobro de una suscripción anterior
+    if (actual && actual.st !== 'activa' && actual.st !== 'cancelled') return ok();
     await guardarPlan(env, uid, {
-      plan, hasta: Date.now() + dias * 86400000, st: 'activa', sub: r.billing_agreement_id,
+      plan, hasta: Date.now() + dias * 86400000 + (plan === 'semanal' ? GRACIA_SEMANAL_MS : 0),
+      st: actual ? actual.st : 'activa', sub: subId,
     });
-    return new Response('ok', { status: 200 });
+    return ok();
   }
 
-  // Cancelación, pausa o vencimiento: el plan termina
+  // Cancelación, pausa o vencimiento. Si cancela, conserva el acceso hasta el final de lo ya pagado; pausa y vencimiento lo cortan.
   if (['BILLING.SUBSCRIPTION.CANCELLED', 'BILLING.SUBSCRIPTION.SUSPENDED', 'BILLING.SUBSCRIPTION.EXPIRED'].includes(tipo)) {
     const s = await env.USAGE.get('sub:' + r.id);
-    if (!s) return new Response('ok', { status: 200 });
+    if (!s) return ok();
     const { uid, plan } = JSON.parse(s);
-    await guardarPlan(env, uid, { plan, hasta: 0, st: tipo.split('.').pop().toLowerCase(), sub: r.id });
-    return new Response('ok', { status: 200 });
+    const actual = await leerPlan(env, uid);
+    if (actual && actual.sub !== r.id) return ok(); // aviso de una suscripción anterior: no toca el plan actual
+    const st = tipo.split('.').pop().toLowerCase();
+    await guardarPlan(env, uid, { plan, hasta: st === 'cancelled' && actual ? actual.hasta : 0, st, sub: r.id });
+    return ok();
   }
 
   return new Response('ok', { status: 200 });
@@ -307,7 +404,7 @@ async function paypalWebhook(request, env) {
 // La app pregunta su plan: POST /plan { idToken }
 async function tienePlanActivo(env, uid) {
   const rec = await leerPlan(env, uid);
-  return !!(rec && rec.st === 'activa' && rec.hasta > Date.now());
+  return accesoVigente(rec);
 }
 
 async function rutaPlan(request, env) {
@@ -316,14 +413,14 @@ async function rutaPlan(request, env) {
   if (!who) return json({ error: 'auth' }, 401);
   if (who.anon) return json({ plan: 'free', hasta: 0 });
   const rec = await leerPlan(env, who.uid);
-  const activo = rec && rec.st === 'activa' && rec.hasta > Date.now();
+  const activo = accesoVigente(rec);
   return json({ plan: activo ? rec.plan : 'free', hasta: activo ? rec.hasta : 0 });
 }
 
 // Plan activo del usuario: 'basic' (Spark), 'pro', 'ultra' (Ultra MAX) o 'gratis'
 async function planDe(env, uid) {
   const rec = await leerPlan(env, uid);
-  return rec && rec.st === 'activa' && rec.hasta > Date.now() && PLANES[rec.plan] ? rec.plan : 'gratis';
+  return accesoVigente(rec) && PLANES[rec.plan] ? rec.plan : 'gratis';
 }
 
 // Token temporal para la llamada en vivo. La clave de Gemini se queda en el servidor.
@@ -339,6 +436,7 @@ async function liveToken(request, env) {
   const planId = owner ? 'ultra' : await planDe(env, who.uid);
   let duracion;
   let kSemana = null, usadoSemana = 0;
+  let kDiaLive = null, usadoDia = 0;
 
   if (owner) {
     duracion = LIVE_OWNER_SEG;
@@ -351,6 +449,14 @@ async function liveToken(request, env) {
     }
     await env.USAGE.put(kRegalo, String(ahora), { expirationTtl: 60 * 60 * 24 * 365 * 5 });
     duracion = LIVE_GRATIS_SEG;
+  } else if (planId === 'semanal') {
+    // Semanal: 90 segundos por día (hora de Nueva York). La llamada puede durar lo que quede del día; se reserva al empezar.
+    const dia = diaNuevaYork(new Date(ahora));
+    kDiaLive = 'live-dia:' + who.uid + ':' + dia;
+    usadoDia = await num(env, kDiaLive);
+    const resta = PLANES.semanal.liveDiaSeg - usadoDia;
+    if (resta < LIVE_MIN_SEG) return json({ error: 'live-dia', reset: proximoDiaNY(new Date(ahora)) }, 429);
+    duracion = resta;
   } else {
     const plan = PLANES[planId];
     kSemana = 'live-semana:' + who.uid + ':' + weekKey(new Date(ahora));
@@ -382,6 +488,7 @@ async function liveToken(request, env) {
     return json({ error: 'live', status: r.status, detalle }, 502);
   }
   if (kSemana) await env.USAGE.put(kSemana, String(usadoSemana + duracion), { expirationTtl: TTL_SEMANA });
+  if (kDiaLive) await env.USAGE.put(kDiaLive, String(usadoDia + duracion), { expirationTtl: TTL_DIA });
   const d = await r.json();
   return json({ token: d.name, model: LIVE_MODEL, segundos: owner ? 0 : duracion, gratis: planId === 'gratis' });
 }
@@ -426,11 +533,19 @@ async function rutaEfecto(request, env) {
   if (!who) return json({ error: 'auth' }, 401);
   if (who.anon) return json({ error: 'plan' }, 403);
   if (who.uid === OWNER_UID) return json({ ok: true, ilimitado: true });
-  if ((await planDe(env, who.uid)) !== 'gratis') return json({ ok: true, ilimitado: true });
+  const planId = await planDe(env, who.uid);
+  if (planId === 'semanal') {
+    const p = PLANES.semanal;
+    const t = await revisarTope(env, who.uid, 'png', p.pngDia, p.pngSemana, new Date());
+    if (t.error) return json(t, 429);
+    await sumarTope(env, t);
+    return json({ ok: true, usadas: t.dia + 1, limite: p.pngDia });
+  }
+  if (planId !== 'gratis') return json({ ok: true, ilimitado: true });
   const dia = diaNuevaYork(new Date());
   const clave = 'efx:' + who.uid + ':' + dia;
   const usadas = Number(await env.USAGE.get(clave)) || 0;
-  if (usadas >= EFX_GRATIS_DIA) return json({ error: 'limit', limite: EFX_GRATIS_DIA }, 429);
+  if (usadas >= EFX_GRATIS_DIA) return json({ error: 'limit', motivo: 'dia', reset: proximoDiaNY(new Date()), limite: EFX_GRATIS_DIA }, 429);
   await env.USAGE.put(clave, String(usadas + 1), { expirationTtl: 60 * 60 * 72 });
   return json({ ok: true, usadas: usadas + 1, limite: EFX_GRATIS_DIA });
 }
@@ -454,9 +569,16 @@ async function rutaImagen(request, env) {
   if (idx.dia !== hoy) { idx.dia = hoy; idx.usadas = {}; }
   const usadas = (idx.usadas && idx.usadas[nombre]) || 0;
   const esDueno = who.uid === OWNER_UID;
-  if (!esDueno && usadas >= modelo.max) {
+  // Semanal: solo FLUX.2 klein, con tope por día (hora de Nueva York) y por semana
+  let topeImg = null;
+  if (!esDueno && (await planDe(env, who.uid)) === 'semanal') {
+    if (nombre !== 'klein') return json({ error: 'plan', motivo: 'modelo' }, 403);
+    topeImg = await revisarTope(env, who.uid, 'img', PLANES.semanal.imgDia, PLANES.semanal.imgSemana, ahora);
+    if (topeImg.error) return json({ ...topeImg, modelo: nombre }, 429);
+  }
+  if (!esDueno && !topeImg && usadas >= modelo.max) {
     const manana = Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), ahora.getUTCDate() + 1);
-    return json({ error: 'limit', reset: manana, limite: modelo.max, modelo: nombre }, 429);
+    return json({ error: 'limit', motivo: 'dia', reset: manana, limite: modelo.max, modelo: nombre }, 429);
   }
 
   const kNeu = 'img-neuronas:' + hoy;
@@ -487,8 +609,9 @@ async function rutaImagen(request, env) {
     idx.items = todas.slice(0, IMG_MAX_GUARDADAS);
     await env.USAGE.put('imgidx:' + who.uid, JSON.stringify(idx));
     await env.USAGE.put(kNeu, String(gastadas + costo), { expirationTtl: IMG_TTL });
+    if (topeImg) await sumarTope(env, topeImg);
     for (const s of todas.slice(IMG_MAX_GUARDADAS)) await env.USAGE.delete('img:' + who.uid + ':' + s.id);
-    return json({ image: r.image, id, usadas: usadas + 1, limite: modelo.max, modelo: nombre });
+    return json({ image: r.image, id, usadas: usadas + 1, limite: topeImg ? PLANES.semanal.imgDia : modelo.max, modelo: nombre });
   } catch (e) {
     console.log('imagen error', e && e.message);
     return json({ error: 'img', detalle: String((e && e.message) || '').slice(0, 200) }, 502);
@@ -618,6 +741,12 @@ export default {
         if (total >= GUEST_SEMANA) return json({ error: 'limit', motivo: 'semana', reset: nextWeekMs(now) }, 429);
       }
     }
+    // Semanal: 6 usos de YouTube y 6 de TikTok por día (hora de Nueva York)
+    let topeUso = null;
+    if (planId === 'semanal' && !owner && plan.usosDia[kind]) {
+      topeUso = await revisarTope(env, who.uid, 'uso-' + kind, plan.usosDia[kind], null, now);
+      if (topeUso.error) return json(topeUso, 429);
+    }
 
     const payload = { contents };
     if (body.system) payload.systemInstruction = { parts: [{ text: String(body.system).slice(0, 8000) }] };
@@ -674,6 +803,7 @@ export default {
               await env.USAGE.put(kPal, String(nuevo), { expirationTtl: TTL_SEMANA });
               await env.USAGE.put(kTipo, String((await num(env, kTipo)) + inc), { expirationTtl: TTL_SEMANA });
               uso = { total: nuevo, limite: plan.palabras, reinicia: nextWeekMs(now) };
+              if (topeUso) await sumarTope(env, topeUso);
             } else {
               await env.USAGE.put(kTotal, String(total + inc), { expirationTtl: TTL_SEMANA });
             }
@@ -712,6 +842,7 @@ export default {
         usoTotal = pal + inc;
         await env.USAGE.put(kPal, String(usoTotal), { expirationTtl: TTL_SEMANA });
         await env.USAGE.put(kTipo, String((await num(env, kTipo)) + inc), { expirationTtl: TTL_SEMANA });
+        if (topeUso) await sumarTope(env, topeUso);
       } else {
         await env.USAGE.put(kTotal, String(total + inc), { expirationTtl: TTL_SEMANA });
       }

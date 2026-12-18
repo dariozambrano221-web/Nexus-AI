@@ -467,6 +467,15 @@ France|France|França|France|Frankreich|Франция|法国|フランス|Franc
 Deutschland|Germany|Alemanha|Allemagne|Deutschland|Германия|德国|ドイツ|Germania|독일
 United States|United States|Estados Unidos|États-Unis|Vereinigte Staaten|США|美国|アメリカ|Stati Uniti|미국
 Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX|Ultra MAX
+Semanal|Weekly|Semanal|Hebdomadaire|Wöchentlich|Недельный|每周|週間|Settimanale|주간
+Plan Semanal|Weekly plan|Plano semanal|Forfait hebdomadaire|Wochenplan|Недельный тариф|每周套餐|週間プラン|Piano settimanale|주간 요금제
+7 días gratis y luego US$1.99 cada semana.|7 days free, then US$1.99 every week.|7 dias grátis e depois US$1,99 por semana.|7 jours gratuits, puis 1,99 US$ par semaine.|7 Tage gratis, danach 1,99 US$ pro Woche.|7 дней бесплатно, затем 1,99 $ в неделю.|免费试用7天，之后每周1.99美元。|7日間無料、その後は毎週1.99米ドル。|7 giorni gratis, poi 1,99 US$ a settimana.|7일 무료, 이후 매주 US$1.99.
+La prueba gratis se da una sola vez por cuenta.|The free trial is given once per account.|O teste grátis é dado uma única vez por conta.|L’essai gratuit n’est offert qu’une fois par compte.|Die Gratis-Testphase gibt es nur einmal pro Konto.|Бесплатный пробный период предоставляется один раз на аккаунт.|免费试用每个账号仅限一次。|無料トライアルはアカウントごとに1回のみです。|La prova gratuita è disponibile una sola volta per account.|무료 체험은 계정당 한 번만 제공됩니다.
+Llegaste a tu límite de hoy.|You reached today’s limit.|Você atingiu o limite de hoje.|Vous avez atteint la limite du jour.|Du hast das heutige Limit erreicht.|Вы достигли сегодняшнего лимита.|你已达到今日上限。|本日の上限に達しました。|Hai raggiunto il limite di oggi.|오늘의 한도에 도달했습니다.
+Llegaste a tu límite de esta semana.|You reached this week’s limit.|Você atingiu o limite desta semana.|Vous avez atteint la limite de la semaine.|Du hast das Wochenlimit erreicht.|Вы достигли лимита на эту неделю.|你已达到本周上限。|今週の上限に達しました。|Hai raggiunto il limite di questa settimana.|이번 주 한도에 도달했습니다.
+Ya usaste el tiempo de llamadas de hoy.|You used today’s call time.|Você usou o tempo de chamadas de hoje.|Vous avez utilisé le temps d’appel du jour.|Du hast die heutige Anrufzeit verbraucht.|Вы использовали время звонков на сегодня.|你已用完今日通话时间。|本日の通話時間を使い切りました。|Hai usato il tempo di chiamata di oggi.|오늘의 통화 시간을 모두 사용했습니다.
+Llegaste a tus descargas de hoy. Se reinician a medianoche (hora de Nueva York).|You reached today’s downloads. They reset at midnight (New York time).|Você atingiu os downloads de hoje. Reiniciam à meia-noite (horário de Nova York).|Vous avez atteint les téléchargements du jour. Ils se réinitialisent à minuit (heure de New York).|Du hast die heutigen Downloads erreicht. Sie werden um Mitternacht (New Yorker Zeit) zurückgesetzt.|Вы достигли лимита загрузок на сегодня. Сброс в полночь (по времени Нью-Йорка).|你已达到今日下载上限。将在午夜（纽约时间）重置。|本日のダウンロード上限に達しました。午前0時（ニューヨーク時間）にリセットされます。|Hai raggiunto i download di oggi. Si reimpostano a mezzanotte (ora di New York).|오늘의 다운로드 한도에 도달했습니다. 자정(뉴욕 시간)에 초기화됩니다.
+Llegaste a tus descargas de esta semana. Se reinician el lunes.|You reached this week’s downloads. They reset on Monday.|Você atingiu os downloads desta semana. Reiniciam na segunda-feira.|Vous avez atteint les téléchargements de la semaine. Ils se réinitialisent lundi.|Du hast die Downloads dieser Woche erreicht. Sie werden am Montag zurückgesetzt.|Вы достигли лимита загрузок на эту неделю. Сброс в понедельник.|你已达到本周下载上限。将在周一重置。|今週のダウンロード上限に達しました。月曜日にリセットされます。|Hai raggiunto i download di questa settimana. Si reimpostano lunedì.|이번 주 다운로드 한도에 도달했습니다. 월요일에 초기화됩니다.
 Basic|Basic|Basic|Basic|Basic|Basic|Basic|Basic|Basic|Basic
 Pro|Pro|Pro|Pro|Pro|Pro|Pro|Pro|Pro|Pro
 Facebook|Facebook|Facebook|Facebook|Facebook|Facebook|Facebook|Facebook|Facebook|Facebook
@@ -632,12 +641,13 @@ function md(t){
 const PLANS=[
  {id:'invitado',name:'Invitado',price:0,lim:{chat:1500,tool:0,yt:0,img:0,chimg:0,chdoc:0,docgen:0}},
  {id:'gratis',name:'Gratis',price:0,lim:{chat:24000,tool:24000,yt:24000,img:1,chimg:0,chdoc:2,docgen:2}},
+ {id:'semanal',name:'Semanal',price:1.99,desc:'7 días gratis y luego US$1.99 cada semana. Chat, herramientas, YouTube y TikTok con 12.000 palabras por semana, todos los modelos de texto de Gemini, imágenes con FLUX.2 klein y llamadas en vivo con tope diario.',lim:{chat:12000,tool:12000,yt:12000,img:100,chimg:0,chdoc:0,docgen:0}},
  {id:'basic',name:'Spark',price:6.99,year:76.88,desc:'Acceso a NEPSUS AI con chat de texto, herramientas de IA y análisis de YouTube, con límites semanales. Incluye imágenes y documentos con límite mensual.',lim:{chat:55000,tool:55000,yt:55000,img:20,chimg:30,chdoc:20,docgen:20}},
  {id:'pro',name:'Pro',price:14.99,year:166.88,desc:'Más uso que Basic en chat, herramientas y YouTube, con límites semanales. Más imágenes y documentos por mes.',lim:{chat:122000,tool:122000,yt:122000,img:80,chimg:100,chdoc:80,docgen:80}},
  {id:'ultra',name:'Ultra MAX',price:19.99,year:213.89,desc:'El plan con más uso de NEPSUS AI, con límites semanales y mensuales para chat, herramientas, YouTube, imágenes y documentos.',lim:{chat:200000,tool:200000,yt:200000,img:250,chimg:250,chdoc:200,docgen:200}}
 ];
 const CHAT_MODELS_UI=[{id:'gemini-3.5-flash-lite',n:'Gemini 3.5 Flash-Lite'},{id:'gemini-3.6-flash',n:'Gemini 3.6 Flash'},{id:'gemini-3.8-flash',n:'Gemini 3.8 Flash'},{id:'gemini-4-hydrogen',n:'Gemini 4 Hydrogen'}];
-const MODELOS_PLAN={gratis:['gemini-3.5-flash-lite','gemini-3.6-flash'],basic:['gemini-3.5-flash-lite'],pro:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],ultra:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen']};
+const MODELOS_PLAN={gratis:['gemini-3.5-flash-lite','gemini-3.6-flash'],semanal:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],basic:['gemini-3.5-flash-lite'],pro:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],ultra:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen']};
 // Modelos en pausa (igual que MODELOS_EN_PAUSA en worker.js). Vacía = ninguno en pausa.
 const MODELOS_EN_PAUSA=[];
 const MODELO_PREDETERMINADO='gemini-3.5-flash-lite';
@@ -936,7 +946,7 @@ async function ask(input,opts){
   finally{if(st.busy===ctl)st.busy=null;st.thinkAt=null}
 }
 const fmtLeft=ms=>{const m=Math.max(0,Math.round((ms-Date.now())/6e4));return (m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' min'};
-const errText=e=>e&&e.code==='saturado'?T('Gemini está saturado por Google en este momento. Intenté otra vez y sigue sin responder. Prueba con Gemini 3.5 o vuelve en unos minutos.'):e&&e.code==='limit'?T('Llegaste a tu límite.')+' '+T('Se restablece en')+' '+fmtLeft(e.reset)+'.':(e&&e.msg?'['+e.msg+'] ':'')+T(e&&e.code==='quota'?'Se alcanzó el límite gratuito de la IA. Intenta más tarde.':e&&e.code==='noai'?'La IA no está disponible en esta vista.':'No se pudo completar. Intenta otra vez.');
+const errText=e=>e&&e.code==='saturado'?T('Gemini está saturado por Google en este momento. Intenté otra vez y sigue sin responder. Prueba con Gemini 3.5 o vuelve en unos minutos.'):e&&e.code==='limit'?T(e.motivo==='dia'?'Llegaste a tu límite de hoy.':e.motivo==='semana'?'Llegaste a tu límite de esta semana.':'Llegaste a tu límite.')+' '+T('Se restablece en')+' '+fmtLeft(e.reset)+'.':(e&&e.msg?'['+e.msg+'] ':'')+T(e&&e.code==='quota'?'Se alcanzó el límite gratuito de la IA. Intenta más tarde.':e&&e.code==='noai'?'La IA no está disponible en esta vista.':'No se pudo completar. Intenta otra vez.');
 
 /* vistas */
 const opts=(list,val)=>list.map(o=>'<option value="'+esc(o)+'"'+(o===val?' selected':'')+'>'+esc(T(o))+'</option>').join('');
@@ -1053,11 +1063,13 @@ const VIEWS={
   const payCard=(id,n,m,y)=>'<div class="card"><h3>'+n+'</h3>'
     +'<div class="billopt"><div class="top"><b>'+T('Plan mensual')+'</b><b class="price">US$'+m+' / '+T('mes')+'</b></div><div class="pp" data-pp-plan="'+id+'" data-pp-cycle="m"></div></div>'
     +'<div class="billopt"><div class="top"><b>'+T('Plan anual')+'</b><b class="price">US$'+y+' / '+T('año')+'</b></div><p class="muted">'+T('Ahorras')+' US$'+(m*12-y).toFixed(2)+' '+T('al año frente al plan mensual.')+'</p><div class="pp" data-pp-plan="'+id+'" data-pp-cycle="y"></div></div></div>';
+  const payCardSemanal=()=>'<div class="card"><h3>'+T('Plan Semanal')+'</h3><div class="billopt"><div class="top"><b>'+T('7 días gratis y luego US$1.99 cada semana.')+'</b></div><ul>'+featsHTML(PLANS.find(p=>p.id==='semanal'))+'</ul><p class="muted">'+T('La prueba gratis se da una sola vez por cuenta.')+'</p><div class="pp" data-pp-plan="semanal" data-pp-cycle="w"></div></div></div>';
   setTimeout(()=>window.NXPAYMOUNT&&window.NXPAYMOUNT(),50);
   const own=OWNER?'<div class="card"><h3>'+T('Probar como dueño')+'</h3>'+PLANS.filter(p=>p.id!=='invitado').map(p=>'<button class="btn full" data-act="testplan" data-id="'+p.id+'">'+T(p.name)+(plan().id===p.id?' ✓':'')+'</button>').join('')+'</div>':'';
   return head(T('Planes'),'config')
   +'<div class="banner">'+T('Suscríbete con PayPal. Tu plan se activa al confirmar el pago.')+'</div>'
   +'<div class="card'+(plan().id==='gratis'?' on':'')+'"><div class="top"><h3>'+T('Plan gratis')+'</h3><b class="price">US$0</b></div><ul>'+featsHTML(PLANS.find(p=>p.id==='gratis'))+'</ul></div>'
+  +payCardSemanal()
   +payCard('basic',T('Plan Spark'),'6.99','76.88')
   +payCard('pro',T('Plan Pro'),'14.99','166.88')
   +payCard('ultra',T('Plan Ultra MAX'),'19.99','213.89')
@@ -1298,7 +1310,7 @@ async function permisoEfecto(){
   const u=auth.currentUser;if(!u){toast(T('Inicia sesión para descargar.'));return false}
   const idToken=await u.getIdToken();
   const r=await fetch(CONFIG.server+'/efecto/descarga',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken})});
-  if(r.status===429){toast(T('Llegaste a tus 5 descargas gratis de hoy. Se reinician a medianoche (hora de Nueva York). Con un plan de pago descargas sin límite.'));return false}
+  if(r.status===429){const d=await r.json().catch(()=>({}));toast(d.motivo==='semana'?T('Llegaste a tus descargas de esta semana. Se reinician el lunes.'):d.limite&&d.limite!==5?T('Llegaste a tus descargas de hoy. Se reinician a medianoche (hora de Nueva York).'):T('Llegaste a tus 5 descargas gratis de hoy. Se reinician a medianoche (hora de Nueva York). Con un plan de pago descargas sin límite.'));return false}
   return true;
  }catch(e){return true}
 }
@@ -1631,7 +1643,7 @@ aiReady=(async()=>{try{const cl=window.NXH;if(cl&&cl.use){AI=await cl.use('sampl
 <script type="module">
 const CONFIG={
   paypalClientId:"BAA2aTKnw3E4a5vO0E-oKBhJgi02Tk3GmV0_hBwZEgsdU5aucnEM8b0V3F-ug_rRH_5tUusAuCz2oWvPY4",
-  paypalPlans:{basic:{m:'P-2F781399EU2358045NMPHXVY',y:'P-3LR7715776980651UNMPJK3I'},pro:{m:'P-1W317426EA923643YNMPHY6Y',y:'P-84642585G68464039NMPJLXQ'},ultra:{m:'P-6L144153KL777331HNMPH2QI',y:'P-9WE91137SG873881TNMPJNLQ'}},
+  paypalPlans:{semanal:{w:'P-9FY68352BT164231CNMSNCRI'},basic:{m:'P-2F781399EU2358045NMPHXVY',y:'P-3LR7715776980651UNMPJK3I'},pro:{m:'P-1W317426EA923643YNMPHY6Y',y:'P-84642585G68464039NMPJLXQ'},ultra:{m:'P-6L144153KL777331HNMPH2QI',y:'P-9WE91137SG873881TNMPJNLQ'}},
   firebase:{
     apiKey:"AIzaSyApojYRBd-vC934Wec_wjG15G4CNZNfHoo",
     authDomain:"nexus-ai-9ab97.firebaseapp.com",
@@ -1728,7 +1740,7 @@ async function boot(){
     if(!auth.currentUser){cont.forEach(c=>{c.dataset.done='1';c.innerHTML='<p class="muted">'+T('Inicia sesión para suscribirte.')+'</p>'});return}
     const pp=await loadPP();
     if(!pp)return;
-    cont.forEach(c=>{c.dataset.done='1';const pl=CONFIG.paypalPlans[c.dataset.ppPlan];if(!pl)return;montarBoton(c,c.dataset.ppCycle==='y'?pl.y:pl.m)});
+    cont.forEach(c=>{c.dataset.done='1';const pl=CONFIG.paypalPlans[c.dataset.ppPlan];if(!pl)return;montarBoton(c,c.dataset.ppCycle==='w'?pl.w:c.dataset.ppCycle==='y'?pl.y:pl.m)});
   };
 
   /* Llamada en vivo (Gemini Live). El navegador recibe solo un token temporal del Worker. */
@@ -1798,8 +1810,8 @@ async function boot(){
     clearTimeout(tmToken);
     if(!res.ok){
       console.warn('live: token estado',res.status,data);
-      const msg=(data.error==='regalo'?T('Ya usaste tu llamada gratis. Vuelve a llamar en 48 horas o contrata un plan de suscripción para hablar más.'):data.error==='live-semana'?T('Ya usaste el tiempo de llamadas de esta semana.'):data.error==='plan'?T('Inicia sesión para usar las llamadas en vivo.'):T('No se pudo iniciar la llamada.'))+' ('+res.status+(data.error?', '+data.error:'')+')'+(data.detalle?' Google dice: '+data.detalle:'');
-      cerrarLive(msg,data.error==='regalo'||data.error==='plan'||data.error==='live-semana');return;
+      const msg=(data.error==='regalo'?T('Ya usaste tu llamada gratis. Vuelve a llamar en 48 horas o contrata un plan de suscripción para hablar más.'):data.error==='live-semana'?T('Ya usaste el tiempo de llamadas de esta semana.'):data.error==='live-dia'?T('Ya usaste el tiempo de llamadas de hoy.'):data.error==='plan'?T('Inicia sesión para usar las llamadas en vivo.'):T('No se pudo iniciar la llamada.'))+' ('+res.status+(data.error?', '+data.error:'')+')'+(data.detalle?' Google dice: '+data.detalle:'');
+      cerrarLive(msg,data.error==='regalo'||data.error==='plan'||data.error==='live-semana'||data.error==='live-dia');return;
     }
     const L={ws:null,ctx:null,play:null,stream:null,proc:null,tick:null,corte:null,queue:[],nextT:0,listo:false,t0:0,tokenAt:Date.now()};
     LIVE=L;
@@ -1963,7 +1975,7 @@ async function boot(){
       guest:u.isAnonymous,
       upgrade:()=>U.linkWithPopup(auth.currentUser,new U.GoogleAuthProvider()).then(()=>location.reload()).catch(e=>console.error(e)),
        leave:()=>U.signOut(auth).then(()=>location.reload()),
-      genImageCF:async(prompt,modelo='schnell')=>{const tarda=()=>new Promise((_,rej)=>setTimeout(()=>rej({msg:'Tu sesión tardó demasiado. Recarga la página e intenta otra vez.'}),15000));await Promise.race([auth.authStateReady(),tarda()]);const user=auth.currentUser;if(!user)throw{msg:'Inicia sesión para probar.'};const idToken=await Promise.race([user.getIdToken(),tarda()]);const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),90000);let r;try{r=await fetch(CONFIG.server+'/imagen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,prompt,modelo}),signal:ctl.signal})}catch(e){throw{msg:e&&e.name==='AbortError'?'La imagen tardó demasiado. Intenta de nuevo.':'No se pudo conectar con el servidor de imágenes.'}}finally{clearTimeout(to)}const d=await r.json().catch(()=>({}));if(r.status===429)throw{msg:d.error==='tope'?'Hoy ya se agotó el cupo de imágenes para todos. Intenta mañana.':'Llegaste al límite de '+(d.limite||1)+' imagen'+((d.limite||1)===1?'':'es')+' por día con este modelo. Intenta mañana.'};if(!r.ok)throw{msg:'Cloudflare: '+(d.error||'error')+(d.detalle?' - '+d.detalle:'')+' ['+r.status+']'};if(!d.image)throw{msg:'Cloudflare no devolvió imagen'};return {url:'data:image/png;base64,'+d.image,id:d.id}},
+      genImageCF:async(prompt,modelo='schnell')=>{const tarda=()=>new Promise((_,rej)=>setTimeout(()=>rej({msg:'Tu sesión tardó demasiado. Recarga la página e intenta otra vez.'}),15000));await Promise.race([auth.authStateReady(),tarda()]);const user=auth.currentUser;if(!user)throw{msg:'Inicia sesión para probar.'};const idToken=await Promise.race([user.getIdToken(),tarda()]);const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),90000);let r;try{r=await fetch(CONFIG.server+'/imagen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,prompt,modelo}),signal:ctl.signal})}catch(e){throw{msg:e&&e.name==='AbortError'?'La imagen tardó demasiado. Intenta de nuevo.':'No se pudo conectar con el servidor de imágenes.'}}finally{clearTimeout(to)}const d=await r.json().catch(()=>({}));if(r.status===403&&d.error==='plan'&&d.motivo==='modelo')throw{msg:'Tu plan solo incluye imágenes con FLUX.2 klein. Elige ese modelo.'};if(r.status===429)throw{msg:d.error==='tope'?'Hoy ya se agotó el cupo de imágenes para todos. Intenta mañana.':d.motivo==='semana'?'Llegaste al límite de imágenes de esta semana ('+(d.limite||25)+'). Se restablece el lunes.':'Llegaste al límite de '+(d.limite||1)+' imagen'+((d.limite||1)===1?'':'es')+' por día con este modelo. Intenta mañana.'};if(!r.ok)throw{msg:'Cloudflare: '+(d.error||'error')+(d.detalle?' - '+d.detalle:'')+' ['+r.status+']'};if(!d.image)throw{msg:'Cloudflare no devolvió imagen'};return {url:'data:image/png;base64,'+d.image,id:d.id}},
       listImgs:async()=>{const u=auth.currentUser;if(!u)return[];const idToken=await u.getIdToken();const r=await fetch(CONFIG.server+'/imagen/lista',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken})});const d=await r.json().catch(()=>({}));return d.items||[]},
       verImg:async(id)=>{const u=auth.currentUser;if(!u)return null;const idToken=await u.getIdToken();const r=await fetch(CONFIG.server+'/imagen/ver',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,id})});const d=await r.json().catch(()=>({}));return d.image?'data:image/png;base64,'+d.image:null},
       delImg:async(id)=>{const u=auth.currentUser;if(!u)return;const idToken=await u.getIdToken();await fetch(CONFIG.server+'/imagen/borrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,id})})},
