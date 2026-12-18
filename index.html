@@ -140,6 +140,8 @@ html,body{touch-action:pan-y}.ico{padding:6px 8px;display:inline-flex;align-item
 window.startNexus=function(){
 'use strict';
 const TRS=`Chat|Chat|Chat|Chat|Chat|Чат|聊天|チャット|Chat|채팅
+y editores|and editors|e editores|et éditeurs|und Editoren|и редакторы|和编辑器|とエディター|e editor|및 편집기
+y perfil|and profile|e perfil|et profil|und Profil|и профиль|和个人资料|とプロフィール|e profilo|및 프로필
 Abrir perfil|Open profile|Abrir perfil|Ouvrir le profil|Profil öffnen|Открыть профиль|打开个人资料|プロフィールを開く|Apri profilo|프로필 열기
 Ver planes de suscripción|View subscription plans|Ver planos de assinatura|Voir les forfaits d'abonnement|Abo-Pläne ansehen|Посмотреть тарифы|查看订阅套餐|サブスクリプションプランを見る|Vedi piani di abbonamento|구독 요금제 보기
 Ninguna foto seleccionada|No photo selected|Nenhuma foto selecionada|Aucune photo sélectionnée|Kein Foto ausgewählt|Фото не выбрано|未选择照片|写真が選択されていません|Nessuna foto selezionata|선택된 사진 없음
@@ -1096,7 +1098,7 @@ function render0(){
   $('#app').innerHTML=VIEWS[st.view]();
   $('#app').className=st.view==='chat'?'chatv':'';
   const cur={tool:'crear',editor:'crear',historial:'config',planes:'config',perfil:'config'}[st.view]||st.view;
-  $('#nav').innerHTML='<b class="logo">Nepsus AI</b><div class="sbtop"><button class="btn" data-act="newchat">+ '+T('Nuevo chat')+'</button></div>'+[['chat','Chat'],['crear','Herramientas<br>y editores'],['imagen','Imagen'],['youtube','YouTube'],['config','Ajustes<br>y perfil']].map(n=>'<button data-act="go" data-id="'+n[0]+'"'+(cur===n[0]?' aria-current="page"':'')+'><span aria-hidden="true">'+ICONS[n[0]]+'</span>'+T(n[1])+'</button>').join('');
+  $('#nav').innerHTML='<b class="logo">Nepsus AI</b><div class="sbtop"><button class="btn" data-act="newchat">+ '+T('Nuevo chat')+'</button></div>'+[['chat','Chat'],['crear','Herramientas<br>y editores'],['imagen','Imagen'],['youtube','YouTube'],['config','Ajustes<br>y perfil']].map(n=>'<button data-act="go" data-id="'+n[0]+'"'+(cur===n[0]?' aria-current="page"':'')+'><span aria-hidden="true">'+ICONS[n[0]]+'</span>'+n[1].split('<br>').map(x=>T(x)).join('<br>')+'</button>').join('');
   if(st.view==='chat'){const th=$('#thread');if(th)th.scrollTop=th.scrollHeight}
   if((st.view==='imagen'||st.view==='editor')&&st.ed)draw();
 }
