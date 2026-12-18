@@ -43,7 +43,9 @@ async function llamarGemini(model, env, payload, kind, stream) {
     if (r.status !== 400) { await avisar('error-con-nivel', r); return r; }
     console.log('nivel-rechazado', model, (await r.text()).slice(0, 300));
   }
-  const r2 = await fetch(url, { method: 'POST', headers: cabezas, body: JSON.stringify(payload) });
+  // El chat pide un tope alto de salida para que la respuesta no se corte a medias
+  const conTope = kind === 'chat' && !payload.generationConfig ? { ...payload, generationConfig: { maxOutputTokens: 8192 } } : payload;
+  const r2 = await fetch(url, { method: 'POST', headers: cabezas, body: JSON.stringify(conTope) });
   await avisar('error-sin-nivel', r2);
   return r2;
 }
