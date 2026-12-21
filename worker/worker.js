@@ -20,6 +20,8 @@ const PLANES = {
   basic:  { modelos: ['gemini-3.5-flash-lite'], palabras: 55000, llamadaSeg: 7 * 60, semanaSeg: 10 * 60 },
   pro:    { modelos: MODELOS_TODOS, palabras: 122000, llamadaSeg: 10 * 60, semanaSeg: 25 * 60 },
   ultra:  { modelos: MODELOS_TODOS, palabras: 200000, llamadaSeg: 15 * 60, semanaSeg: 55 * 60 },
+  // Nepsus Blaze: pago único de 30 días (sin renovación automática). Mismos límites que Pro.
+  blaze:  { modelos: MODELOS_TODOS, palabras: 122000, llamadaSeg: 10 * 60, semanaSeg: 25 * 60 },
   // Semanal ("Nepsus AI Semanal - 7 días gratis"): palabras por semana calendario; el resto son topes por día (hora de Nueva York).
   // usosDia: usos de YouTube y de TikTok por día. liveDiaSeg: segundos de llamada en vivo por día; liveSemanaSeg: total semanal (no es 7 veces el diario).
   // imgDia/imgSemana: imágenes con FLUX.2 klein (FLUX.1 schnell no está incluido). pngDia/pngSemana: descargas PNG del editor.
@@ -328,6 +330,21 @@ async function paypalWebhook(request, env) {
 
   const ok = () => new Response('ok', { status: 200 });
 
+  // Nepsus Blaze (pago único): respaldo por si el usuario no vuelve a la app tras pagar
+  if (tipo === 'CHECKOUT.ORDER.APPROVED') {
+    const uid = r.id && (await env.USAGE.get('orden-pend:' + r.id));
+    if (!uid) return ok(); // no es una orden de Blaze creada por la app
+    const res = await procesarOrdenBlaze(env, await capturarOrdenBlaze(env, r.id));
+    return res.error === 'paypal' ? new Response('paypal', { status: 500 }) : ok();
+  }
+  if (tipo === 'PAYMENT.CAPTURE.COMPLETED') {
+    const orderId = r.supplementary_data && r.supplementary_data.related_ids && r.supplementary_data.related_ids.order_id;
+    const uid = orderId && (await env.USAGE.get('orden-pend:' + orderId));
+    if (!uid) return ok();
+    const res = await procesarOrdenBlaze(env, await leerOrdenBlaze(env, orderId));
+    return res.error === 'paypal' ? new Response('paypal', { status: 500 }) : ok();
+  }
+
   // Suscripción activada: el uid viene en custom_id (lo envía la app al suscribirse)
   if (tipo === 'BILLING.SUBSCRIPTION.ACTIVATED') {
     const info = PLAN_DE_PAYPAL[r.plan_id];
@@ -401,6 +418,124 @@ async function paypalWebhook(request, env) {
   return new Response('ok', { status: 200 });
 }
 
+
+// ---- Nepsus Blaze: pago único de 30 días con PayPal Orders v2 (sin suscripción, sin renovación automática).
+const BLAZE_PRECIO = '15.00';
+const BLAZE_DIAS = 30;
+
+// Fin del Blaze del usuario (ms) o 0. Se guarda aparte para que los avisos de suscripciones no lo pisen.
+async function blazeHasta(env, uid) {
+  const b = await env.USAGE.get('blaze:' + uid, 'json');
+  return b && b.hasta > Date.now() ? b.hasta : 0;
+}
+
+// Plan efectivo: el más alto entre la suscripción vigente y el Blaze. Pro/Ultra MAX valen igual o más que Blaze; Spark y Semanal valen menos.
+async function planEfectivo(env, uid) {
+  const rec = await leerPlan(env, uid);
+  const sub = accesoVigente(rec) && PLANES[rec.plan] ? rec : null;
+  const bl = await blazeHasta(env, uid);
+  if (sub && (sub.plan === 'pro' || sub.plan === 'ultra')) return { plan: sub.plan, hasta: sub.hasta, blaze: bl };
+  if (bl) return { plan: 'blaze', hasta: bl, blaze: bl };
+  if (sub) return { plan: sub.plan, hasta: sub.hasta, blaze: 0 };
+  return { plan: 'gratis', hasta: 0, blaze: 0 };
+}
+
+// Crea la orden de $15 y devuelve el enlace de PayPal. Admite pagar con tarjeta sin cuenta de PayPal (si PayPal lo permite en esa cuenta).
+async function rutaBlazeCrear(request, env) {
+  const body = await request.json().catch(() => null);
+  const who = body && (await verifyUser(body.idToken));
+  if (!who || who.anon) return json({ error: 'auth' }, 401);
+  const token = await paypalToken(env);
+  if (!token) return json({ error: 'paypal' }, 502);
+  const r = await fetch(PAYPAL_API + '/v2/checkout/orders', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      intent: 'CAPTURE',
+      purchase_units: [{
+        custom_id: who.uid,
+        description: 'Nepsus Blaze - 30 dias (pago unico)',
+        amount: { currency_code: 'USD', value: BLAZE_PRECIO },
+      }],
+      payment_source: {
+        paypal: {
+          experience_context: {
+            brand_name: 'Nepsus AI', landing_page: 'GUEST_CHECKOUT', user_action: 'PAY_NOW', shipping_preference: 'NO_SHIPPING',
+            return_url: ORIGIN + '/?blaze=ok', cancel_url: ORIGIN + '/?blaze=cancel',
+          },
+        },
+      },
+    }),
+  });
+  const d = await r.json().catch(() => ({}));
+  const link = (d.links || []).find(l => l.rel === 'payer-action' || l.rel === 'approve');
+  if (!r.ok || !d.id || !link) { console.log('blaze-crear', r.status, JSON.stringify(d).slice(0, 300)); return json({ error: 'paypal' }, 502); }
+  await env.USAGE.put('orden-pend:' + d.id, who.uid, { expirationTtl: 60 * 60 * 24 * 7 });
+  return json({ url: link.href });
+}
+
+// Pide a PayPal cobrar una orden aprobada. Si ya estaba cobrada, devuelve la orden tal como está.
+async function capturarOrdenBlaze(env, orderId) {
+  const token = await paypalToken(env);
+  if (!token) return null;
+  const r = await fetch(PAYPAL_API + '/v2/checkout/orders/' + encodeURIComponent(orderId) + '/capture', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', 'PayPal-Request-Id': 'blaze-' + orderId },
+    body: '{}',
+  });
+  if (r.ok) return r.json().catch(() => null);
+  const txt = (await r.text().catch(() => '')).slice(0, 300);
+  if (r.status === 422 && /ORDER_ALREADY_CAPTURED/.test(txt)) return leerOrdenBlaze(env, orderId);
+  console.log('blaze-capturar', orderId, r.status, txt);
+  return null;
+}
+
+async function leerOrdenBlaze(env, orderId) {
+  const token = await paypalToken(env);
+  if (!token) return null;
+  const r = await fetch(PAYPAL_API + '/v2/checkout/orders/' + encodeURIComponent(orderId), { headers: { Authorization: 'Bearer ' + token } });
+  return r.ok ? r.json().catch(() => null) : null;
+}
+
+// Revisa la orden cobrada y, si todo cuadra (cobro completo, $15 USD, usuario), suma 30 días. Cada cobro cuenta una sola vez.
+async function procesarOrdenBlaze(env, orden) {
+  if (!orden) return { error: 'paypal' };
+  const unit = (orden.purchase_units || [])[0] || {};
+  const cap = ((unit.payments || {}).captures || [])[0];
+  if (!cap || cap.status !== 'COMPLETED') return { error: 'pendiente' };
+  if (!cap.amount || cap.amount.currency_code !== 'USD' || Number(cap.amount.value) !== Number(BLAZE_PRECIO)) return { error: 'monto' };
+  const uid = unit.custom_id || cap.custom_id;
+  const dueno = orden.id && (await env.USAGE.get('orden-pend:' + orden.id));
+  if (!uid || !dueno || dueno !== uid) return { error: 'usuario' };
+  const marca = 'blaze-cap:' + cap.id;
+  if (await env.USAGE.get(marca)) return { ok: true, repetido: true, uid };
+  await env.USAGE.put(marca, String(Date.now()));
+  try {
+    const b = await env.USAGE.get('blaze:' + uid, 'json');
+    const base = Math.max(Date.now(), b ? b.hasta || 0 : 0);
+    await env.USAGE.put('blaze:' + uid, JSON.stringify({ hasta: base + BLAZE_DIAS * 86400000, ult: cap.id }));
+  } catch (e) {
+    await env.USAGE.delete(marca); // que el reintento vuelva a entrar
+    return { error: 'paypal' };
+  }
+  return { ok: true, uid };
+}
+
+// La app vuelve de PayPal con el número de orden: POST /pago-unico/capturar { idToken, orderId }
+async function rutaBlazeCapturar(request, env) {
+  const body = await request.json().catch(() => null);
+  const who = body && (await verifyUser(body.idToken));
+  if (!who || who.anon) return json({ error: 'auth' }, 401);
+  const orderId = body && typeof body.orderId === 'string' && /^[A-Z0-9]{10,30}$/i.test(body.orderId) ? body.orderId : '';
+  if (!orderId) return json({ error: 'orden' }, 400);
+  const dueno = await env.USAGE.get('orden-pend:' + orderId);
+  if (!dueno || dueno !== who.uid) return json({ error: 'orden' }, 403);
+  const res = await procesarOrdenBlaze(env, await capturarOrdenBlaze(env, orderId));
+  if (!res.ok) return json({ error: res.error }, res.error === 'paypal' ? 502 : 409);
+  const p = await planEfectivo(env, who.uid);
+  return json({ ok: true, plan: p.plan, hasta: p.hasta, blaze: p.blaze });
+}
+
 // La app pregunta su plan: POST /plan { idToken }
 async function tienePlanActivo(env, uid) {
   const rec = await leerPlan(env, uid);
@@ -412,15 +547,13 @@ async function rutaPlan(request, env) {
   const who = body && (await verifyUser(body.idToken));
   if (!who) return json({ error: 'auth' }, 401);
   if (who.anon) return json({ plan: 'free', hasta: 0 });
-  const rec = await leerPlan(env, who.uid);
-  const activo = accesoVigente(rec);
-  return json({ plan: activo ? rec.plan : 'free', hasta: activo ? rec.hasta : 0 });
+  const p = await planEfectivo(env, who.uid);
+  return json({ plan: p.plan === 'gratis' ? 'free' : p.plan, hasta: p.hasta, blaze: p.blaze });
 }
 
 // Plan activo del usuario: 'basic' (Spark), 'pro', 'ultra' (Ultra MAX) o 'gratis'
 async function planDe(env, uid) {
-  const rec = await leerPlan(env, uid);
-  return accesoVigente(rec) && PLANES[rec.plan] ? rec.plan : 'gratis';
+  return (await planEfectivo(env, uid)).plan;
 }
 
 // Token temporal para la llamada en vivo. La clave de Gemini se queda en el servidor.
@@ -714,6 +847,10 @@ export default {
     if (path.startsWith('/imagen/') && request.method === 'POST') {
       if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
       return rutaImagenes(request, env, path.slice('/imagen/'.length));
+    }
+    if ((path === '/pago-unico/crear' || path === '/pago-unico/capturar') && request.method === 'POST') {
+      if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
+      return path === '/pago-unico/crear' ? rutaBlazeCrear(request, env) : rutaBlazeCapturar(request, env);
     }
     if (path === '/plan' && request.method === 'POST') {
       if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);

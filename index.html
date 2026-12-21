@@ -14,7 +14,7 @@ h1,h3,h4{margin:0;line-height:1.15}h1{font:800 26px/1.15 -apple-system,BlinkMacS
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.row2{display:flex;gap:6px}.row2 select{width:auto}
 .brand,.logo{font:800 19px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;letter-spacing:-.02em}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.card.on{border:2px solid var(--accent)}.billopt{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}.billopt .muted{margin:0}.card ul{margin:0;padding-left:18px}details.card{display:block}details .out{margin:10px 0}summary{cursor:pointer;overflow-wrap:anywhere}
+.card.on{border:2px solid var(--accent)}.card.blaze{border:2px dashed var(--gold)}.blazetag{background:var(--goldbg);color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 10px;font-weight:800;font-size:11.5px;letter-spacing:.04em;white-space:nowrap}.blazeend{margin:0;font-weight:700;color:var(--gold)}.billopt{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}.billopt .muted{margin:0}.card ul{margin:0;padding-left:18px}details.card{display:block}details .out{margin:10px 0}summary{cursor:pointer;overflow-wrap:anywhere}
 .btn,.chip{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:42px;cursor:pointer}
 .btn.primary,.chip[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:var(--on);box-shadow:var(--glow)}
 .btn.danger{color:var(--bad);border-color:var(--bad)}.btn.sm{min-height:36px;padding:5px 11px;font-size:13.5px}.btn.full{width:100%}.btn[disabled]{opacity:.5}
@@ -630,6 +630,26 @@ Plan Ultra MAX|Ultra MAX Plan|Plano Ultra MAX|Forfait Ultra MAX|Ultra MAX-Tarif|
 Plan gratis|Free plan|Plano gratuito|Forfait gratuit|Kostenloser Tarif|Бесплатный тариф|免费套餐|無料プラン|Piano gratuito|무료 요금제
 Próximamente. Aún no está activo, pero muy pronto lo estará.|Coming soon. Not active yet, but it will be very soon.|Em breve. Ainda não está ativo, mas estará muito em breve.|Bientôt disponible. Pas encore actif, mais il le sera très prochainement.|Demnächst. Noch nicht aktiv, aber sehr bald.|Скоро. Пока не активно, но скоро будет.|即将推出，目前尚未启用，很快就会开放。|近日公開予定です。まだ有効ではありませんが、まもなく利用できます。|Prossimamente. Non ancora attivo, ma presto lo sarà.|곧 출시됩니다. 아직 활성화되지 않았지만 곧 활성화됩니다.
 Suscríbete con PayPal. Tu plan se activa al confirmar el pago.|Subscribe with PayPal. Your plan is activated when the payment is confirmed.|Assine com PayPal. Seu plano é ativado ao confirmar o pagamento.|Abonnez-vous avec PayPal. Votre forfait est activé une fois le paiement confirmé.|Mit PayPal abonnieren. Dein Tarif wird nach Bestätigung der Zahlung aktiviert.|Оформите подписку через PayPal. Тариф активируется после подтверждения платежа.|使用 PayPal 订阅。确认付款后套餐即会激活。|PayPal でご登録ください。支払いが確認されるとプランが有効になります。|Abbonati con PayPal. Il piano viene attivato alla conferma del pagamento.|PayPal로 구독하세요. 결제가 확인되면 요금제가 활성화됩니다.
+¿Prefieres no suscribirte?|Prefer not to subscribe?|Prefere não assinar?|Vous préférez ne pas vous abonner ?|Lieber kein Abo?|Не хотите подписку?|不想订阅？|定期購入したくない方へ|Preferisci non abbonarti?|구독이 싫으신가요?
+PAGO ÚNICO|ONE-TIME PAYMENT|PAGAMENTO ÚNICO|PAIEMENT UNIQUE|EINMALZAHLUNG|РАЗОВЫЙ ПЛАТЁЖ|一次性付款|1回払い|PAGAMENTO UNICO|1회 결제
+30 días|30 days|30 dias|30 jours|30 Tage|30 дней|30 天|30日間|30 giorni|30일
+Más chat con Nexus|More chat with Nexus|Mais chat com o Nexus|Plus de chat avec Nexus|Mehr Chat mit Nexus|Больше чата с Nexus|与 Nexus 更多聊天|Nexus とのチャットが増える|Più chat con Nexus|Nexus와 더 많은 채팅
+Más imágenes con Nexus|More images with Nexus|Mais imagens com o Nexus|Plus d'images avec Nexus|Mehr Bilder mit Nexus|Больше изображений с Nexus|与 Nexus 更多图片|Nexus の画像生成が増える|Più immagini con Nexus|Nexus와 더 많은 이미지
+Imágenes editadas|Edited images|Imagens editadas|Images retouchées|Bearbeitete Bilder|Редактирование изображений|图片编辑|画像の編集|Immagini modificate|이미지 편집
+Más llamadas en vivo con Nexus|More live calls with Nexus|Mais chamadas ao vivo com o Nexus|Plus d'appels en direct avec Nexus|Mehr Live-Anrufe mit Nexus|Больше живых звонков с Nexus|与 Nexus 更多实时通话|Nexus とのライブ通話が増える|Più chiamate dal vivo con Nexus|Nexus와 더 많은 실시간 통화
+Pagas una sola vez. No se renueva solo y no te cobramos más.|You pay once. It does not renew by itself and we never charge you again.|Você paga uma única vez. Não renova sozinho e não cobramos mais nada.|Vous payez une seule fois. Aucun renouvellement automatique, aucun autre prélèvement.|Du zahlst einmal. Keine automatische Verlängerung, keine weiteren Abbuchungen.|Вы платите один раз. Продления нет, больше мы ничего не списываем.|只需付款一次。不会自动续费，也不会再扣款。|お支払いは1回だけ。自動更新はなく、追加の請求もありません。|Paghi una sola volta. Nessun rinnovo automatico e nessun altro addebito.|한 번만 결제합니다. 자동 갱신도 추가 청구도 없습니다.
+Hecho para quien no quiere planes con renovación automática. Puedes volver a activarlo cuando quieras.|Made for people who do not want auto-renewing plans. You can activate it again whenever you want.|Feito para quem não quer planos com renovação automática. Você pode ativá-lo de novo quando quiser.|Conçu pour ceux qui ne veulent pas de renouvellement automatique. Vous pouvez le réactiver quand vous voulez.|Für alle, die keine automatisch verlängerten Pläne möchten. Du kannst es jederzeit erneut aktivieren.|Для тех, кто не хочет автопродления. Активировать снова можно в любой момент.|为不想要自动续费套餐的用户而设计。你可以随时再次开通。|自動更新のプランを望まない方向けです。いつでも再度有効にできます。|Pensato per chi non vuole piani con rinnovo automatico. Puoi riattivarlo quando vuoi.|자동 갱신 요금제를 원하지 않는 분을 위한 상품입니다. 원할 때 다시 활성화할 수 있습니다.
+Tu Blaze termina el|Your Blaze ends on|Seu Blaze termina em|Votre Blaze se termine le|Dein Blaze endet am|Ваш Blaze заканчивается|你的 Blaze 将于以下日期结束：|Blaze の終了日：|Il tuo Blaze termina il|Blaze 종료일:
+Renovar: sumar 30 días por US$15|Renew: add 30 days for US$15|Renovar: somar 30 dias por US$15|Renouveler : ajouter 30 jours pour 15 US$|Verlängern: 30 Tage für 15 US$ dazu|Продлить: +30 дней за 15 US$|续期：再加 30 天，15 美元|更新：30日追加（15米ドル）|Rinnova: aggiungi 30 giorni per US$15|연장: 30일 추가 US$15
+Pagar una vez US$15|Pay once US$15|Pagar uma vez US$15|Payer une fois 15 US$|Einmal zahlen 15 US$|Заплатить один раз 15 US$|一次性支付 15 美元|1回払い 15米ドル|Paga una volta US$15|한 번 결제 US$15
+Pagas en PayPal, con tu cuenta o con tarjeta. Es un pago de una sola vez.|You pay on PayPal, with your account or a card. It is a one-time payment.|Você paga no PayPal, com sua conta ou cartão. É um pagamento único.|Vous payez sur PayPal, avec votre compte ou une carte. C'est un paiement unique.|Du zahlst bei PayPal, mit Konto oder Karte. Es ist eine Einmalzahlung.|Оплата в PayPal: через аккаунт или картой. Платёж разовый.|在 PayPal 付款，可用账户或银行卡。这是一次性付款。|PayPalでアカウントまたはカードで支払います。1回限りの支払いです。|Paghi su PayPal, con il tuo account o con carta. È un pagamento unico.|PayPal에서 계정 또는 카드로 결제합니다. 1회성 결제입니다.
+Inicia sesión para pagar.|Sign in to pay.|Entre para pagar.|Connectez-vous pour payer.|Melde dich an, um zu zahlen.|Войдите, чтобы оплатить.|请登录后付款。|ログインしてお支払いください。|Accedi per pagare.|결제하려면 로그인하세요.
+Abriendo PayPal…|Opening PayPal…|Abrindo o PayPal…|Ouverture de PayPal…|PayPal wird geöffnet…|Открываем PayPal…|正在打开 PayPal…|PayPal を開いています…|Apertura di PayPal…|PayPal 여는 중…
+No se pudo abrir PayPal. Inténtalo de nuevo.|Could not open PayPal. Please try again.|Não foi possível abrir o PayPal. Tente novamente.|Impossible d'ouvrir PayPal. Réessayez.|PayPal konnte nicht geöffnet werden. Versuche es erneut.|Не удалось открыть PayPal. Попробуйте ещё раз.|无法打开 PayPal，请重试。|PayPal を開けませんでした。もう一度お試しください。|Impossibile aprire PayPal. Riprova.|PayPal을 열 수 없습니다. 다시 시도하세요.
+Cancelaste el pago. No se te cobró nada.|You cancelled the payment. You were not charged.|Você cancelou o pagamento. Nada foi cobrado.|Vous avez annulé le paiement. Rien n'a été débité.|Du hast die Zahlung abgebrochen. Es wurde nichts abgebucht.|Вы отменили платёж. Ничего не списано.|你已取消付款，未扣任何费用。|支払いをキャンセルしました。請求はありません。|Hai annullato il pagamento. Non è stato addebitato nulla.|결제를 취소했습니다. 청구된 금액이 없습니다.
+Confirmando tu pago…|Confirming your payment…|Confirmando seu pagamento…|Confirmation de votre paiement…|Zahlung wird bestätigt…|Подтверждаем платёж…|正在确认付款…|お支払いを確認中…|Conferma del pagamento…|결제 확인 중…
+¡Listo! Nepsus Blaze activado por 30 días.|Done! Nepsus Blaze is active for 30 days.|Pronto! Nepsus Blaze ativado por 30 dias.|C'est fait ! Nepsus Blaze est actif pour 30 jours.|Fertig! Nepsus Blaze ist 30 Tage aktiv.|Готово! Nepsus Blaze активен на 30 дней.|完成！Nepsus Blaze 已开通 30 天。|完了！Nepsus Blaze が30日間有効になりました。|Fatto! Nepsus Blaze attivo per 30 giorni.|완료! Nepsus Blaze가 30일간 활성화되었습니다.
+No pudimos confirmar el pago todavía. Si PayPal te cobró, tu Blaze se activará solo en unos minutos.|We could not confirm the payment yet. If PayPal charged you, your Blaze will activate by itself in a few minutes.|Ainda não conseguimos confirmar o pagamento. Se o PayPal cobrou, seu Blaze será ativado sozinho em poucos minutos.|Nous n'avons pas encore pu confirmer le paiement. Si PayPal vous a débité, votre Blaze s'activera tout seul en quelques minutes.|Wir konnten die Zahlung noch nicht bestätigen. Wenn PayPal abgebucht hat, wird dein Blaze in wenigen Minuten automatisch aktiv.|Платёж пока не подтверждён. Если PayPal списал деньги, Blaze включится сам через несколько минут.|暂时无法确认付款。如果 PayPal 已扣款，你的 Blaze 将在几分钟内自动开通。|まだ支払いを確認できていません。PayPalで請求された場合、数分以内に自動で有効になります。|Non siamo ancora riusciti a confermare il pagamento. Se PayPal ti ha addebitato, il tuo Blaze si attiverà da solo in pochi minuti.|아직 결제를 확인하지 못했습니다. PayPal에서 청구되었다면 몇 분 안에 Blaze가 자동으로 활성화됩니다.
 `;
 const TR={};TRS.split('\n').forEach(l=>{const p=l.split('|');TR[p[0]]=p.slice(1)});
 const KEY='gz.v1';
@@ -658,10 +678,11 @@ const PLANS=[
  {id:'semanal',name:'Semanal',price:1.99,desc:'7 días gratis y luego US$1.99 cada semana. Chat, herramientas, YouTube y TikTok con 12.000 palabras por semana, todos los modelos de texto de Gemini, imágenes con FLUX.2 klein, documentos y fotos al chat con tope diario, y llamadas en vivo de 90 segundos por día (7 minutos por semana).',lim:{chat:12000,tool:12000,yt:12000,img:100,chimg:3,chdoc:3,docgen:3}},
  {id:'basic',name:'Spark',price:6.99,year:76.88,desc:'Acceso a NEPSUS AI con chat de texto, herramientas de IA y análisis de YouTube, con límites semanales. Incluye imágenes y documentos con límite mensual.',lim:{chat:55000,tool:55000,yt:55000,img:20,chimg:30,chdoc:20,docgen:20}},
  {id:'pro',name:'Pro',price:14.99,year:166.88,desc:'Más uso que Basic en chat, herramientas y YouTube, con límites semanales. Más imágenes y documentos por mes.',lim:{chat:122000,tool:122000,yt:122000,img:80,chimg:100,chdoc:80,docgen:80}},
+ {id:'blaze',name:'Nepsus Blaze',price:15,desc:'30 días de uso con pago único. No se renueva solo.',lim:{chat:122000,tool:122000,yt:122000,img:80,chimg:100,chdoc:80,docgen:80}},
  {id:'ultra',name:'Ultra MAX',price:19.99,year:213.89,desc:'El plan con más uso de NEPSUS AI, con límites semanales y mensuales para chat, herramientas, YouTube, imágenes y documentos.',lim:{chat:200000,tool:200000,yt:200000,img:250,chimg:250,chdoc:200,docgen:200}}
 ];
 const CHAT_MODELS_UI=[{id:'gemini-3.5-flash-lite',n:'Gemini 3.5 Flash-Lite'},{id:'gemini-3.6-flash',n:'Gemini 3.6 Flash'},{id:'gemini-3.8-flash',n:'Gemini 3.8 Flash'},{id:'gemini-4-hydrogen',n:'Gemini 4 Hydrogen'}];
-const MODELOS_PLAN={gratis:['gemini-3.5-flash-lite','gemini-3.6-flash'],semanal:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],basic:['gemini-3.5-flash-lite'],pro:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],ultra:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen']};
+const MODELOS_PLAN={gratis:['gemini-3.5-flash-lite','gemini-3.6-flash'],semanal:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],basic:['gemini-3.5-flash-lite'],pro:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],ultra:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],blaze:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen']};
 // Modelos en pausa (igual que MODELOS_EN_PAUSA en worker.js). Vacía = ninguno en pausa.
 const MODELOS_EN_PAUSA=[];
 const MODELO_PREDETERMINADO='gemini-3.5-flash-lite';
@@ -1109,6 +1130,15 @@ const VIEWS={
     +'<div class="billopt"><div class="top"><b>'+T('Plan mensual')+'</b><b class="price">US$'+m+' / '+T('mes')+'</b></div><div class="pp" data-pp-plan="'+id+'" data-pp-cycle="m"></div></div>'
     +'<div class="billopt"><div class="top"><b>'+T('Plan anual')+'</b><b class="price">US$'+y+' / '+T('año')+'</b></div><p class="muted">'+T('Ahorras')+' US$'+(m*12-y).toFixed(2)+' '+T('al año frente al plan mensual.')+'</p><div class="pp" data-pp-plan="'+id+'" data-pp-cycle="y"></div></div></div>';
   const payCardSemanal=()=>'<div class="card"><h3>'+T('Plan Semanal')+'</h3><div class="billopt"><div class="top"><b>'+T('7 días gratis y luego US$1.99 cada semana.')+'</b></div><ul>'+featsHTML(PLANS.find(p=>p.id==='semanal'))+'</ul><p class="muted">'+T('La prueba gratis se da una sola vez por cuenta.')+'</p><div class="pp" data-pp-plan="semanal" data-pp-cycle="w"></div></div></div>';
+  const fechaBlaze=ms=>new Date(ms).toLocaleDateString(({es:'es',en:'en',pt:'pt',fr:'fr',de:'de',ru:'ru',zh:'zh',ja:'ja',it:'it',ko:'ko'})[S.lang]||'es',{day:'numeric',month:'long',year:'numeric'});
+  const blazeFin=(window.NXPLAN&&window.NXPLAN.blaze)||0,blazeOn=blazeFin>Date.now();
+  const payBlaze=()=>'<div class="card blaze"><div class="top"><h3>'+T('¿Prefieres no suscribirte?')+'</h3><span class="blazetag">'+T('PAGO ÚNICO')+'</span></div>'
+    +'<div class="billopt"><div class="top"><b>Nepsus Blaze</b><b class="price">US$15 · '+T('30 días')+'</b></div>'
+    +'<ul><li>'+T('Más chat con Nexus')+'</li><li>'+T('Más imágenes con Nexus')+'</li><li>'+T('Imágenes editadas')+'</li><li>'+T('Más llamadas en vivo con Nexus')+'</li></ul>'
+    +'<p class="muted"><b>'+T('Pagas una sola vez. No se renueva solo y no te cobramos más.')+'</b> '+T('Hecho para quien no quiere planes con renovación automática. Puedes volver a activarlo cuando quieras.')+'</p>'
+    +(blazeOn?'<p class="blazeend">'+T('Tu Blaze termina el')+' '+fechaBlaze(blazeFin)+'</p>':'')
+    +'<button class="btn full" data-act="blaze-pagar">'+(blazeOn?T('Renovar: sumar 30 días por US$15'):T('Pagar una vez US$15'))+'</button>'
+    +'<p class="muted">'+T('Pagas en PayPal, con tu cuenta o con tarjeta. Es un pago de una sola vez.')+'</p></div></div>';
   setTimeout(()=>window.NXPAYMOUNT&&window.NXPAYMOUNT(),50);
   const own=OWNER?'<div class="card"><h3>'+T('Probar como dueño')+'</h3>'+PLANS.filter(p=>p.id!=='invitado').map(p=>'<button class="btn full" data-act="testplan" data-id="'+p.id+'">'+T(p.name)+(plan().id===p.id?' ✓':'')+'</button>').join('')+'</div>':'';
   return head(T('Planes'),'config')
@@ -1118,6 +1148,7 @@ const VIEWS={
   +payCard('basic',T('Plan Spark'),'6.99','76.88')
   +payCard('pro',T('Plan Pro'),'14.99','166.88')
   +payCard('ultra',T('Plan Ultra MAX'),'19.99','213.89')
+  +payBlaze()
   +own;
  }
 };
@@ -1603,6 +1634,7 @@ async function wipe(){
 /* eventos */
 function armed(el){if(el.dataset.armed)return true;el.dataset.armed='1';el.textContent=T('Toca otra vez para confirmar');return false}
 const ACT={
+ 'blaze-pagar':(id,el)=>{if(window.NXH&&window.NXH.guest){toast(T('Inicia sesión para pagar.'));return}if(!window.NXBLAZE)return;el.disabled=true;const t=el.textContent;el.textContent=T('Abriendo PayPal…');window.NXBLAZE.pagar().then(ok=>{if(!ok){el.disabled=false;el.textContent=t}})},
  go:id=>go(id),open:id=>{st.tool=id;go('tool')},cat:id=>{st.cat=id;render()},
  stop:()=>{if(st.busy)st.busy.abort()},
  call:()=>{if(window.NXLIVE)window.NXLIVE.start()},
@@ -1771,6 +1803,31 @@ async function boot(){
       if(antes!==d.plan&&window.NXUI)window.NXUI.render();
     }catch(e){}
   }
+  /* Nepsus Blaze: pago único de 30 días. Se paga en PayPal (redirección) y al volver se confirma con el servidor. */
+  const BLAZE_VUELTA=(()=>{try{const q=new URLSearchParams(location.search);const b=q.get('blaze');if(!b)return null;const o={blaze:b,token:q.get('token')||''};['blaze','token','PayerID','ba_token'].forEach(k=>q.delete(k));const rest=q.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);return o}catch(e){return null}})();
+  window.NXBLAZE={
+    async pagar(){
+      try{
+        if(!auth.currentUser){toast(T('Inicia sesión para pagar.'));return false}
+        const r=await fetch(CONFIG.server+'/pago-unico/crear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken()})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok||!d.url){toast(T('No se pudo abrir PayPal. Inténtalo de nuevo.'));return false}
+        location.href=d.url;return true;
+      }catch(e){toast(T('No se pudo abrir PayPal. Inténtalo de nuevo.'));return false}
+    },
+    async volver(){
+      const v=BLAZE_VUELTA;if(!v||this.hecho)return;this.hecho=true;
+      if(v.blaze==='cancel'){toast(T('Cancelaste el pago. No se te cobró nada.'));return}
+      if(!v.token||!auth.currentUser)return;
+      toast(T('Confirmando tu pago…'));
+      try{
+        const r=await fetch(CONFIG.server+'/pago-unico/capturar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken(),orderId:v.token})});
+        if(r.ok){toast(T('¡Listo! Nepsus Blaze activado por 30 días.'));await syncPlan();if(window.NXUI)window.NXUI.render();return}
+        toast(T('No pudimos confirmar el pago todavía. Si PayPal te cobró, tu Blaze se activará solo en unos minutos.'));
+        [8000,20000].forEach(ms=>setTimeout(syncPlan,ms));
+      }catch(e){toast(T('No pudimos confirmar el pago todavía. Si PayPal te cobró, tu Blaze se activará solo en unos minutos.'));[8000,20000].forEach(ms=>setTimeout(syncPlan,ms))}
+    }
+  };
   let PPSDK=null;
   const loadPP=()=>{if(PPSDK)return PPSDK;if(!CONFIG.paypalClientId)return null;PPSDK=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(CONFIG.paypalClientId)+'&vault=true&intent=subscription&currency=USD';sc.onload=()=>ok(window.paypal);sc.onerror=()=>{PPSDK=null;ko()};document.head.appendChild(sc)});return PPSDK};
   const montarBoton=(el,planId)=>{
@@ -2057,7 +2114,7 @@ async function boot(){
   {const sq0=$('#seo-info');if(sq0)sq0.hidden=true}
   await auth.authStateReady();
   U.onAuthStateChanged(auth,u=>{
-    if(u){syncPlan();if(!started)start(u)}
+    if(u){syncPlan();if(!started)start(u);window.NXBLAZE.volver()}
     else if(!started)login();
     else if(!leaving){clearLocal();location.reload()}
   });
