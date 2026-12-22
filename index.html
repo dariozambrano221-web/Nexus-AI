@@ -1398,7 +1398,14 @@ async function permisoEfecto(){
 }
 async function savePNG(canvas){if(!DL)return;if(!await permisoEfecto())return;let blob=null;try{blob=await new Promise(r=>canvas.toBlob(r,'image/png'))}catch(e){}if(!blob){toast(T('No se pudo completar. Intenta otra vez.'));return}const name='nexus-ai.png';try{await DL.save({filename:uniqName(name),data:blob})}catch(e){if(e&&e.code==='declined')return;try{dlBlob(blob,name)}catch(_){toast(T('No se pudo completar. Intenta otra vez.'))}}}
 function downloadArt(){const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=st.img.w;c.height=st.img.h;c.getContext('2d').drawImage(i,0,0,c.width,c.height);savePNG(c)};i.onerror=()=>toast(T('No se pudo completar. Intenta otra vez.'));i.src=svgURL(st.img.svg)}
+/* El editor guarda la foto original y los ajustes en el navegador, para no perderlos si la página se recarga */
+const EDDB=()=>new Promise((ok,ko)=>{try{const r=indexedDB.open('nx-editor',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}});
+const edPut=async blob=>{try{const d=await EDDB();d.transaction('f','readwrite').objectStore('f').put(blob,'foto')}catch(e){}};
+const edGet=async()=>{try{const d=await EDDB();return await new Promise(ok=>{const q=d.transaction('f').objectStore('f').get('foto');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}};
+const edDel=async()=>{try{const d=await EDDB();d.transaction('f','readwrite').objectStore('f').delete('foto')}catch(e){}};
+const edSave=()=>{try{const e=st.ed;if(!e)return;sessionStorage.setItem('nx.ed',JSON.stringify({name:e.name,b:e.b,c:e.c,s:e.s,r:e.r,f:e.f,ar:e.ar}))}catch(x){}};
 function draw(){
+ edSave();
  const e=st.ed,c=$('#canvas');if(!e||!c)return;
  const i=e.img,k=Math.min(1,1600/Math.max(i.width,i.height)),w=i.width*k,h=i.height*k,side=e.r%180!==0;
  const t=document.createElement('canvas');t.width=side?h:w;t.height=side?w:h;
@@ -1715,15 +1722,17 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='avfile'){const x=t.files[0];if(x)setAvatar(x);t.value=''}else if(t.id==='file'){const x0=t.files[0];t.value='';if(x0){const nm=x0.name||'';const low=nm.toLowerCase();const isImg=/image/.test(t.accept||'');if(isImg){st.att={blob:x0,name:nm};render()}else if(low.endsWith('.pdf')){st.att={blob:new File([x0],nm,{type:'application/pdf'}),name:nm};render()}else if(low.endsWith('.docx')){const x=new File([x0],nm,{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});st.att={blob:x,name:nm,text:'',loading:true};render();loadScript(MAMMOTH_URL).then(()=>x.arrayBuffer()).then(b=>window.mammoth.extractRawText({arrayBuffer:b})).then(r=>{if(st.att&&st.att.name===nm){st.att.text=r.value;st.att.loading=false}render()}).catch(()=>{if(st.att&&st.att.name===nm)st.att=null;toast(T('No se pudo leer el archivo Word.'));render()})}else if(low.endsWith('.doc')){toast(T('El formato .doc antiguo no es compatible. Guárdalo como .docx o PDF.'))}else{toast(T('Solo se admiten PDF o Word (.docx).'))}}}
   else if(t.id==='imodelo'||t.id==='imgsel'){st.img.modelo=t.value;localStorage.setItem('nx_imgmodel',t.value)}else if(t.id==='yto')st.yt.order=t.value;
   else if(t.id==='edcrop'){st.ed.ar=t.value;draw()}
-  else if(t.id==='edfile'){const x=t.files[0];if(!x)return;const u=URL.createObjectURL(x),i=new Image();i.onload=()=>{st.ed={img:i,name:x.name,b:100,c:100,s:100,r:0,f:'none',ar:''};URL.revokeObjectURL(u);render()};i.onerror=()=>toast(T('No se pudo completar. Intenta otra vez.'));i.src=u}
+  else if(t.id==='edfile'){const x=t.files[0];if(!x)return;const u=URL.createObjectURL(x),i=new Image();i.onload=()=>{st.ed={img:i,name:x.name,b:100,c:100,s:100,r:0,f:'none',ar:''};edPut(x);URL.revokeObjectURL(u);render()};i.onerror=()=>toast(T('No se pudo completar. Intenta otra vez.'));i.src=u}
   else if(t.dataset.f)(st.vals[st.tool]=st.vals[st.tool]||{})[t.dataset.f]=t.value;
 });
 
 window.NXUI={T,toast,modelo:MODELO_GUARDADO,render:()=>render()};
 S=load();
 /* Si se recarga la página, vuelve a la misma pantalla (al abrir la app de nuevo, empieza en el chat) */
-try{const g=JSON.parse(sessionStorage.getItem('nx.view')||'null');if(g&&['crear','tool','imagen','youtube','tiktok','perfil','config','historial','planes'].includes(g.v)&&VIEWS[g.v]&&(g.v!=='tool'||TOOLS.some(x=>x.id===g.t))){st.view=g.v;if(g.v==='tool')st.tool=g.t;if(typeof g.c==='string')st.cat=g.c}}catch(e){}
+try{const g=JSON.parse(sessionStorage.getItem('nx.view')||'null');if(g&&['crear','tool','imagen','youtube','tiktok','perfil','config','historial','planes'].concat(sessionStorage.getItem('nx.ed')?['editor']:[]).includes(g.v)&&VIEWS[g.v]&&(g.v!=='tool'||TOOLS.some(x=>x.id===g.t))){st.view=g.v;if(g.v==='tool')st.tool=g.t;if(typeof g.c==='string')st.cat=g.c}}catch(e){}
 render();
+/* Editor de imagen: si se recargó estando en él, vuelve a poner la misma foto con los mismos ajustes */
+if(st.view==='editor'){(async()=>{let ok=false;try{const sv=JSON.parse(sessionStorage.getItem('nx.ed')||'null'),bl=await edGet();if(sv&&bl){const u=URL.createObjectURL(bl);await new Promise((res,rej)=>{const im=new Image();im.onload=()=>{st.ed=Object.assign({img:im,b:100,c:100,s:100,r:0,f:'none',ar:''},sv,{img:im});ok=true;res()};im.onerror=rej;im.src=u})}}catch(e){}if(!ok)st.view='chat';render()})()}
 aiReady=(async()=>{try{const cl=window.NXH;if(cl&&cl.use){AI=await cl.use('sample');if(AI&&AI.limits){try{canImg=!!(await AI.limits()).images}catch(e){}}cl.use('downloads').then(d=>{DL=d;if(st.view==='imagen')render()}).catch(()=>{})}}catch(e){AI=null}initCloud()})();
 };
 </script>
@@ -2069,7 +2078,7 @@ async function boot(){
   const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=uniqName(filename);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
 
   let started=false,leaving=false;
-  const clearLocal=()=>{try{localStorage.setItem('nx.lang',(JSON.parse(localStorage.getItem(KEY)||'{}').lang)||lang);localStorage.removeItem(KEY);localStorage.removeItem('nx.uid');localStorage.removeItem('nx.drv');localStorage.removeItem('nx.gml');sessionStorage.removeItem('nx.view')}catch(e){}};
+  const clearLocal=()=>{try{localStorage.setItem('nx.lang',(JSON.parse(localStorage.getItem(KEY)||'{}').lang)||lang);localStorage.removeItem(KEY);localStorage.removeItem('nx.uid');localStorage.removeItem('nx.drv');localStorage.removeItem('nx.gml');sessionStorage.removeItem('nx.view');sessionStorage.removeItem('nx.ed');indexedDB.deleteDatabase('nx-editor')}catch(e){}};
   function start(u){
     started=true;
     try{
