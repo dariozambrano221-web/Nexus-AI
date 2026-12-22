@@ -30,6 +30,8 @@ const PLANES = {
     imgDia: 5, imgSemana: 25, pngDia: 10, pngSemana: 45,
   },
 };
+// Búsquedas web del chat por día (hora de Nueva York). Cuenta cada consulta que Gemini lanza a Google (una respuesta puede hacer varias), igual que cobra Google. Gratis y Spark: pocas; ajustable.
+const WEB_DIA = { gratis: 3, basic: 8, semanal: 5, blaze: 15, pro: 15, ultra: 40 };
 // Live (llamadas). Gratis: 30 s por llamada y otra cada 48 horas. Dueño: sin tope.
 const LIVE_MODEL = 'gemini-4-live';
 // Razonamiento del chat: nivel fijo por modelo (vacío = el nivel normal de cada modelo).
@@ -924,17 +926,38 @@ export default {
     if (body.stream === true) {
       let g = null, status = 0, usado = null;
       const inicio = Date.now();
+      // Búsqueda web y ejecución de código (solo chat, usuarios con cuenta, con tope de búsquedas por día)
+      let web = null, conWeb = false;
+      if (kind === 'chat' && !who.anon && body.web !== false) {
+        const lim = owner ? null : (WEB_DIA[planId] != null ? WEB_DIA[planId] : 0);
+        web = owner ? { sin: true } : await revisarTope(env, who.uid, 'web', lim, null, now);
+        const sinCupo = !!web.error;
+        const base = payload.systemInstruction ? payload.systemInstruction.parts[0].text + '\n\n' : '';
+        payload.systemInstruction = { parts: [{ text: base + (sinCupo
+          ? 'No puedes buscar en internet ahora: el usuario llegó a su tope diario de búsquedas web. Si necesita datos actuales, dile que lo vuelva a intentar mañana.'
+          : 'Puedes buscar en la web y ejecutar código cuando de verdad haga falta (datos actuales, cálculos, análisis de datos). No lo uses para saludos ni para preguntas que ya sabes responder.') }] };
+        conWeb = !sinCupo;
+      }
+      const variantes = conWeb
+        ? [[{ google_search: {} }, { code_execution: {} }], [{ google_search: {} }], [{ code_execution: {} }], null]
+        : [null];
       for (const model of elegidos) {
-        const r = await llamarConReintento(model, env, payload, kind, true);
-        status = r.status;
-        if (r.ok && r.body) { g = r; usado = model; break; }
+        for (const tools of variantes) {
+          const p2 = tools ? { ...payload, tools } : payload;
+          const r = await llamarConReintento(model, env, p2, kind, true);
+          status = r.status;
+          if (r.ok && r.body) { g = r; usado = model; if (!tools) conWeb = false; break; }
+          if (r.status !== 400) break; // 400 = Gemini no admite esa combinación de herramientas: prueba con menos
+        }
+        if (g) break;
       }
       if (!g) return json({ error: status === 503 ? 'saturado' : 'gemini', status }, status === 503 ? 503 : 502);
 
       const enc = new TextEncoder();
       const dec = new TextDecoder();
       const emitir = obj => enc.encode('data: ' + JSON.stringify(obj) + '\n\n');
-      let pendiente = '', texto = '', tokens = 0;
+      let pendiente = '', texto = '', tokens = 0, buscoWeb = false, usoCodigo = false, consultas = 0;
+      const fuentes = new Map();
       const salida = new TransformStream({
         transform(chunk, ctl) {
           pendiente += dec.decode(chunk, { stream: true });
@@ -945,7 +968,19 @@ export default {
             if (!linea.startsWith('data:')) continue;
             let ev;
             try { ev = JSON.parse(linea.slice(5)); } catch { continue; }
-            const t = (ev.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+            // Avisos de qué está haciendo (sin mostrar la búsqueda ni el código): web o code
+            const cand = ev.candidates?.[0] || {};
+            const partes = cand.content?.parts || [];
+            if (conWeb) {
+              const gm = cand.groundingMetadata;
+              const seBusca = (gm && ((gm.webSearchQueries || []).length || (gm.groundingChunks || []).length)) ||
+                partes.some(p => p.toolCall && /SEARCH/i.test(JSON.stringify(p.toolCall.toolType || p.toolCall.type || '')));
+              if (seBusca && !buscoWeb) { buscoWeb = true; ctl.enqueue(emitir({ w: 'web' })); }
+              if (gm && gm.webSearchQueries) consultas = Math.max(consultas, gm.webSearchQueries.length);
+              if (gm && gm.groundingChunks) for (const c of gm.groundingChunks) if (c.web && c.web.uri && fuentes.size < 5) fuentes.set(c.web.uri, c.web.title || '');
+              if (partes.some(p => p.executableCode || p.codeExecutionResult) && !usoCodigo) { usoCodigo = true; ctl.enqueue(emitir({ w: 'code' })); }
+            }
+            const t = partes.map(p => (p.thought ? '' : p.text || '')).join('');
             if (t) { if (!texto) console.log('primer-texto', usado, Date.now() - inicio, 'ms'); texto += t; ctl.enqueue(emitir({ t })); }
             if (ev.usageMetadata) {
               const u = ev.usageMetadata;
@@ -956,6 +991,8 @@ export default {
         async flush(ctl) {
           if (!texto) { ctl.enqueue(emitir({ error: 'vacio' })); return; }
           let uso = null;
+          if (buscoWeb && !owner && web && !web.error) await env.USAGE.put(web.kDia, String(web.dia + Math.max(1, consultas)), { expirationTtl: TTL_DIA });
+          if (fuentes.size) ctl.enqueue(emitir({ fuentes: [...fuentes].map(([u, t]) => ({ u, t })) }));
           // Cuenta palabras igual que la respuesta normal: pedido + respuesta
           if (!owner) {
             const inc = tokens ? Math.ceil(tokens / TOKENS_POR_PALABRA) : wordsOf(userText) + wordsOf(texto);
