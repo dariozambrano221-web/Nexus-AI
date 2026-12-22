@@ -939,7 +939,7 @@ export default {
         conWeb = !sinCupo;
       }
       const variantes = conWeb
-        ? [[{ google_search: {} }, { code_execution: {} }], [{ google_search: {} }], null]
+        ? [[{ google_search: {} }, { code_execution: {} }], [{ google_search: {} }], [{ code_execution: {} }], null]
         : [null];
       for (const model of elegidos) {
         for (const tools of variantes) {
