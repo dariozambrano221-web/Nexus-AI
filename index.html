@@ -1184,6 +1184,7 @@ function render0(){
   document.documentElement.dataset.theme=(S.theme==='auto'||!S.theme)?'graphite':S.theme;
   if(S.out||S.paused){$('#nav').hidden=true;$('#app').innerHTML='<div class="hello"><h1>'+T(S.paused?'Cuenta en pausa':'Sesión cerrada')+'</h1><button class="btn primary" data-act="back-in">'+T(S.paused?'Reactivar cuenta':'Volver a entrar')+'</button></div>';return}
   $('#nav').hidden=false;
+  try{sessionStorage.setItem('nx.view',JSON.stringify({v:st.view,t:st.tool,c:st.cat}))}catch(e){}
   $('#app').innerHTML=VIEWS[st.view]();
   $('#app').className=st.view==='chat'?'chatv':'';
   const cur={tool:'crear',editor:'crear',historial:'config',planes:'config',perfil:'config'}[st.view]||st.view;
@@ -1719,7 +1720,10 @@ document.addEventListener('change',e=>{const t=e.target;
 });
 
 window.NXUI={T,toast,modelo:MODELO_GUARDADO,render:()=>render()};
-S=load();render();
+S=load();
+/* Si se recarga la página, vuelve a la misma pantalla (al abrir la app de nuevo, empieza en el chat) */
+try{const g=JSON.parse(sessionStorage.getItem('nx.view')||'null');if(g&&['crear','tool','imagen','youtube','tiktok','perfil','config','historial','planes'].includes(g.v)&&VIEWS[g.v]&&(g.v!=='tool'||TOOLS.some(x=>x.id===g.t))){st.view=g.v;if(g.v==='tool')st.tool=g.t;if(typeof g.c==='string')st.cat=g.c}}catch(e){}
+render();
 aiReady=(async()=>{try{const cl=window.NXH;if(cl&&cl.use){AI=await cl.use('sample');if(AI&&AI.limits){try{canImg=!!(await AI.limits()).images}catch(e){}}cl.use('downloads').then(d=>{DL=d;if(st.view==='imagen')render()}).catch(()=>{})}}catch(e){AI=null}initCloud()})();
 };
 </script>
@@ -2065,7 +2069,7 @@ async function boot(){
   const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=uniqName(filename);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
 
   let started=false,leaving=false;
-  const clearLocal=()=>{try{localStorage.setItem('nx.lang',(JSON.parse(localStorage.getItem(KEY)||'{}').lang)||lang);localStorage.removeItem(KEY);localStorage.removeItem('nx.uid');localStorage.removeItem('nx.drv');localStorage.removeItem('nx.gml')}catch(e){}};
+  const clearLocal=()=>{try{localStorage.setItem('nx.lang',(JSON.parse(localStorage.getItem(KEY)||'{}').lang)||lang);localStorage.removeItem(KEY);localStorage.removeItem('nx.uid');localStorage.removeItem('nx.drv');localStorage.removeItem('nx.gml');sessionStorage.removeItem('nx.view')}catch(e){}};
   function start(u){
     started=true;
     try{
