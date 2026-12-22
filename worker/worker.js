@@ -947,7 +947,8 @@ export default {
           const r = await llamarConReintento(model, env, p2, kind, true);
           status = r.status;
           if (r.ok && r.body) { g = r; usado = model; if (!tools) conWeb = false; break; }
-          if (r.status !== 400) break; // 400 = Gemini no admite esa combinación de herramientas: prueba con menos
+          if (!tools) break; // sin herramientas ya no hay más variantes
+          console.log('herramientas-rechazadas', model, r.status); // cualquier rechazo con herramientas (400, 403, 429...): prueba con menos y, al final, sin ellas
         }
         if (g) break;
       }
