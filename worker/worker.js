@@ -122,21 +122,20 @@ const num = async (env, k) => parseInt((await env.USAGE.get(k)) || '0', 10);
 const TTL_SEMANA = 60 * 60 * 24 * 40;
 const TTL_DIA = 60 * 60 * 72;
 
-// Próxima medianoche de Nueva York (cuando se restablecen los topes por día).
-// En los dos días del año con cambio de hora puede errar hasta 1 hora.
+// Próxima medianoche UTC (cuando se restablecen los topes por día, igual que Cloudflare).
+// Ecuador no tiene cambio de hora: 00:00 UTC son las 19:00 del día anterior en Guayaquil.
 function proximoDiaNY(d = new Date()) {
-  const partes = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit',
-  }).formatToParts(d);
-  const v = t => Number(partes.find(p => p.type === t).value);
-  const seg = v('hour') * 3600 + v('minute') * 60 + v('second');
-  return d.getTime() - d.getMilliseconds() + (86400 - seg) * 1000;
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
 }
+
+// Topes diarios gratis para archivos enviados al chat
+const GRATIS_DOC_DIA = 2;   // documentos PDF
+const GRATIS_IMG_DIA = 3;   // imágenes
 
 // Topes por día (hora de Nueva York) y por semana (semana calendario) de un tipo de uso.
 // Devuelve { error, motivo, reset, limite } si ya llegó al tope; si no, las claves y el uso actual para sumar después.
 async function revisarTope(env, uid, tipo, limDia, limSemana, ahora) {
-  const kDia = 'tope-dia:' + uid + ':' + tipo + ':' + diaNuevaYork(ahora);
+  const kDia = 'tope-dia:' + uid + ':' + tipo + ':' + diaUTC(ahora);
   const kSem = 'tope-sem:' + uid + ':' + tipo + ':' + weekKey(ahora);
   const dia = limDia != null ? await num(env, kDia) : 0;
   if (limDia != null && dia >= limDia) return { error: 'limit', motivo: 'dia', reset: proximoDiaNY(ahora), limite: limDia, tipo };
@@ -587,7 +586,7 @@ async function liveToken(request, env) {
   } else if (planId === 'semanal') {
     // Semanal: 90 segundos por día (hora de Nueva York) y 7 minutos por semana. La llamada puede durar lo que quede del día
     // o de la semana (lo menor); ese tiempo se reserva al empezar.
-    const dia = diaNuevaYork(new Date(ahora));
+    const dia = diaUTC(new Date(ahora));
     kDiaLive = 'live-dia:' + who.uid + ':' + dia;
     usadoDia = await num(env, kDiaLive);
     kSemana = 'live-semana:' + who.uid + ':' + weekKey(new Date(ahora));
@@ -662,10 +661,10 @@ async function leerIndice(env, uid) {
   return nuevo;
 }
 
-// Descargas PNG del editor: gratis 5 al día; el día se cuenta en hora de Nueva York
+// Descargas PNG del editor: gratis 5 al día; el día se cuenta en UTC (igual que Cloudflare)
 const EFX_GRATIS_DIA = 5;
-function diaNuevaYork(d) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+function diaUTC(d) {
+  return d.toISOString().slice(0, 10);
 }
 async function rutaEfecto(request, env) {
   const body = await request.json().catch(() => null);
@@ -682,7 +681,7 @@ async function rutaEfecto(request, env) {
     return json({ ok: true, usadas: t.dia + 1, limite: p.pngDia });
   }
   if (planId !== 'gratis') return json({ ok: true, ilimitado: true });
-  const dia = diaNuevaYork(new Date());
+  const dia = diaUTC(new Date());
   const clave = 'efx:' + who.uid + ':' + dia;
   const usadas = Number(await env.USAGE.get(clave)) || 0;
   if (usadas >= EFX_GRATIS_DIA) return json({ error: 'limit', motivo: 'dia', reset: proximoDiaNY(new Date()), limite: EFX_GRATIS_DIA }, 429);
@@ -805,7 +804,7 @@ async function rutaUso(request, env) {
   let semanal = null;
   if (planId === 'semanal') {
     // Barras del plan semanal: lo usado hoy (hora de Nueva York) y esta semana, con su tope
-    const P = PLANES.semanal, dNY = diaNuevaYork(now);
+    const P = PLANES.semanal, dNY = diaUTC(now);
     const d = async tipo => ({ u: await num(env, 'tope-dia:' + who.uid + ':' + tipo + ':' + dNY) });
     const w = async tipo => ({ u: await num(env, 'tope-sem:' + who.uid + ':' + tipo + ':' + week) });
     const yt = await d('uso-yt'), tt = await d('uso-tiktok'), img = await d('img'), png = await d('png');
@@ -868,10 +867,10 @@ export default {
     const who = await verifyUser(body.idToken);
     if (!who) return json({ error: 'auth' }, 401);
 
-    // Solo se envían las últimas 10 preguntas del usuario (con sus respuestas). Un chat nuevo llega sin historial.
+    // Solo se envían las últimas 5 preguntas del usuario (con sus últimas 5 respuestas). Un chat nuevo llega sin historial.
     const todos = Array.isArray(body.contents) ? body.contents : [];
     const preguntas = todos.map((m, i) => (m.role === 'user' ? i : -1)).filter(i => i >= 0);
-    const contents = todos.slice(preguntas.length > 10 ? preguntas[preguntas.length - 10] : 0);
+    const contents = todos.slice(preguntas.length > 5 ? preguntas[preguntas.length - 5] : 0);
     if (!contents.length) return json({ error: 'empty' }, 400);
     const lastUser = [...contents].reverse().find(m => m.role === 'user');
     const userText = lastUser ? (lastUser.parts || []).map(p => p.text || '').join(' ') : '';
@@ -892,6 +891,24 @@ export default {
     // Planes de pago: un solo tope semanal de palabras, sin ventanas de 5 horas
     const pagado = !owner && !who.anon && !!plan.palabras;
     const permitidos = owner ? MODELOS_TODOS : plan.modelos.filter(m => !MODELOS_EN_PAUSA.includes(m));
+
+    // Gratis: archivos enviados al chat por día (hora UTC, igual que Cloudflare): 2 documentos PDF y 3 imágenes.
+    // Los archivos van como inlineData solo en el último mensaje del usuario.
+    let kArchivos = null, usoArchivos = null;
+    if (planId === 'gratis' && !owner) {
+      const adjuntos = lastUser ? (lastUser.parts || []).filter(p => p.inlineData) : [];
+      if (adjuntos.length) {
+        const nDoc = adjuntos.filter(p => p.inlineData.mimeType === 'application/pdf').length;
+        const nImg = adjuntos.length - nDoc;
+        kArchivos = 'arch-dia:' + who.uid + ':' + diaUTC(now);
+        const previo = JSON.parse((await env.USAGE.get(kArchivos)) || '{"doc":0,"img":0}');
+        if (previo.doc + nDoc > GRATIS_DOC_DIA || previo.img + nImg > GRATIS_IMG_DIA) {
+          return json({ error: 'limit', motivo: 'archivos', reset: proximoDiaNY(now), limiteDoc: GRATIS_DOC_DIA, limiteImg: GRATIS_IMG_DIA }, 429);
+        }
+        usoArchivos = { doc: previo.doc + nDoc, img: previo.img + nImg };
+        await env.USAGE.put(kArchivos, JSON.stringify(usoArchivos), { expirationTtl: TTL_DIA });
+      }
+    }
 
     // Un solo tope semanal por plan: chat, herramientas y YouTube juntos. Invitados: tope propio.
     let total = 0, pal = 0, usoTotal = 0;

@@ -678,7 +678,7 @@ function md(t){
 /* planes: límites por día */
 const PLANS=[
  {id:'invitado',name:'Invitado',price:0,lim:{chat:1500,tool:0,yt:0,img:0,chimg:0,chdoc:0,docgen:0}},
- {id:'gratis',name:'Gratis',price:0,lim:{chat:24000,tool:24000,yt:24000,img:1,chimg:0,chdoc:2,docgen:2}},
+ {id:'gratis',name:'Gratis',price:0,lim:{chat:24000,tool:24000,yt:24000,img:1,chimg:3,chdoc:2,docgen:2}},
  {id:'semanal',name:'Semanal',price:1.99,desc:'7 días gratis y luego US$1.99 cada semana. Chat, herramientas, YouTube y TikTok con 12.000 palabras por semana, todos los modelos de texto de Gemini, imágenes con FLUX.2 klein, documentos y fotos al chat con tope diario, y llamadas en vivo de 90 segundos por día (7 minutos por semana).',lim:{chat:12000,tool:12000,yt:12000,img:100,chimg:3,chdoc:3,docgen:3}},
  {id:'basic',name:'Spark',price:6.99,year:76.88,desc:'Acceso a NEPSUS AI con chat de texto, herramientas de IA y análisis de YouTube, con límites semanales. Incluye imágenes y documentos con límite mensual.',lim:{chat:55000,tool:55000,yt:55000,img:20,chimg:30,chdoc:20,docgen:20}},
  {id:'pro',name:'Pro',price:14.99,year:166.88,desc:'Más uso que Basic en chat, herramientas y YouTube, con límites semanales. Más imágenes y documentos por mes.',lim:{chat:122000,tool:122000,yt:122000,img:80,chimg:100,chdoc:80,docgen:80}},
@@ -757,9 +757,9 @@ const st={view:'chat',conn:null,tool:null,cat:'Todas',q:'',vals:{},run:null,busy
 const plan=()=>{if(OWNER)return PLANS.find(p=>p.id===S.testPlan)||PLANS[0];if(window.NXH&&window.NXH.guest)return PLANS.find(p=>p.id==='invitado');if(window.NXPLAN&&window.NXPLAN.plan&&window.NXPLAN.plan!=='free'){const pp=PLANS.find(p=>p.id===window.NXPLAN.plan);if(pp)return pp}return PLANS.find(p=>p.id==='gratis')};
 const wk=()=>{const d=new Date();const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-S'+Math.ceil(((t-y)/86400000+1)/7)};
 const mes=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
-const diaNY=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const proxDiaNY=()=>{const q=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date());const v=t=>Number(q.find(x=>x.type===t).value);return Date.now()+(86400-(v('hour')*3600+v('minute')*60+v('second')))*1000};
-const PERIODO=k=>plan().id==='semanal'&&['chimg','chdoc','docgen'].includes(k)?'d':['img','chimg'].includes(k)?'m':(['chdoc','docgen'].includes(k)?(plan().id==='gratis'?'h2':'m'):'w');
+const diaNY=()=>new Date().toISOString().slice(0,10);
+const proxDiaNY=()=>{const d=new Date();return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1)};
+const PERIODO=k=>(plan().id==='semanal'&&['chimg','chdoc','docgen'].includes(k))||(plan().id==='gratis'&&['chimg','chdoc'].includes(k))?'d':['img','chimg'].includes(k)?'m':(['chdoc','docgen'].includes(k)?(plan().id==='gratis'?'h2':'m'):'w');
 const h5=()=>Math.floor(Date.now()/(5*36e5));
 const h2=()=>Math.floor(Date.now()/(2*36e5));
 const h4=()=>Math.floor(Date.now()/(4*36e5));
@@ -1341,7 +1341,7 @@ async function sendChat(text){
   st.sending=true;const att=st.att;st.att=null;st.draft='';
   const user={role:'user',content:text||T('Analiza este archivo')};if(att){user.img=att.name.slice(0,40);user.kind=attKind(att)}
   const bot={role:'assistant',content:''};if(isDoc)bot.docOut={pages:docPages,paleta:paletaOf(text)};
-  let hist=S.chat.filter(m=>m.content).slice(-12);
+  let hist=S.chat.filter(m=>m.content).slice(-10);
   // Primer mensaje de un chat que continúa uno lleno: solo se lee el último mensaje del usuario y la última respuesta de Nepsus
   if(!hist.length&&S.carry){hist=[];if(S.carry.u)hist.push({role:'user',content:S.carry.u});if(S.carry.a)hist.push({role:'assistant',content:S.carry.a})}
   S.chat.push(user,bot);
