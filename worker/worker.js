@@ -801,6 +801,21 @@ async function rutaUso(request, env) {
   const planId = await planDe(env, who.uid);
   const total = await num(env, 'palabras:' + who.uid + ':' + week);
   for (const t of ['chat', 'tool', 'yt', 'tiktok']) tipos[t] = await num(env, 'pal-tipo:' + who.uid + ':' + week + ':' + t);
+  // Plan gratis: barras de hoy (UTC): imágenes por modelo y archivos enviados al chat
+  let gratis = null;
+  if (planId === 'gratis') {
+    const hoyUTC = diaUTC(now);
+    const idx = await env.USAGE.get('imgidx:' + who.uid, 'json');
+    const usadasImg = idx && idx.dia === hoyUTC ? (idx.usadas || {}) : {};
+    const arch = JSON.parse((await env.USAGE.get('arch-dia:' + who.uid + ':' + hoyUTC)) || '{"doc":0,"img":0}');
+    gratis = {
+      reinicia: proximoDiaNY(now),
+      schnell: { u: usadasImg.schnell || 0, l: IMG_MODELOS.schnell.max },
+      klein: { u: usadasImg.klein || 0, l: IMG_MODELOS.klein.max },
+      doc: { u: arch.doc || 0, l: GRATIS_DOC_DIA },
+      img: { u: arch.img || 0, l: GRATIS_IMG_DIA },
+    };
+  }
   let semanal = null;
   if (planId === 'semanal') {
     // Barras del plan semanal: lo usado hoy (hora de Nueva York) y esta semana, con su tope
@@ -820,7 +835,7 @@ async function rutaUso(request, env) {
       },
     };
   }
-  return json({ plan: planId, total, limite: PLANES[planId].palabras, reinicia, tipos, semanal });
+  return json({ plan: planId, total, limite: PLANES[planId].palabras, reinicia, tipos, semanal, gratis });
 }
 
 export default {
