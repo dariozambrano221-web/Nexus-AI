@@ -2074,7 +2074,7 @@ Puedes empezar con el plan Gratis, que tiene límites de uso diarios y semanales
 `.split('\n').map(l=>l.split('|'));
 let lang;
 try{lang=(JSON.parse(localStorage.getItem(KEY)||'null')||{}).lang||localStorage.getItem('nx.lang')}catch(e){}
-lang=lang||detectLang();
+lang=lang||(/^pt-br$/i.test(navigator.language||'')?'pt-BR':(navigator.language||'es').slice(0,2));
 if(!L.includes(lang))lang='es';
 const TXT_H1='Nepsus AI: guiones, ganchos e ideas para tus videos';
 const TXT_P1='Nepsus AI es una app con inteligencia artificial para crear guiones, ganchos, títulos e ideas para videos de YouTube, TikTok e Instagram. Incluye un chat y herramientas de contenido, y puede analizar videos y canales de YouTube.';
