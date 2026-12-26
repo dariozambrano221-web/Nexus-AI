@@ -140,6 +140,7 @@ html,body{touch-action:pan-y}.ico{padding:6px 8px;display:inline-flex;align-item
 <script>
 window.startNexus=function(){
 'use strict';
+let S;
 const TRS=`Chat|Chat|Chat|Chat|Chat|Чат|聊天|チャット|Chat|채팅|Chat|Chat|Chat|Czat|Chat
 y editores|and editors|e editores|et éditeurs|und Editoren|и редакторы|和编辑器|とエディター|e editor|및 편집기|e editores|en editors|ve düzenleyiciler|i edytory|và trình chỉnh sửa
 y perfil|and profile|e perfil|et profil|und Profil|и профиль|和个人资料|とプロフィール|e profilo|및 프로필|e perfil|en profiel|ve profil|i profil|và hồ sơ
@@ -1016,7 +1017,6 @@ const CATS=['Guiones','Ganchos','Contenido','Visual','Marca','Marketing'];
 /* estado */
 const detectLang=()=>{const n=navigator.language||'es';if(/^pt-br$/i.test(n))return 'pt-BR';const c=n.slice(0,2);return LANGS.some(l=>l[0]===c)?c:'es'};
 function blank(){return{lang:detectLang(),theme:'graphite',settings:{country:'Neutro (toda Latinoamérica)',niche:'',name:''},convs:[],chatId:'',hist:[],del:{},use:{w:{key:'',n:{}},m:{key:'',n:{}}},interest:'',testPlan:'gratis',paused:false,out:false,chat:[],carry:null,chatTs:0,ts:0}}
-let S;
 function load(){const b=blank();try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.keys(b).forEach(k=>{if(d[k]!=null)b[k]=d[k]});if(!b.use.w||!b.use.m)b.use={w:{key:'',n:{}},m:{key:'',n:{}}}}}catch(e){}if(!b.chatId)b.chatId=String(Date.now());return b}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let AI=null,aiReady,canImg=false,ACC=null,CL=null,OWNER=false,DL=null,toastT;
