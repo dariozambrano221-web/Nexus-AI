@@ -2425,6 +2425,6 @@ async function boot(){
     else if(!leaving){clearLocal();location.reload()}
   });
 }
-boot().catch(e=>{console.error(e);$('#app').innerHTML='<div class="hello"><p>'+t('No se pudo completar. Intenta otra vez.')+'</p><button class="btn primary" onclick="location.reload()">↻</button></div>'});
+boot().catch(e=>{console.error(e);$('#app').innerHTML='<div class="hello"><p>'+t('No se pudo completar. Intenta otra vez.')+'</p><p class="muted" style="font-size:12px;word-break:break-word">'+esc(String((e&&(e.code||e.message))||e))+'</p><button class="btn primary" onclick="location.reload()">↻</button></div>'});
 </script>
 </body></html>
