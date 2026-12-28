@@ -40,6 +40,14 @@ textarea{min-height:80px;resize:vertical}.fld{display:flex;flex-direction:column
 .attdoc-meta b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}
 .attdoc-meta small{font-size:11px;opacity:.7}
 .attov img{max-width:100vw;max-height:100vh;width:auto;height:auto;object-fit:contain;touch-action:pinch-zoom}
+.composer form .att{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;scrollbar-width:none;padding:8px 10px 0 0;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.composer form .att::-webkit-scrollbar{display:none}
+.composer form .att>*{flex:0 0 auto;scroll-snap-align:start}
+.att.sent{flex-wrap:wrap;overflow:visible;padding:0}
+#app.chatv{overflow-x:hidden}
+html,body{max-width:100%;overflow-x:hidden}
+.composer form .attmeta{order:-3;flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.8;padding:0 2px;min-width:0}
+.composer form .att{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
 .pill{display:inline-block;background:var(--soft);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;align-self:flex-start;max-width:100%;overflow-wrap:anywhere}
 .banner{background:var(--goldbg);color:var(--gold);border-radius:12px;padding:10px 12px;font-weight:600;font-size:13.5px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .art{width:100%;max-height:65vh;object-fit:contain;border-radius:10px}
@@ -585,6 +593,13 @@ No se pudo guardar en Drive.|Could not save to Drive.|Não foi possível salvar 
 Google Drive todavía no está disponible.|Google Drive is not available yet.|O Google Drive ainda não está disponível.|Google Drive n'est pas encore disponible.|Google Drive ist noch nicht verfügbar.|Google Drive пока недоступен.|Google Drive 暂不可用。|Google ドライブはまだ利用できません。|Google Drive non è ancora disponibile.|Google Drive는 아직 사용할 수 없습니다.|O Google Drive ainda não está disponível.|Google Drive is nog niet beschikbaar.|Google Drive henüz kullanılamıyor.|Google Drive nie jest jeszcze dostępny.|Google Drive chưa khả dụng.
 Puedes adjuntar hasta {n} imágenes a la vez.|You can attach up to {n} images at a time.|Você pode anexar até {n} imagens de uma vez.|Vous pouvez joindre jusqu'à {n} images à la fois.|Du kannst höchstens {n} Bilder gleichzeitig anhängen.|Можно прикрепить до {n} изображений за раз.|一次最多可附加 {n} 张图片。|一度に添付できる画像は最大 {n} 枚です。|Puoi allegare fino a {n} immagini alla volta.|한 번에 이미지를 {n}개까지 첨부할 수 있습니다.|Você pode anexar até {n} imagens de uma vez.|Je kunt maximaal {n} afbeeldingen tegelijk bijvoegen.|Aynı anda en fazla {n} görsel ekleyebilirsin.|Możesz dołączyć jednocześnie do {n} obrazów.|Bạn có thể đính kèm tối đa {n} hình ảnh cùng lúc.
 Puedes adjuntar hasta {n} documentos a la vez.|You can attach up to {n} documents at a time.|Você pode anexar até {n} documentos de uma vez.|Vous pouvez joindre jusqu'à {n} documents à la fois.|Du kannst höchstens {n} Dokumente gleichzeitig anhängen.|Можно прикрепить до {n} документов за раз.|一次最多可附加 {n} 份文档。|一度に添付できる文書は最大 {n} 件です。|Puoi allegare fino a {n} documenti alla volta.|한 번에 문서를 {n}개까지 첨부할 수 있습니다.|Você pode anexar até {n} documentos de uma vez.|Je kunt maximaal {n} documenten tegelijk bijvoegen.|Aynı anda en fazla {n} belge ekleyebilirsin.|Możesz dołączyć jednocześnie do {n} dokumentów.|Bạn có thể đính kèm tối đa {n} tài liệu cùng lúc.
+Solo te queda {n} de {t} para hoy. Ya usaste {u} de {L}.|Only {n} {t} left for today. You have used {u} of {L}.|Só resta {n} de {t} para hoje. Você já usou {u} de {L}.|Il ne vous reste que {n} {t} pour aujourd'hui. Vous en avez utilisé {u} sur {L}.|Heute bleibt nur noch {n} {t}. Du hast {u} von {L} verbraucht.|Сегодня осталось только {n} ({t}). Использовано {u} из {L}.|今天只剩 {n} 个{t}。已用 {u}/{L}。|本日の残りは{t}{n}件です。{u}/{L}件使用済みです。|Oggi ti restano solo {n} {t}. Ne hai usati {u} su {L}.|오늘 {t} {n}개만 남았습니다. {L}개 중 {u}개를 사용했습니다.|Só resta {n} de {t} para hoje. Você já usou {u} de {L}.|Vandaag blijven er nog maar {n} {t} over. Je hebt {u} van {L} gebruikt.|Bugün yalnızca {n} {t} hakkın kaldı. {L} hakkının {u} tanesini kullandın.|Na dziś zostało tylko {n} {t}. Wykorzystano {u} z {L}.|Hôm nay chỉ còn {n} {t}. Bạn đã dùng {u}/{L}.
+Ya usaste todos tus {t} de hoy. Se restablece a las 00:00 UTC (19:00 en Ecuador).|You have used all your {t} for today. It resets at 00:00 UTC (19:00 in Ecuador).|Você já usou todos os seus {t} de hoje. Renova às 00:00 UTC (19:00 no Equador).|Vous avez utilisé tous vos {t} pour aujourd'hui. Réinitialisation à 00 h UTC (19 h en Équateur).|Du hast alle deine {t} für heute verbraucht. Zurücksetzung um 00:00 UTC (19:00 in Ecuador).|Вы использовали все {t} на сегодня. Сброс в 00:00 UTC (19:00 в Эквадоре).|今天的{t}已全部用完。将于 UTC 00:00（厄瓜多尔时间 19:00）重置。|本日の{t}はすべて使用済みです。UTC 0:00（エクアドル時間 19:00）にリセットされます。|Hai già usato tutti i tuoi {t} di oggi. Si ripristina alle 00:00 UTC (19:00 in Ecuador).|오늘의 {t}을(를) 모두 사용했습니다. UTC 00:00(에콰도르 19:00)에 초기화됩니다.|Você já usou todos os seus {t} de hoje. Renova às 00:00 UTC (19:00 no Equador).|Je hebt al je {t} voor vandaag gebruikt. Reset om 00:00 UTC (19:00 in Ecuador).|Bugünkü {t} hakkının tamamını kullandın. UTC 00:00'da (Ekvador'da 19:00) sıfırlanır.|Wykorzystano wszystkie {t} na dziś. Odnowienie o 00:00 UTC (19:00 w Ekwadorze).|Bạn đã dùng hết {t} hôm nay. Đặt lại lúc 00:00 UTC (19:00 ở Ecuador).
+imágenes (límite de hoy)|images|imagens|images|Bilder|изображений|图片|画像|immagini|이미지|imagens|afbeeldingen|görsel|obrazów|hình ảnh
+documentos (límite de hoy)|documents|documentos|documents|Dokumente|документов|文档|文書|documenti|문서|documentos|documenten|belge|dokumentów|tài liệu
+Documento adjunto|Attached document|Documento anexado|Document joint|Angehängtes Dokument|Прикреплённый документ|已附加文档|添付文書|Documento allegato|첨부 문서|Documento anexado|Bijgevoegd document|Eklenen belge|Załączony dokument|Tài liệu đính kèm
+adjuntos|attachments|anexos|pièces jointes|Anhänge|вложения|附件|添付|allegati|첨부|anexos|bijlagen|ekler|załączniki|tệp đính kèm
+desliza para ver más|Swipe to see more|Deslize para ver mais|Glissez pour en voir plus|Wischen für mehr|Листайте, чтобы увидеть больше|左右滑动查看更多|スワイプして他も見る|Scorri per vederne altri|스와이프하여 더 보기|Deslize para ver mais|Veeg om meer te zien|Daha fazlası için kaydır|Przesuń, aby zobaczyć więcej|Vuốt để xem thêm
 Conectado: tus chats pueden guardarse en tu Drive.|Connected: your chats can be saved to your Drive.|Conectado: seus chats podem ser salvos no seu Drive.|Connecté : vos chats peuvent être enregistrés dans votre Drive.|Verbunden: Deine Chats können in deinem Drive gespeichert werden.|Подключено: чаты можно сохранять в ваш Drive.|已连接：可以将你的聊天保存到你的 Drive。|接続済み：チャットをあなたのDriveに保存できます。|Connesso: le tue chat possono essere salvate nel tuo Drive.|연결됨: 채팅을 내 Drive에 저장할 수 있습니다.|Conectado: seus chats podem ser salvos no seu Drive.|Verbonden: je chats kunnen in je Drive worden opgeslagen.|Bağlı: sohbetlerin Drive'ına kaydedilebilir.|Połączono: czaty można zapisywać na Twoim Dysku.|Đã kết nối: có thể lưu trò chuyện vào Drive của bạn.
 Conecta tu Drive con tu permiso para guardar chats.|Connect your Drive, with your permission, to save chats.|Conecte seu Drive, com sua permissão, para salvar chats.|Connectez votre Drive, avec votre autorisation, pour enregistrer des chats.|Verbinde dein Drive mit deiner Erlaubnis, um Chats zu speichern.|Подключите Drive с вашего разрешения, чтобы сохранять чаты.|经你授权后连接 Drive，即可保存聊天。|許可を得て Drive に接続すると、チャットを保存できます。|Collega il tuo Drive con il tuo permesso per salvare le chat.|허가를 받아 Drive를 연결하면 채팅을 저장할 수 있습니다.|Conecte seu Drive, com sua permissão, para salvar chats.|Verbind je Drive met jouw toestemming om chats op te slaan.|Chatleri kaydetmek için Drive'ını izninle bağla.|Połącz Dysk za swoją zgodą, aby zapisywać czaty.|Kết nối Drive với sự cho phép của bạn để lưu trò chuyện.
 Conectado: lectura de tu perfil y tus últimos videos.|Connected: reads your profile and latest videos.|Conectado: leitura do seu perfil e dos seus últimos vídeos.|Connecté : lecture de votre profil et de vos dernières vidéos.|Verbunden: Lesen deines Profils und deiner neuesten Videos.|Подключено: чтение вашего профиля и последних видео.|已连接：读取你的主页和最新视频。|接続済み：プロフィールと最新動画を読み取ります。|Connesso: lettura del tuo profilo e degli ultimi video.|연결됨: 프로필과 최근 동영상을 읽습니다.|Conectado: leitura do seu perfil e dos seus últimos vídeos.|Verbonden: leest je profiel en laatste video's.|Bağlı: profilini ve son videolarını okur.|Połączono: odczyt Twojego profilu i ostatnich filmów.|Đã kết nối: đọc hồ sơ và các video gần đây của bạn.
@@ -1031,7 +1046,7 @@ function blank(){return{lang:detectLang(),theme:'graphite',settings:{country:'Ne
 function load(){const b=blank();try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.keys(b).forEach(k=>{if(d[k]!=null)b[k]=d[k]});if(!b.use.w||!b.use.m)b.use={w:{key:'',n:{}},m:{key:'',n:{}}}}}catch(e){}if(!b.chatId)b.chatId=String(Date.now());return b}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let AI=null,aiReady,canImg=false,ACC=null,CL=null,OWNER=false,DL=null,toastT;
-const st={view:'chat',conn:null,tool:null,cat:'Todas',q:'',vals:{},run:null,busy:null,atts:[],img:{desc:'',fmt:'Cuadrado',svg:'',err:''},ed:null,yt:{mode:'search',q:'',order:'Más vistos',from:'',to:'',link:'',tt:'',ttLink:'',ttStage:'',ttErr:'',ttMeta:null,ttText:'',items:[],text:'',err:'',stage:''}};
+const st={view:'chat',draft:(()=>{try{return localStorage.getItem('nx.draft')||''}catch(e){return ''}})(),conn:null,tool:null,cat:'Todas',q:'',vals:{},run:null,busy:null,atts:[],img:{desc:'',fmt:'Cuadrado',svg:'',err:''},ed:null,yt:{mode:'search',q:'',order:'Más vistos',from:'',to:'',link:'',tt:'',ttLink:'',ttStage:'',ttErr:'',ttMeta:null,ttText:'',items:[],text:'',err:'',stage:''}};
 
 /* límites */
 const plan=()=>{if(OWNER)return PLANS.find(p=>p.id===S.testPlan)||PLANS[0];if(window.NXH&&window.NXH.guest)return PLANS.find(p=>p.id==='invitado');if(window.NXPLAN&&window.NXPLAN.plan&&window.NXPLAN.plan!=='free'){const pp=PLANS.find(p=>p.id===window.NXPLAN.plan);if(pp)return pp}return PLANS.find(p=>p.id==='gratis')};
@@ -1288,24 +1303,36 @@ const chatLleno=()=>chatPalabras()>=CHAT_MAX_PALABRAS;
 const chatLlenoBox=()=>'<div class="composer"><div class="banner"><span>'+T('Este chat ya está lleno (3.500 palabras). Para seguir chateando, continúa en un chat nuevo.')+'</span> <button class="btn sm primary" data-act="continuechat">'+T('Continuar en un chat nuevo')+'</button></div></div>';
 const attKind=a=>a&&a.blob&&(/\.(pdf|docx)$/i.test(a.name||'')||a.blob.type==='application/pdf')?'chdoc':'chimg';
 const docCard=a=>{const pdf=/\.pdf$/i.test(a.name||'');return '<span class="attdoc">'+(a.thumb?'<img src="'+a.thumb+'" alt="">':'<b class="attdoc-ext">'+(pdf?'PDF':'DOCX')+'</b>')+'<span class="attdoc-meta"><b>'+esc(a.name||'')+'</b><small>'+(pdf?'PDF':'Word')+' · '+T('Documento adjunto')+'</small></span></span>'};
-const attHTML=()=>'<div class="att">'+st.atts.map((a,k)=>{const inner=a.url?'<button class="attimg" data-act="att-preview" data-id="'+k+'"><img src="'+a.url+'" alt=""></button>':docCard(a);return '<span class="attwrap">'+inner+'<button class="attx" data-act="unattach" data-id="'+k+'" aria-label="'+T('Quitar')+'">×</button></span>'}).join('')+'</div>';
+const attHTML=()=>(st.atts.length>1?'<div class="attmeta"><b>'+st.atts.length+' '+T('adjuntos')+'</b><span>'+T('desliza para ver más')+' →</span></div>':'')+'<div class="att">'+st.atts.map((a,k)=>{const inner=a.url?'<button class="attimg" data-act="att-preview" data-id="'+k+'"><img src="'+a.url+'" alt=""></button>':docCard(a);return '<span class="attwrap">'+inner+'<button class="attx" data-act="unattach" data-id="'+k+'" aria-label="'+T('Quitar')+'">×</button></span>'}).join('')+'</div>';
 // 2) sent messages: same look, using the small thumb in the bubble
 const attsHTML=(m,i)=>{if(m.items)return '<div class="att sent">'+m.items.map((it,k)=>it.k==='chimg'?(it.thumb?'<button class="attimg" data-act="thumb-view" data-id="'+i+'" data-k="'+k+'"><img src="'+it.thumb+'" alt=""></button>':'<span class="pill">'+esc(it.name)+'</span>'):docCard(it)).join('')+'</div>';const legacy=(m.thumbs||(m.thumb?[m.thumb]:[]));return legacy.map((t,k)=>t?'<button class="attimg" data-act="thumb-view" data-id="'+i+'" data-k="'+k+'"><img src="'+t+'" alt=""></button>':'').join('')+(m.img&&!legacy.some(Boolean)?'<span class="pill">'+esc(m.img)+'</span>':'')};
 const attCap=k=>(plan().id==='gratis'||plan().id==='invitado')?2:3;
+function saveDraftAtts(){try{DRDB().then(db=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(st.atts.filter(a=>!a.loading).map(a=>({blob:a.blob,name:a.name,thumb:a.thumb||'',text:a.text||'',kind:attKind(a)})),'atts')}).catch(()=>{})}catch(e){}}
+function setDraftText(v){st.draft=v;try{if(v)localStorage.setItem('nx.draft',v);else localStorage.removeItem('nx.draft')}catch(e){}}
+function DRDB(){return new Promise((ok,ko)=>{try{const r=indexedDB.open('nx-drafts',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}})}
+async function loadDraftAtts(){try{const db=await DRDB();const v=await new Promise((ok,ko)=>{const q=db.transaction('kv').objectStore('kv').get('atts');q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ko(q.error)});if(!v.length||st.atts.length)return;st.atts=v.map(r=>r.kind==='chimg'?{blob:r.blob,name:r.name,url:URL.createObjectURL(r.blob),thumb:r.thumb}:{blob:r.blob,name:r.name,text:r.text,thumb:r.thumb});render()}catch(e){}}
 function pickedFiles(files){
+ const pendingOf=k=>st.atts.filter(a=>attKind(a)===k).length;
+ const dayMiss={chimg:0,chdoc:0},msgMiss={chimg:0,chdoc:0};
  for(const x0 of files){
   const nm=x0.name||'',low=nm.toLowerCase();
   const isImg=/^image\//.test(x0.type||'')||/\.(jpe?g|png|webp|gif|heic)$/.test(low);
   const isPdf=low.endsWith('.pdf')||x0.type==='application/pdf';
   const isDocx=low.endsWith('.docx');
   if(!(isImg||isPdf||isDocx)){toast(low.endsWith('.doc')?T('El formato .doc antiguo no es compatible. Guárdalo como .docx o PDF.'):T('Solo se admiten PDF o Word (.docx).'));continue}
-  const kind=isImg?'chimg':'chdoc',cap=attCap();
-  if(st.atts.filter(a=>attKind(a)===kind).length>=cap){toast(T(isImg?'Puedes adjuntar hasta {n} imágenes a la vez.':'Puedes adjuntar hasta {n} documentos a la vez.').replace('{n}',cap));continue}
-  if(isImg){const a={blob:x0,name:nm,url:URL.createObjectURL(x0)};st.atts.push(a);makeThumb(x0).then(t=>{a.thumb=t;render()})}
-  else if(isPdf){const a={blob:new File([x0],nm,{type:'application/pdf'}),name:nm};st.atts.push(a);pdfCover(a.blob).then(t=>{a.thumb=t;render()}).catch(()=>{})}
-  else{const x=new File([x0],nm,{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});const a={blob:x,name:nm,text:'',loading:true};st.atts.push(a);loadScript(MAMMOTH_URL).then(()=>x.arrayBuffer()).then(b=>window.mammoth.extractRawText({arrayBuffer:b})).then(r=>{a.text=r.value;a.loading=false;render()}).catch(()=>{st.atts=st.atts.filter(q=>q!==a);toast(T('No se pudo leer el archivo Word.'));render()})}
+  const kind=isImg?'chimg':'chdoc',cap=attCap(),pend=pendingOf(kind);
+  if(left(kind)-pend<=0){dayMiss[kind]++;continue}
+  if(pend>=cap){msgMiss[kind]++;continue}
+  if(isImg){const a={blob:x0,name:nm,url:URL.createObjectURL(x0)};st.atts.push(a);makeThumb(x0).then(t=>{a.thumb=t;render();saveDraftAtts()})}
+  else if(isPdf){const a={blob:new File([x0],nm,{type:'application/pdf'}),name:nm};st.atts.push(a);pdfCover(a.blob).then(t=>{a.thumb=t;render();saveDraftAtts()}).catch(()=>{})}
+  else{const x=new File([x0],nm,{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});const a={blob:x,name:nm,text:'',loading:true};st.atts.push(a);loadScript(MAMMOTH_URL).then(()=>x.arrayBuffer()).then(b=>window.mammoth.extractRawText({arrayBuffer:b})).then(r=>{a.text=r.value;a.loading=false;render();saveDraftAtts()}).catch(()=>{st.atts=st.atts.filter(q=>q!==a);toast(T('No se pudo leer el archivo Word.'));render()})}
  }
- render();
+ render();saveDraftAtts();
+ const dayNote=k=>{const t=T(k==='chimg'?'imágenes (límite de hoy)':'documentos (límite de hoy)');return left(k)<=0?T('Ya usaste todos tus {t} de hoy. Se restablece a las 00:00 UTC (19:00 en Ecuador).').replace('{t}',t):T('Solo te queda {n} de {t} para hoy. Ya usaste {u} de {L}.').replace('{n}',left(k)).replace('{t}',t).replace('{u}',used(k)).replace('{L}',plan().lim[k])};
+ if(dayMiss.chimg)toast(dayNote('chimg'));
+ else if(dayMiss.chdoc)toast(dayNote('chdoc'));
+ else if(msgMiss.chimg)toast(T('Puedes adjuntar hasta {n} imágenes a la vez.').replace('{n}',attCap()));
+ else if(msgMiss.chdoc)toast(T('Puedes adjuntar hasta {n} documentos a la vez.').replace('{n}',attCap()));
 }
 function attPreview(src){if(!src)return;const o=document.createElement('div');o.className='attov';o.innerHTML='<button class="attov-x" type="button" aria-label="Cerrar">×</button><img src="'+src+'" alt="">';o.querySelector('.attov-x').onclick=()=>o.remove();document.body.appendChild(o)}
 const PDFJS_URL='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
@@ -1495,7 +1522,8 @@ ICONS.tiktok='<img src="tiktok-logo.jpg" alt="" width="20" height="20" style="bo
 function grow(el){if(!el)return;el.style.height='auto';el.style.height=Math.min(el.scrollHeight,240)+'px'}
 function render(){setTimeout(hydrateImgs,0);render0();grow($('#msg'))}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='msg')grow(e.target)});
-function render0(){
+var DRAFT_LOADED;
+function render0(){if(!DRAFT_LOADED){DRAFT_LOADED=true;setTimeout(loadDraftAtts,0)}
   const sq=$('#seo-info');if(sq)sq.hidden=true;
   document.documentElement.lang=S.lang;
   document.documentElement.dataset.theme=(S.theme==='auto'||!S.theme)?'graphite':S.theme;
@@ -1653,7 +1681,7 @@ async function sendChat(text){
   if(isDoc&&!left('docgen')){toast(plan().id==='semanal'?T('Llegaste al límite de documentos de hoy. Se restablece a las 00:00 UTC (19:00 en Ecuador).'):T('Llegaste al límite de archivos de hoy. Se restablece a las 00:00 UTC (19:00 en Ecuador).'));return}
   const docPages=pagesOf(text);
   const imgNote=nI?'El último mensaje trae '+nI+' imagen(es) adjunta(s): mírala(s), describe brevemente lo que ves y pregunta qué quiere que hagas con ella(s), aunque el texto hable de otra cosa. ':'';
-  st.sending=true;const att=st.atts.slice();st.atts=[];st.draft='';
+  st.sending=true;const att=st.atts.slice();st.atts=[];setDraftText('');saveDraftAtts();
   const user={role:'user',content:text||T('Analiza este archivo')};if(att.length){user.img=att.map(a=>a.name).join(', ').slice(0,40);user.kind=att.some(a=>attKind(a)==='chdoc')?'chdoc':'chimg';user.items=att.map(a=>({k:attKind(a),name:a.name,thumb:a.thumb||''}));Object.defineProperty(user,'full',{value:att.map(a=>a.url||''),enumerable:false,writable:true})}
   const bot={role:'assistant',content:''};if(isDoc)bot.docOut={pages:docPages,paleta:paletaOf(text)};
   let hist=S.chat.filter(m=>m.content).slice(-10);
@@ -1672,7 +1700,7 @@ async function sendChat(text){
   const p=ask(msgs,Object.assign({system:context(),kind:'chat',onText:u=>{bot.estado='';bot.content=u.text;paint()},onStatus:w=>{if(!bot.content){bot.estado=w;paint()}}},att.length?{images:att.map(a=>a.blob)}:{}));
   await aiReady;render();
   try{const r=await p;bot.content=r.text;if(nI)spend('chimg',nI);if(nD)spend('chdoc',nD);S.carry=null;if(r.cortado)toast(T('La respuesta se cortó. Escribe «continúa» para seguir.'));if(isDoc){const D=parseDoc(r.text)||docFromMd(r.text);bot.docOut.data=D;bot.content=docToMd(D)}spend('chat',wordsOf(text)+wordsOf(r.text));if(att)spend(attKind(att));if(isDoc&&bot.content){spend('docgen');saveItem('documento',(bot.docOut&&bot.docOut.data&&bot.docOut.data.titulo)||docName(bot.content).replace(/_/g,' ')||'Documento',bot.content)}}
-  catch(e){if(e&&e.code==='cancelled'&&bot.content){spend('chat',wordsOf(text));if(nI)spend('chimg',nI);if(nD)spend('chdoc',nD)}else{const i=chat.indexOf(user);if(i>=0)chat.splice(i,2);st.draft=text;st.atts=att;toast(errText(e))}}
+  catch(e){if(e&&e.code==='cancelled'&&bot.content){spend('chat',wordsOf(text));if(nI)spend('chimg',nI);if(nD)spend('chdoc',nD)}else{const i=chat.indexOf(user);if(i>=0)chat.splice(i,2);setDraftText(text);st.atts=att;saveDraftAtts();toast(errText(e))}}
   st.sending=false;
   if(S.chat===chat){if(chat.length>40)chat.splice(0,chat.length-40);S.chatTs=Date.now();persist();saveChat()}
   if(st.view==='chat')render();
@@ -1999,7 +2027,7 @@ const ACT={
   'dl-word':i=>makeWord(+i),
   'pick-img':()=>{st.menu=false;render();const f=$('#file');f.accept='image/*';f.click()},
  'pick-doc':()=>{if(!ATTACH_ON){toast(T('Por el momento no está disponible. Muy pronto estará disponible.'));return}if(!plan().lim.chdoc){toast(T('Los documentos están disponibles en los planes de pago.'));return}st.menu=false;render();const f=$('#file');f.accept='*/*';f.click()},
- unattach:id=>{const a=st.atts[+id];if(a&&a.url)URL.revokeObjectURL(a.url);st.atts.splice(+id,1);render()},'att-preview':id=>attPreview(st.atts[+id]&&st.atts[+id].url),'thumb-view':(id,el)=>{const m=S.chat[+id];if(!m)return;const k=+((el&&el.dataset.k)||0);attPreview((m.full&&m.full[k])||(m.items?(m.items[k]||{}).thumb:(m.thumbs||[m.thumb])[k])||'')},
+ unattach:id=>{const a=st.atts[+id];if(a&&a.url)URL.revokeObjectURL(a.url);st.atts.splice(+id,1);render();saveDraftAtts()},'att-preview':id=>attPreview(st.atts[+id]&&st.atts[+id].url),'thumb-view':(id,el)=>{const m=S.chat[+id];if(!m)return;const k=+((el&&el.dataset.k)||0);attPreview((m.full&&m.full[k])||(m.items?(m.items[k]||{}).thumb:(m.thumbs||[m.thumb])[k])||'')},
  'copy-msg':id=>copyText(S.chat[+id].content),'copy-res':()=>copyText(st.run.text),'copy-yt':()=>copyText(st.yt.text),'copy-tt':()=>copyText(st.yt.ttText),'copy-ttp':()=>copyText(st.yt.ttpText),'ttmode':id=>{st.yt.ttm=id;st.yt.ttpErr='';render()},'tt-connect':()=>ttConnect(),'tt-me':()=>ttLoadMe(),'tt-disconnect':()=>ttDisconnect(),
  'copy-h':id=>{const x=S.hist.find(h=>h.id===id);if(x)copyText(x.text)},'dl-pdf-h':id=>{const x=S.hist.find(h=>h.id===id);if(x)makePdf({content:x.text,docOut:{pages:0}})},'dl-word-h':id=>{const x=S.hist.find(h=>h.id===id);if(x)makeWord({content:x.text,docOut:{pages:0}})},
  'del-h':(id,el)=>{if(armed(el)){removeItem(id);render()}},
@@ -2024,7 +2052,7 @@ document.addEventListener('submit',e=>{
    else if(k==='profile'){S.settings.name=$('#pname').value.trim();S.settings.niche=$('#pniche').value.trim();S.settings.country=$('#pcountry').value;S.lang=$('#plang').value;S.theme=$('#ptheme').value;touch();render();toast(T('Guardado'))}
 });
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.id==='msg'){st.draft=t.value;grow(t)}else if(t.id==='search'){st.q=t.value;$('#grid').innerHTML=grid()}
+  if(t.id==='msg'){setDraftText(t.value);grow(t)}else if(t.id==='search'){st.q=t.value;$('#grid').innerHTML=grid()}
   else if(t.id==='idesc')st.img.desc=t.value;else if(t.id==='ytq')st.yt.q=t.value;else if(t.id==='ytf')st.yt.from=t.value;else if(t.id==='ytt')st.yt.to=t.value;else if(t.id==='ytl')st.yt.link=t.value;else if(t.id==='tktxt')st.yt.tt=t.value;else if(t.id==='ttl')st.yt.ttLink=t.value;
   else if(t.dataset.f)(st.vals[st.tool]=st.vals[st.tool]||{})[t.dataset.f]=t.value;
   else if(t.dataset.ed){st.ed[t.dataset.ed]=+t.value;draw()}
