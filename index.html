@@ -984,14 +984,18 @@ const PLANS=[
  {id:'blaze',name:''+T('Nepsus Blaze')+'',price:15,desc:''+T('30 días de uso con pago único. No se renueva solo.')+'',lim:{chat:122000,tool:122000,yt:122000,img:80,chimg:100,chdoc:80,docgen:80}},
  {id:'ultra',name:'Ultra MAX',price:19.99,year:213.89,desc:'El plan con más uso de NEPSUS AI, con límites semanales y mensuales para chat, herramientas, YouTube, imágenes y documentos.',lim:{chat:200000,tool:200000,yt:200000,img:250,chimg:250,chdoc:200,docgen:200}}
 ];
-const CHAT_MODELS_UI=[{id:'gemini-3.5-flash-lite',n:'Gemini 3.5 Flash-Lite'},{id:'gemini-3.6-flash',n:'Gemini 3.6 Flash'},{id:'gemini-3.8-flash',n:'Gemini 3.8 Flash'},{id:'gemini-4-hydrogen',n:'Gemini 4 Hydrogen'},{id:'glm-4.7-flash',n:'GLM 4.7 Flash (prueba)',solo:1},{id:'glm-4.5-flash',n:'GLM 4.5 Flash (prueba)',solo:1}];
+const CHAT_MODELS_UI=[{id:'gemini-3.5-flash-lite',n:'Gemini 3.5 Flash-Lite'},{id:'gemini-3.6-flash',n:'Gemini 3.6 Flash'},{id:'gemini-3.8-flash',n:'Gemini 3.8 Flash'},{id:'gemini-4-hydrogen',n:'Gemini 4 Hydrogen'},{id:'glm-4.7-flash',n:'GLM 4.7 Flash (prueba)',solo:1},{id:'glm-4.5-flash',n:'GLM 4.5 Flash (prueba)',solo:1},{id:'glm-4.6v-flash',n:'GLM 4.6V Flash (prueba)',solo:1},{id:'tavily-basica',n:'Tavily básica (prueba)',solo:1},{id:'tavily-avanzada',n:'Tavily avanzada (prueba)',solo:1},{id:'tavily-noticias',n:'Tavily noticias (prueba)',solo:1}];
 const MODELOS_PLAN={gratis:['gemini-3.5-flash-lite','gemini-3.6-flash'],semanal:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],basic:['gemini-3.5-flash-lite'],pro:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],ultra:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],blaze:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen']};
 // Modelos en pausa (igual que MODELOS_EN_PAUSA en worker.js). Vacía = ninguno en pausa.
 const MODELOS_EN_PAUSA=[];
 const MODELO_PREDETERMINADO='gemini-3.5-flash-lite';
 const MODELOS_OK=()=>OWNER?CHAT_MODELS_UI.map(m=>m.id):(MODELOS_PLAN[plan().id]||MODELOS_PLAN.gratis).filter(m=>!MODELOS_EN_PAUSA.includes(m));
 const MODELO_GUARDADO=()=>{const g=localStorage.getItem('nx_model2');return MODELOS_OK().includes(g)?g:MODELO_PREDETERMINADO};
-const IMG_MODELO_GUARDADO=()=>plan().id==='semanal'||localStorage.getItem('nx_imgmodel')==='klein'?'klein':'schnell';
+// Modelos de imagen de prueba: solo el dueño los ve (ids iguales a IMG_MODELOS del Worker)
+const IMG_PRUEBA=[['sdxl','SDXL Lightning (prueba)'],['dreamshaper','DreamShaper 8 LCM (prueba)'],['klein9b','FLUX.2 klein 9B (prueba)'],['lucid','Leonardo Lucid Origin (prueba)'],['phoenix','Leonardo Phoenix 1.0 (prueba)']];
+// Búsqueda Tavily de prueba (solo dueño): se elige en el selector del chat y la consulta va a /buscar
+const TAVILY_PRUEBA={'tavily-basica':{depth:'basic',topic:'general'},'tavily-avanzada':{depth:'advanced',topic:'general'},'tavily-noticias':{depth:'basic',topic:'news'}};
+const IMG_MODELO_GUARDADO=()=>{const g=localStorage.getItem('nx_imgmodel');if(OWNER&&IMG_PRUEBA.some(p=>p[0]===g))return g;return plan().id==='semanal'||g==='klein'?'klein':'schnell'};
 const LIMTXT={chat:'chat (esta semana, en palabras)',tool:'herramientas (esta semana)',yt:'YouTube (esta semana)',img:'imágenes (hoy)',chimg:'imágenes al chat (hoy)',chdoc:'Documentos leídos (PDF o Word)',docgen:'Documentos creados (PDF o Word)'};
 const FEAT={chat:''+T('Chat con Nepsus')+' AI',tool:'Herramientas de IA',yt:'Análisis de YouTube',img:'Creación de imágenes',chimg:'Enviar imágenes al chat',chdoc:'Leer documentos (PDF o Word) en el chat',docgen:'Crear documentos (PDF o Word)'};
 const featsHTML=p=>Object.keys(FEAT).filter(k=>p.lim[k]).map(k=>'<li>'+T(FEAT[k])+'</li>').join('');
@@ -1411,7 +1415,7 @@ const VIEWS={
   if(!IMAGE_ON)return head(T('Crear imagen'))+'<div class="card"><h3>'+T('Por el momento no está disponible')+'</h3><p class="muted">'+T('Muy pronto estará disponible esta herramienta.')+'</p></div>';
   if(st.imgs===undefined&&!st.imgsLoading){st.imgsLoading=true;loadImgs().then(()=>{st.imgsLoading=false;if(st.view===''+T('imagen')+'')render()})}
   const m=st.img,paid=plan().id!=='gratis';
-  let h=head(T('Crear imagen'))+'<p class="note">'+T('Describe la imagen que quieres crear.')+'</p><form class="card" data-form="image"><label class="fld"><span>'+T('Describe la imagen')+'</span><textarea id="idesc">'+esc(m.desc)+'</textarea></label><label class="fld"><span>'+T('Modelo')+'</span><select id="imodelo"><option value="schnell"'+((m.modelo||IMG_MODELO_GUARDADO())==='schnell'?' selected':'')+(plan().id==='semanal'?' disabled':'')+'>'+T('FLUX.1 schnell: rápido, 4 imágenes al día')+'</option><option value="klein"'+((m.modelo||IMG_MODELO_GUARDADO())==='klein'?' selected':'')+'>'+(plan().id==='semanal'?T('FLUX.2 klein 4B: mejor calidad, 5 imágenes al día'):T('FLUX.2 klein 4B: mejor calidad, 1 imagen al día'))+'</option></select></label><p class="muted">'+T('Para mejores resultados, escribe la descripción en inglés.')+'</p><p class="muted">'+T('Las imágenes se crean cuadradas, de 1024 × 1024 píxeles.')+'</p>'+(m.loading?'<p class="muted">'+T('Dibujando…')+'</p>'+stopBtn():left('img')?'<button class="btn primary full" type="submit"'+(st.busy?' disabled':'')+'>'+T('Generar imagen')+'</button>':limitBox())+(m.err?'<p class="err">'+esc(m.err)+'</p>':'')+'</form>';
+  let h=head(T('Crear imagen'))+'<p class="note">'+T('Describe la imagen que quieres crear.')+'</p><form class="card" data-form="image"><label class="fld"><span>'+T('Describe la imagen')+'</span><textarea id="idesc">'+esc(m.desc)+'</textarea></label><label class="fld"><span>'+T('Modelo')+'</span><select id="imodelo"><option value="schnell"'+((m.modelo||IMG_MODELO_GUARDADO())==='schnell'?' selected':'')+(plan().id==='semanal'?' disabled':'')+'>'+T('FLUX.1 schnell: rápido, 4 imágenes al día')+'</option><option value="klein"'+((m.modelo||IMG_MODELO_GUARDADO())==='klein'?' selected':'')+'>'+(plan().id==='semanal'?T('FLUX.2 klein 4B: mejor calidad, 5 imágenes al día'):T('FLUX.2 klein 4B: mejor calidad, 1 imagen al día'))+'</option>'+(OWNER?IMG_PRUEBA.map(p=>'<option value="'+p[0]+'"'+((m.modelo||IMG_MODELO_GUARDADO())===p[0]?' selected':'')+'>'+p[1]+'</option>').join(''):'')+'</select></label><p class="muted">'+T('Para mejores resultados, escribe la descripción en inglés.')+'</p><p class="muted">'+T('Las imágenes se crean cuadradas, de 1024 × 1024 píxeles.')+'</p>'+(m.loading?'<p class="muted">'+T('Dibujando…')+'</p>'+stopBtn():left('img')?'<button class="btn primary full" type="submit"'+(st.busy?' disabled':'')+'>'+T('Generar imagen')+'</button>':limitBox())+(m.err?'<p class="err">'+esc(m.err)+'</p>':'')+'</form>';
   if(m.url)h+='<div class="card"><img class="art" data-act="zoom" style="cursor:zoom-in" alt="'+esc(m.desc)+'" src="'+m.url+'"><p class="muted">'+T('Toca la imagen para verla en grande.')+'</p><button class="btn full" type="button" data-act="imgdl">'+T('Descargar imagen')+'</button></div>';
   h+=galeriaHTML()+'<div class="card"><h3>'+T('Editar una foto')+'</h3><p class="muted">'+T('Abre el editor para recortar, filtrar y ajustar tu foto.')+'</p><button class="btn full" data-act="go" data-id="editor">'+T('Abrir editor de imagen')+'</button></div>';
   return h;
@@ -1685,9 +1689,30 @@ async function chatImage(text){
   }catch(e){bot.content=(e&&e.msg)||T('No se pudo crear la imagen. Intenta de nuevo.')}
   st.sending=false;persist();saveChat();render();
 }
+// Muestra los resultados de Tavily como respuesta del asistente (solo prueba del dueño)
+function formatoTavily(d,cfg){
+  const res=(d.results||[]).map((x,i)=>(i+1)+'. '+(x.title||'Sin título')+'\n   '+(x.url||'')+'\n   '+String(x.content||'').replace(/\s+/g,' ').slice(0,240)).join('\n\n');
+  const head='Tavily · '+(cfg.topic==='news'?'noticias':'general')+' · profundidad '+(cfg.depth==='advanced'?'avanzada':'básica')+(d.response_time?' · '+d.response_time+' s':'')+(d.usage&&d.usage.credits?' · créditos: '+d.usage.credits:'');
+  return head+'\n\n'+(d.answer?'Respuesta: '+d.answer+'\n\n':'')+(res||'Sin resultados.');
+}
+async function tavilyChat(text){
+  const cfg=TAVILY_PRUEBA[MODELO_GUARDADO()];
+  const chat=S.chat;const user={role:'user',content:text};const bot={role:'assistant',content:'Buscando…'};
+  chat.push(user,bot);st.sending=true;if(st.view==='chat')render();
+  try{
+    const idToken=await auth.currentUser.getIdToken();
+    const r=await fetch(CONFIG.server+'/buscar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,query:text,max_results:5,search_depth:cfg.depth,topic:cfg.topic})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error('Tavily '+(d.error||'error')+(d.status?' '+d.status:''));
+    bot.content=formatoTavily(d,cfg);
+  }catch(e){bot.content='No se pudo buscar: '+(e&&e.message?e.message:e)}
+  st.sending=false;S.chatTs=Date.now();persist();saveChat();
+  if(st.view==='chat')render();
+}
 async function sendChat(text){
   if(recOn&&REC)REC.stop();text=text.trim();if((!text&&!st.atts.length)||st.busy||st.sending)return;
   if(st.conn){connSend(text);return}
+  if(OWNER&&TAVILY_PRUEBA[MODELO_GUARDADO()]){tavilyChat(text);return}
   if(!st.atts.length&&chatImgIntent(text)){st.draft='';chatImage(text);return}
   if(chatLleno()){toast(T('Este chat ya está lleno. Continúa en un chat nuevo.'));return}
   const nI=st.atts.filter(a=>attKind(a)==='chimg').length,nD=st.atts.length-nI;if(!left('chat')){toast(T('Llegaste al límite de tu plan.'));return}if((nI&&left('chimg')<nI)||(nD&&left('chdoc')<nD)){toast(archivosLimitMsg());return}

@@ -69,7 +69,8 @@ async function llamarConReintento(model, env, payload, kind, stream) {
   return llamarGemini(model, env, payload, kind, stream);
 }
 // Prueba del dueño: GLM de z.ai (gratis). Solo la cuenta dueña puede elegirlo.
-const MODELOS_ZAI = ['glm-4.7-flash', 'glm-4.5-flash'];
+// Modelos gratuitos de z.ai (precio oficial: GLM-4.7-Flash, GLM-4.5-Flash y, de visión, GLM-4.6V-Flash). Solo para el dueño.
+const MODELOS_ZAI = ['glm-4.7-flash', 'glm-4.5-flash', 'glm-4.6v-flash'];
 // GLM (z.ai): convierte el pedido y la respuesta al formato de Gemini, para que el resto del chat no cambie.
 async function llamarZai(model, env, payload, kind, stream) {
   const mensajes = [];
@@ -692,10 +693,32 @@ async function liveToken(request, env) {
 // Los Neurons diarios son de toda la cuenta: hay un tope global (IMG_TOPE_NEURONAS) y un tope por usuario y modelo.
 // Para no gastar listas ni escrituras de KV, cada usuario tiene UNA clave de índice ('imgidx:uid') con:
 // el día, cuántas imágenes usó de cada modelo y la lista de sus últimas imágenes (sin listar KV en cada consulta).
+// formato: 'texto' (solo prompt), 'multipart' (FLUX.2 klein). prueba: true = solo dueño, sin tope de Neurons (para medir consumo).
 const IMG_MODELOS = {
-  schnell: { id: '@cf/black-forest-labs/flux-1-schnell', max: 4 },   // FLUX.1 schnell: el más barato
-  klein: { id: '@cf/black-forest-labs/flux-2-klein-4b', max: 1 },    // FLUX.2 klein 4B: mejor calidad
+  schnell: { id: '@cf/black-forest-labs/flux-1-schnell', max: 4, formato: 'texto' },   // FLUX.1 schnell: el más barato
+  klein: { id: '@cf/black-forest-labs/flux-2-klein-4b', max: 1, formato: 'multipart' }, // FLUX.2 klein 4B: mejor calidad
+  // ---- Pruebas del dueño ----
+  sdxl: { id: '@cf/bytedance/stable-diffusion-xl-lightning', max: 1, formato: 'texto', prueba: true },
+  dreamshaper: { id: '@cf/lykon/dreamshaper-8-lcm', max: 1, formato: 'texto', prueba: true },
+  klein9b: { id: '@cf/black-forest-labs/flux-2-klein-9b', max: 1, formato: 'multipart', prueba: true },
+  lucid: { id: '@cf/leonardo/lucid-origin', max: 1, formato: 'texto', prueba: true },
+  phoenix: { id: '@cf/leonardo/phoenix-1.0', max: 1, formato: 'texto', prueba: true },
 };
+// Convierte la respuesta de Workers AI a base64: algunos modelos devuelven {image} en base64 y otros, los bytes (stream)
+async function imagenABase64(r) {
+  if (r && typeof r.image === 'string') return r.image;
+  if (!r) return null;
+  try {
+    const bytes = new Uint8Array(await new Response(r).arrayBuffer());
+    if (!bytes.length) return null;
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  } catch (e) {
+    console.log('imagen-bytes error', e && e.message);
+    return null;
+  }
+}
 const IMG_TTL = 60 * 60 * 26;
 const IMG_TOPE_NEURONAS = 8000;
 const IMG_COSTO_NEURONAS = { schnell: 20, klein: 105 };
@@ -754,8 +777,9 @@ async function rutaImagen(request, env) {
   const prompt = String((body && body.prompt) || '').trim().slice(0, 1000);
   if (!prompt) return json({ error: 'prompt' }, 400);
   const nombre = body.modelo || 'schnell';
-  if (!['schnell', 'klein'].includes(nombre)) return json({ error: 'modelo' }, 400);
+  if (!Object.prototype.hasOwnProperty.call(IMG_MODELOS, nombre)) return json({ error: 'modelo' }, 400);
   const modelo = IMG_MODELOS[nombre];
+  if (modelo.prueba && who.uid !== OWNER_UID) return json({ error: 'plan', motivo: 'modelo' }, 403);
   if (!env.AI) return json({ error: 'binding' }, 500);
 
   const ahora = new Date();
@@ -778,27 +802,30 @@ async function rutaImagen(request, env) {
 
   const kNeu = 'img-neuronas:' + hoy;
   const gastadas = await num(env, kNeu);
-  const costo = IMG_COSTO_NEURONAS[nombre];
-  if (gastadas + costo > IMG_TOPE_NEURONAS) {
+  const costo = modelo.prueba ? 0 : IMG_COSTO_NEURONAS[nombre];
+  if (!modelo.prueba && gastadas + costo > IMG_TOPE_NEURONAS) {
     return json({ error: 'tope', limite: IMG_TOPE_NEURONAS }, 429);
   }
 
   try {
+    const t0 = Date.now();
     let r;
-    if (nombre === 'klein') {
-      // FLUX.2 klein 4B recibe un formulario multipart y devuelve la imagen en base64
+    if (modelo.formato === 'multipart') {
+      // FLUX.2 (klein 4B y 9B) recibe un formulario multipart
       const form = new FormData();
       form.append('prompt', prompt);
       const fr = new Response(form);
       r = await env.AI.run(modelo.id, { multipart: { body: fr.body, contentType: fr.headers.get('content-type') } });
     } else {
-      // FLUX.1 schnell: solo el texto; usa 4 pasos por defecto (el que menos Neurons consume)
+      // FLUX.1 schnell y los modelos de prueba reciben solo el texto
       r = await env.AI.run(modelo.id, { prompt });
     }
-    if (!r || !r.image) return json({ error: 'img' }, 502);
+    const imgB64 = await imagenABase64(r);
+    if (!imgB64) return json({ error: 'img' }, 502);
+    if (modelo.prueba) console.log('imagen-prueba', nombre, Date.now() - t0, 'ms');
 
     const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
-    await env.USAGE.put('img:' + who.uid + ':' + id, r.image);
+    await env.USAGE.put('img:' + who.uid + ':' + id, imgB64);
     idx.usadas = Object.assign({}, idx.usadas, { [nombre]: usadas + 1 });
     const todas = [{ id, prompt: prompt.slice(0, 300), ts: Date.now() }, ...idx.items];
     idx.items = todas.slice(0, IMG_MAX_GUARDADAS);
@@ -806,7 +833,7 @@ async function rutaImagen(request, env) {
     await env.USAGE.put(kNeu, String(gastadas + costo), { expirationTtl: IMG_TTL });
     if (topeImg) await sumarTope(env, topeImg);
     for (const s of todas.slice(IMG_MAX_GUARDADAS)) await env.USAGE.delete('img:' + who.uid + ':' + s.id);
-    return json({ image: r.image, id, usadas: usadas + 1, limite: topeImg ? PLANES.semanal.imgDia : modelo.max, modelo: nombre });
+    return json({ image: imgB64, id, usadas: usadas + 1, limite: topeImg ? PLANES.semanal.imgDia : modelo.max, modelo: nombre });
   } catch (e) {
     console.log('imagen error', e && e.message);
     return json({ error: 'img', detalle: String((e && e.message) || '').slice(0, 200) }, 502);
@@ -838,6 +865,33 @@ async function rutaImagenes(request, env, accion) {
     return json({ ok: true });
   }
   return json({ error: 'ruta' }, 404);
+}
+
+// Búsqueda web con Tavily (solo dueño, prueba): POST /buscar { idToken, query, max_results }
+async function rutaBuscar(request, env) {
+  const body = await request.json().catch(() => null);
+  const who = body && (await verifyUser(body.idToken));
+  if (!who) return json({ error: 'auth' }, 401);
+  if (who.anon || who.uid !== OWNER_UID) return json({ error: 'plan' }, 403);
+  if (!env.TAVILY_KEY) return json({ error: 'config' }, 500);
+  const query = String(body.query || '').trim().slice(0, 400);
+  if (!query) return json({ error: 'query' }, 400);
+  const max = Math.min(Math.max(parseInt(body.max_results, 10) || 5, 1), 10);
+  const depth = body.search_depth === 'advanced' ? 'advanced' : 'basic';   // basic = 1 crédito, advanced = 2
+  const topic = body.topic === 'news' ? 'news' : 'general';
+  const r = await fetch('https://api.tavily.com/search', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + env.TAVILY_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, max_results: max, search_depth: depth, topic }),
+  });
+  if (!r.ok) {
+    const txt = await r.text();
+    console.log('tavily', r.status, txt.slice(0, 300));
+    return json({ error: 'tavily', status: r.status }, 502);
+  }
+  const data = await r.json();
+  console.log('tavily ok', depth, topic, data.results ? data.results.length : 0, 'resultados');
+  return json(data);
 }
 
 // Uso de la semana: POST /uso { idToken }
@@ -927,6 +981,10 @@ export default {
     if (path === '/plan' && request.method === 'POST') {
       if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
       return rutaPlan(request, env);
+    }
+    if (path === '/buscar' && request.method === 'POST') {
+      if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
+      return rutaBuscar(request, env);
     }
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
