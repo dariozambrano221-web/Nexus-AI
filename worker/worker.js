@@ -68,6 +68,50 @@ async function llamarConReintento(model, env, payload, kind, stream) {
   await new Promise(resolver => setTimeout(resolver, 3000));
   return llamarGemini(model, env, payload, kind, stream);
 }
+// Prueba del dueño: GLM de z.ai (gratis). Solo la cuenta dueña puede elegirlo.
+const MODELO_ZAI = 'glm-4.7-flash';
+// GLM (z.ai): convierte el pedido y la respuesta al formato de Gemini, para que el resto del chat no cambie.
+async function llamarZai(model, env, payload, kind, stream) {
+  const mensajes = [];
+  if (payload.systemInstruction) mensajes.push({ role: 'system', content: payload.systemInstruction.parts.map(p => p.text || '').join('\n') });
+  for (const c of payload.contents) {
+    mensajes.push({ role: c.role === 'model' ? 'assistant' : 'user', content: (c.parts || []).map(p => p.text || '').join('') });
+  }
+  const r = await fetch('https://api.z.ai/api/paas/v4/chat/completions', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + env.ZAI_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: MODELO_ZAI, messages: mensajes, stream: !!stream }),
+  });
+  if (!r.ok) { console.log('zai', r.status, (await r.clone().text()).slice(0, 300)); return r; }
+  if (!stream) {
+    const d = await r.json();
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: d.choices?.[0]?.message?.content || '' }] } }],
+      usageMetadata: { promptTokenCount: d.usage?.prompt_tokens || 0, candidatesTokenCount: d.usage?.completion_tokens || 0 },
+    }), { headers: { 'Content-Type': 'application/json' } });
+  }
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  let pendiente = '';
+  const salida = new TransformStream({
+    transform(chunk, ctl) {
+      pendiente += dec.decode(chunk, { stream: true });
+      let i;
+      while ((i = pendiente.indexOf('\n')) >= 0) {
+        const linea = pendiente.slice(0, i).trim();
+        pendiente = pendiente.slice(i + 1);
+        if (!linea.startsWith('data:') || linea.includes('[DONE]')) continue;
+        let ev;
+        try { ev = JSON.parse(linea.slice(5)); } catch { continue; }
+        const ev2 = {};
+        const t = ev.choices?.[0]?.delta?.content;
+        if (t) ev2.candidates = [{ content: { parts: [{ text: t }] } }];
+        if (ev.usage) ev2.usageMetadata = { promptTokenCount: ev.usage.prompt_tokens || 0, candidatesTokenCount: ev.usage.completion_tokens || 0 };
+        if (ev2.candidates || ev2.usageMetadata) ctl.enqueue(enc.encode('data: ' + JSON.stringify(ev2) + '\n\n'));
+      }
+    },
+  });
+  return new Response(r.body.pipeThrough(salida), { status: 200, headers: { 'Content-Type': 'text/event-stream; charset=utf-8' } });
+}
 const LIVE_GRATIS_SEG = 30;
 // Conversión de tokens a palabras para los topes (1 palabra ≈ 1,5 tokens; ajustable según los registros)
 const TOKENS_POR_PALABRA = 1.5;
@@ -905,7 +949,7 @@ export default {
     const plan = PLANES[planId];
     // Planes de pago: un solo tope semanal de palabras, sin ventanas de 5 horas
     const pagado = !owner && !who.anon && !!plan.palabras;
-    const permitidos = owner ? MODELOS_TODOS : plan.modelos.filter(m => !MODELOS_EN_PAUSA.includes(m));
+    const permitidos = owner ? [...MODELOS_TODOS, MODELO_ZAI] : plan.modelos.filter(m => !MODELOS_EN_PAUSA.includes(m));
 
     // Gratis: archivos enviados al chat por día (hora UTC, igual que Cloudflare): 2 documentos PDF y 3 imágenes.
     // Los archivos van como inlineData solo en el último mensaje del usuario.
@@ -949,10 +993,13 @@ export default {
     // Modelo escogido por el usuario, validado según su plan; si no envía uno, se usa la lista de respaldo
     let elegidos = MODELS.filter(m => permitidos.includes(m));
     if (body.model !== undefined && body.model !== null) {
-      if (!MODELOS_TODOS.includes(body.model)) return json({ error: 'modelo' }, 400);
+      if (!MODELOS_TODOS.includes(body.model) && body.model !== MODELO_ZAI) return json({ error: 'modelo' }, 400);
       if (!permitidos.includes(body.model)) return json({ error: 'plan' }, 403);
       elegidos = [body.model];
     }
+    const esZai = elegidos.length === 1 && elegidos[0] === MODELO_ZAI;
+    // GLM solo lee texto: si el último mensaje trae imágenes o documentos, no se envía
+    if (esZai && contents.some(c => (c.parts || []).some(p => p.inlineData))) return json({ error: 'modelo' }, 400);
 
     // Respuesta en tiempo real (chat): el texto llega en trozos como eventos SSE.
     if (body.stream === true) {
@@ -960,7 +1007,7 @@ export default {
       const inicio = Date.now();
       // Búsqueda web y ejecución de código (solo chat, usuarios con cuenta, con tope de búsquedas por día)
       let web = null, conWeb = false;
-      if (kind === 'chat' && !who.anon && body.web !== false) {
+      if (kind === 'chat' && !who.anon && body.web !== false && !esZai) {
         const lim = owner ? null : (WEB_DIA[planId] != null ? WEB_DIA[planId] : 0);
         web = owner ? { sin: true } : await revisarTope(env, who.uid, 'web', lim, null, now);
         const sinCupo = !!web.error;
@@ -976,7 +1023,7 @@ export default {
       for (const model of elegidos) {
         for (const tools of variantes) {
           const p2 = tools ? { ...payload, tools } : payload;
-          const r = await llamarConReintento(model, env, p2, kind, true);
+          const r = model === MODELO_ZAI ? await llamarZai(model, env, p2, kind, true) : await llamarConReintento(model, env, p2, kind, true);
           status = r.status;
           if (r.ok && r.body) { g = r; usado = model; if (!tools) conWeb = false; break; }
           if (!tools) break; // sin herramientas ya no hay más variantes
@@ -1052,7 +1099,7 @@ export default {
     let status = 0;
     let tokens = 0;
     for (const model of elegidos) {
-      const g = await llamarConReintento(model, env, payload, kind, false);
+      const g = model === MODELO_ZAI ? await llamarZai(model, env, payload, kind, false) : await llamarConReintento(model, env, payload, kind, false);
       status = g.status;
       if (!g.ok) continue;
       const gd = await g.json();
