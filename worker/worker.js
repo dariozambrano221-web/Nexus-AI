@@ -69,7 +69,7 @@ async function llamarConReintento(model, env, payload, kind, stream) {
   return llamarGemini(model, env, payload, kind, stream);
 }
 // Prueba del dueño: GLM de z.ai (gratis). Solo la cuenta dueña puede elegirlo.
-const MODELO_ZAI = 'glm-4.7-flash';
+const MODELOS_ZAI = ['glm-4.7-flash', 'glm-4.5-flash'];
 // GLM (z.ai): convierte el pedido y la respuesta al formato de Gemini, para que el resto del chat no cambie.
 async function llamarZai(model, env, payload, kind, stream) {
   const mensajes = [];
@@ -80,7 +80,7 @@ async function llamarZai(model, env, payload, kind, stream) {
   const r = await fetch('https://api.z.ai/api/paas/v4/chat/completions', {
     method: 'POST',
     headers: { 'Authorization': 'Bearer ' + env.ZAI_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MODELO_ZAI, messages: mensajes, stream: !!stream }),
+    body: JSON.stringify({ model, messages: mensajes, stream: !!stream }),
   });
   if (!r.ok) { console.log('zai', r.status, (await r.clone().text()).slice(0, 300)); return r; }
   if (!stream) {
@@ -949,7 +949,7 @@ export default {
     const plan = PLANES[planId];
     // Planes de pago: un solo tope semanal de palabras, sin ventanas de 5 horas
     const pagado = !owner && !who.anon && !!plan.palabras;
-    const permitidos = owner ? [...MODELOS_TODOS, MODELO_ZAI] : plan.modelos.filter(m => !MODELOS_EN_PAUSA.includes(m));
+    const permitidos = owner ? [...MODELOS_TODOS, ...MODELOS_ZAI] : plan.modelos.filter(m => !MODELOS_EN_PAUSA.includes(m));
 
     // Gratis: archivos enviados al chat por día (hora UTC, igual que Cloudflare): 2 documentos PDF y 3 imágenes.
     // Los archivos van como inlineData solo en el último mensaje del usuario.
@@ -993,11 +993,11 @@ export default {
     // Modelo escogido por el usuario, validado según su plan; si no envía uno, se usa la lista de respaldo
     let elegidos = MODELS.filter(m => permitidos.includes(m));
     if (body.model !== undefined && body.model !== null) {
-      if (!MODELOS_TODOS.includes(body.model) && body.model !== MODELO_ZAI) return json({ error: 'modelo' }, 400);
+      if (!MODELOS_TODOS.includes(body.model) && !MODELOS_ZAI.includes(body.model)) return json({ error: 'modelo' }, 400);
       if (!permitidos.includes(body.model)) return json({ error: 'plan' }, 403);
       elegidos = [body.model];
     }
-    const esZai = elegidos.length === 1 && elegidos[0] === MODELO_ZAI;
+    const esZai = elegidos.length === 1 && MODELOS_ZAI.includes(elegidos[0]);
     // GLM solo lee texto: si el último mensaje trae imágenes o documentos, no se envía
     if (esZai && contents.some(c => (c.parts || []).some(p => p.inlineData))) return json({ error: 'modelo' }, 400);
 
@@ -1023,7 +1023,7 @@ export default {
       for (const model of elegidos) {
         for (const tools of variantes) {
           const p2 = tools ? { ...payload, tools } : payload;
-          const r = model === MODELO_ZAI ? await llamarZai(model, env, p2, kind, true) : await llamarConReintento(model, env, p2, kind, true);
+          const r = MODELOS_ZAI.includes(model) ? await llamarZai(model, env, p2, kind, true) : await llamarConReintento(model, env, p2, kind, true);
           status = r.status;
           if (r.ok && r.body) { g = r; usado = model; if (!tools) conWeb = false; break; }
           if (!tools) break; // sin herramientas ya no hay más variantes
@@ -1099,7 +1099,7 @@ export default {
     let status = 0;
     let tokens = 0;
     for (const model of elegidos) {
-      const g = model === MODELO_ZAI ? await llamarZai(model, env, payload, kind, false) : await llamarConReintento(model, env, payload, kind, false);
+      const g = MODELOS_ZAI.includes(model) ? await llamarZai(model, env, payload, kind, false) : await llamarConReintento(model, env, payload, kind, false);
       status = g.status;
       if (!g.ok) continue;
       const gd = await g.json();
