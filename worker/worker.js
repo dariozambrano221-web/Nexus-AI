@@ -94,8 +94,9 @@ async function llamarZai(model, env, payload, kind, stream) {
   }
   if (!stream) {
     const d = await r.json();
+    console.log('fin-zai', model, d.choices?.[0]?.finish_reason, 'entrada', d.usage?.prompt_tokens, 'salida', d.usage?.completion_tokens);
     return new Response(JSON.stringify({
-      candidates: [{ content: { parts: [{ text: d.choices?.[0]?.message?.content || '' }] } }],
+      candidates: [{ content: { parts: [{ text: d.choices?.[0]?.message?.content || '' }] }, finishReason: d.choices?.[0]?.finish_reason === 'length' ? 'MAX_TOKENS' : 'STOP' }],
       usageMetadata: { promptTokenCount: d.usage?.prompt_tokens || 0, candidatesTokenCount: d.usage?.completion_tokens || 0 },
     }), { headers: { 'Content-Type': 'application/json' } });
   }
@@ -114,6 +115,8 @@ async function llamarZai(model, env, payload, kind, stream) {
         const ev2 = {};
         const t = ev.choices?.[0]?.delta?.content;
         if (t) ev2.candidates = [{ content: { parts: [{ text: t }] } }];
+        const fin = ev.choices?.[0]?.finish_reason;
+        if (fin) { ev2.candidates = ev2.candidates || [{}]; ev2.candidates[0].finishReason = fin === 'length' ? 'MAX_TOKENS' : 'STOP'; }
         if (ev.usage) ev2.usageMetadata = { promptTokenCount: ev.usage.prompt_tokens || 0, candidatesTokenCount: ev.usage.completion_tokens || 0 };
         if (ev2.candidates || ev2.usageMetadata) ctl.enqueue(enc.encode('data: ' + JSON.stringify(ev2) + '\n\n'));
       }
@@ -1046,6 +1049,7 @@ export default {
       const dec = new TextDecoder();
       const emitir = obj => enc.encode('data: ' + JSON.stringify(obj) + '\n\n');
       let pendiente = '', texto = '', tokens = 0, buscoWeb = false, usoCodigo = false, consultas = 0;
+      let motivoFin = null, usoFin = null;
       const fuentes = new Map();
       const salida = new TransformStream({
         transform(chunk, ctl) {
@@ -1059,6 +1063,8 @@ export default {
             try { ev = JSON.parse(linea.slice(5)); } catch { continue; }
             // Avisos de qué está haciendo (sin mostrar la búsqueda ni el código): web o code
             const cand = ev.candidates?.[0] || {};
+            if (cand.finishReason) motivoFin = cand.finishReason;
+            if (ev.usageMetadata) usoFin = ev.usageMetadata;
             const partes = cand.content?.parts || [];
             if (conWeb) {
               const gm = cand.groundingMetadata;
@@ -1096,6 +1102,7 @@ export default {
             }
           }
           console.log('fin-stream', usado, Date.now() - inicio, 'ms');
+          console.log('motivo', usado, motivoFin, 'entrada', usoFin?.promptTokenCount, 'salida', usoFin?.candidatesTokenCount, 'pensamiento', usoFin?.thoughtsTokenCount);
           ctl.enqueue(emitir({ fin: true, uso, reset: { semana: nextWeekMs(now), ventana: (slot + 1) * VENTANA_MS } }));
         },
       });
@@ -1115,6 +1122,7 @@ export default {
       text = (gd.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
       if (text) {
         const u = gd.usageMetadata || {};
+        console.log('motivo', model, gd.candidates?.[0]?.finishReason, 'entrada', u.promptTokenCount, 'salida', u.candidatesTokenCount, 'pensamiento', u.thoughtsTokenCount);
         tokens = (u.promptTokenCount || 0) + (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);
         console.log('uso-tokens', model, u.promptTokenCount, u.candidatesTokenCount, u.thoughtsTokenCount);
         break;
