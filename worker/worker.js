@@ -77,12 +77,21 @@ async function llamarZai(model, env, payload, kind, stream) {
   for (const c of payload.contents) {
     mensajes.push({ role: c.role === 'model' ? 'assistant' : 'user', content: (c.parts || []).map(p => p.text || '').join('') });
   }
-  const r = await fetch('https://api.z.ai/api/paas/v4/chat/completions', {
-    method: 'POST',
-    headers: { 'Authorization': 'Bearer ' + env.ZAI_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, messages: mensajes, stream: !!stream }),
-  });
-  if (!r.ok) { console.log('zai', r.status, (await r.clone().text()).slice(0, 300)); return r; }
+  // z.ai responde 1305 cuando está saturado: se reintenta hasta 3 veces, con pausa creciente
+  let r, intento = 0;
+  while (true) {
+    intento++;
+    r = await fetch('https://api.z.ai/api/paas/v4/chat/completions', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + env.ZAI_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, messages: mensajes, stream: !!stream }),
+    });
+    if (r.ok) break;
+    const txt = await r.clone().text();
+    if (!(txt.includes('"1305"') && intento < 3)) { console.log('zai', r.status, txt.slice(0, 300)); return r; }
+    console.log('zai 1305, reintento', intento);
+    await new Promise(res => setTimeout(res, 2000 * intento));
+  }
   if (!stream) {
     const d = await r.json();
     return new Response(JSON.stringify({
