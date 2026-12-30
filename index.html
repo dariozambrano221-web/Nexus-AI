@@ -1542,7 +1542,7 @@ function grow(el){if(!el)return;el.style.height='auto';el.style.height=Math.min(
 function render(){setTimeout(hydrateImgs,0);render0();grow($('#msg'))}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='msg')grow(e.target)});
 var DRAFT_LOADED;
-function render0(){if(!DRAFT_LOADED){DRAFT_LOADED=true;setTimeout(loadDraftAtts,0);setTimeout(refreshArch,0);try{const g=localStorage.getItem('nx_model2');if(g&&g!=='gemini-3.5-flash-lite'&&g!=='gemini-3.6-flash')localStorage.setItem('nx_model2','gemini-3.5-flash-lite')}catch(e){}}
+function render0(){if(!DRAFT_LOADED){DRAFT_LOADED=true;setTimeout(loadDraftAtts,0);setTimeout(refreshArch,0);}
   const sq=$('#seo-info');if(sq)sq.hidden=true;
   document.documentElement.lang=S.lang;
   document.documentElement.dataset.theme=(S.theme==='auto'||!S.theme)?'inkcopper':S.theme;
@@ -1690,10 +1690,26 @@ async function chatImage(text){
   st.sending=false;persist();saveChat();render();
 }
 // Muestra los resultados de Tavily como respuesta del asistente (solo prueba del dueño)
+// Quita el Markdown que traen los textos de Tavily (encabezados, negritas, listas, enlaces) para que el chat lo muestre limpio
+function limpiarTextoTavily(s){
+  return String(s||'')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g,'')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g,'$1')
+    .replace(/\\([\\`*_{}\[\]()#+\-.!|>~])/g,'$1')
+    .replace(/(^|\s)#{1,6}(?=\s|$)/g,'$1')
+    .replace(/^\s{0,3}#{1,6}\s*/gm,'')
+    .replace(/\*\*(.*?)\*\*/g,'$1')
+    .replace(/__(.*?)__/g,'$1')
+    .replace(/\*(.*?)\*/g,'$1')
+    .replace(/`+/g,'')
+    .replace(/^\s*[-*+]\s+/gm,'')
+    .replace(/\s+/g,' ')
+    .trim();
+}
 function formatoTavily(d,cfg){
-  const res=(d.results||[]).map((x,i)=>(i+1)+'. '+(x.title||'Sin título')+'\n   '+(x.url||'')+'\n   '+String(x.content||'').replace(/\s+/g,' ').slice(0,240)).join('\n\n');
+  const res=(d.results||[]).map((x,i)=>(i+1)+'. '+limpiarTextoTavily(x.title||'Sin título')+'\n   '+(x.url||'')+'\n   '+limpiarTextoTavily(x.content||'')).join('\n\n');
   const head='Tavily · '+(cfg.topic==='news'?'noticias':'general')+' · profundidad '+(cfg.depth==='advanced'?'avanzada':'básica')+(d.response_time?' · '+d.response_time+' s':'')+(d.usage&&d.usage.credits?' · créditos: '+d.usage.credits:'');
-  return head+'\n\n'+(d.answer?'Respuesta: '+d.answer+'\n\n':'')+(res||'Sin resultados.');
+  return head+'\n\n'+(d.answer?'Respuesta: '+limpiarTextoTavily(d.answer)+'\n\n':'')+(res||'Sin resultados.');
 }
 async function tavilyChat(text){
   const cfg=TAVILY_PRUEBA[MODELO_GUARDADO()];
@@ -1710,7 +1726,7 @@ async function tavilyChat(text){
 async function sendChat(text){
   if(recOn&&REC)REC.stop();text=text.trim();if((!text&&!st.atts.length)||st.busy||st.sending)return;
   if(st.conn){connSend(text);return}
-  if(OWNER&&TAVILY_PRUEBA[MODELO_GUARDADO()]){tavilyChat(text);return}
+  if(OWNER&&TAVILY_PRUEBA[MODELO_GUARDADO()]){setDraftText('');st.atts=[];saveDraftAtts();tavilyChat(text);return}
   if(!st.atts.length&&chatImgIntent(text)){st.draft='';chatImage(text);return}
   if(chatLleno()){toast(T('Este chat ya está lleno. Continúa en un chat nuevo.'));return}
   const nI=st.atts.filter(a=>attKind(a)==='chimg').length,nD=st.atts.length-nI;if(!left('chat')){toast(T('Llegaste al límite de tu plan.'));return}if((nI&&left('chimg')<nI)||(nD&&left('chdoc')<nD)){toast(archivosLimitMsg());return}
