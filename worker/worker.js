@@ -31,7 +31,9 @@ const PLANES = {
   },
 };
 // Búsquedas web del chat por día (hora de Nueva York). Cuenta cada consulta que Gemini lanza a Google (una respuesta puede hacer varias), igual que cobra Google. Gratis y Spark: pocas; ajustable.
-const WEB_DIA = { gratis: 3, basic: 8, semanal: 5, blaze: 15, pro: 15, ultra: 40 };
+// Búsqueda web (chat): tope por día (00:00 UTC) y por semana (lunes 00:00 UTC, igual que Cloudflare)
+const WEB_DIA = { gratis: 2, basic: 3, semanal: 2, blaze: 3, pro: 3, ultra: 4 };
+const WEB_SEMANA = { gratis: 5, basic: 8, semanal: 5, blaze: 15, pro: 15, ultra: 23 };
 // Live (llamadas). Gratis: 30 s por llamada y otra cada 48 horas. Dueño: sin tope.
 const LIVE_MODEL = 'gemini-4-live';
 // Razonamiento del chat: nivel fijo por modelo (vacío = el nivel normal de cada modelo).
@@ -874,10 +876,18 @@ async function rutaBuscar(request, env) {
   if (!who) return json({ error: 'auth' }, 401);
   if (who.anon || who.uid !== OWNER_UID) return json({ error: 'plan' }, 403);
   if (!env.TAVILY_KEY) return json({ error: 'config' }, 500);
+  // Cuando la investigación web se abra a todos: cada búsqueda descuenta 1 crédito (tope diario y semanal)
+  const esDueno = who.uid === OWNER_UID;
+  let topeWeb = null;
+  if (!esDueno) {
+    const planId = await planDe(env, who.uid);
+    topeWeb = await revisarTope(env, who.uid, 'web', WEB_DIA[planId] != null ? WEB_DIA[planId] : 0, WEB_SEMANA[planId] != null ? WEB_SEMANA[planId] : 0, new Date());
+    if (topeWeb.error) return json({ error: 'limit', motivo: topeWeb.motivo, reset: topeWeb.reset, limite: topeWeb.limite }, 429);
+  }
   const query = String(body.query || '').trim().slice(0, 400);
   if (!query) return json({ error: 'query' }, 400);
   const max = Math.min(Math.max(parseInt(body.max_results, 10) || 5, 1), 10);
-  const depth = body.search_depth === 'advanced' ? 'advanced' : 'basic';   // basic = 1 crédito, advanced = 2
+  const depth = esDueno && body.search_depth === 'advanced' ? 'advanced' : 'basic';   // basic = 1 crédito; para usuarios siempre básica
   const topic = body.topic === 'news' ? 'news' : 'general';
   const r = await fetch('https://api.tavily.com/search', {
     method: 'POST',
@@ -890,6 +900,7 @@ async function rutaBuscar(request, env) {
     return json({ error: 'tavily', status: r.status }, 502);
   }
   const data = await r.json();
+  if (topeWeb && !topeWeb.error) await sumarTope(env, topeWeb);
   console.log('tavily ok', depth, topic, data.results ? data.results.length : 0, 'resultados');
   return json(data);
 }
@@ -1078,13 +1089,17 @@ export default {
       // Búsqueda web y ejecución de código (solo chat, usuarios con cuenta, con tope de búsquedas por día)
       let web = null, conWeb = false;
       if (kind === 'chat' && !who.anon && body.web !== false && !esZai) {
-        const lim = owner ? null : (WEB_DIA[planId] != null ? WEB_DIA[planId] : 0);
-        web = owner ? { sin: true } : await revisarTope(env, who.uid, 'web', lim, null, now);
+        const limDia = owner ? null : (WEB_DIA[planId] != null ? WEB_DIA[planId] : 0);
+        const limSem = owner ? null : (WEB_SEMANA[planId] != null ? WEB_SEMANA[planId] : 0);
+        web = owner ? { sin: true } : await revisarTope(env, who.uid, 'web', limDia, limSem, now);
         const sinCupo = !!web.error;
         const base = payload.systemInstruction ? payload.systemInstruction.parts[0].text + '\n\n' : '';
+        const investigar = body.modo === 'web' && !sinCupo;
         payload.systemInstruction = { parts: [{ text: base + (sinCupo
           ? 'No puedes buscar en internet ahora: el usuario llegó a su tope diario de búsquedas web. Si necesita datos actuales, dile que lo vuelva a intentar mañana.'
-          : 'Puedes buscar en la web y ejecutar código cuando de verdad haga falta (datos actuales, cálculos, análisis de datos). No lo uses para saludos ni para preguntas que ya sabes responder.') }] };
+          : investigar
+            ? 'El usuario activó Investigación web: busca en internet antes de responder y cita tus fuentes con enlaces.'
+            : 'Puedes buscar en la web y ejecutar código cuando de verdad haga falta (datos actuales, cálculos, análisis de datos). No lo uses para saludos ni para preguntas que ya sabes responder.') }] };
         conWeb = !sinCupo;
       }
       const variantes = conWeb
@@ -1144,7 +1159,11 @@ export default {
         async flush(ctl) {
           if (!texto) { ctl.enqueue(emitir({ error: 'vacio' })); return; }
           let uso = null;
-          if (buscoWeb && !owner && web && !web.error) await env.USAGE.put(web.kDia, String(web.dia + Math.max(1, consultas)), { expirationTtl: TTL_DIA });
+          if (buscoWeb && !owner && web && !web.error) {
+            const inc = Math.max(1, consultas);
+            if (web.usaDia) await env.USAGE.put(web.kDia, String(web.dia + inc), { expirationTtl: TTL_DIA });
+            if (web.usaSem) await env.USAGE.put(web.kSem, String(web.sem + inc), { expirationTtl: TTL_SEMANA });
+          }
           if (fuentes.size) ctl.enqueue(emitir({ fuentes: [...fuentes].map(([u, t]) => ({ u, t })) }));
           // Cuenta palabras igual que la respuesta normal: pedido + respuesta
           if (!owner) {
