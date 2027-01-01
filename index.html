@@ -133,7 +133,7 @@ body{background:var(--bg)!important}
 @keyframes slideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 .chatlist.open{overscroll-behavior:contain}
 .dnav-i,.crow,.cdi,.segb{transition:background .15s,transform .12s}
-.composer:not(.imgmode) #imgsel{display:none}.composer.imgmode #modelsel{display:none}
+.composer:not(.imgmode) #imgsel{display:none}.composer.imgmode #modelsel{display:none}.composer.webmode #modelsel,.composer.webmode #imgsel{display:none}.composer:not(.webmode) #websel{display:none}
 .dnav-i:active,.cdi:active,.segb:active{transform:scale(.98)}
 .thread,.chatlist{-webkit-overflow-scrolling:touch}
 .modorow{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 12px 6px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px}
@@ -1004,15 +1004,20 @@ const PLANS=[
  {id:'blaze',name:''+T('Nepsus Blaze')+'',price:15,desc:''+T('30 días de uso con pago único. No se renueva solo.')+'',lim:{chat:122000,tool:122000,yt:122000,img:80,chimg:100,chdoc:80,docgen:80}},
  {id:'ultra',name:'Ultra MAX',price:19.99,year:213.89,desc:'El plan con más uso de NEPSUS AI, con límites semanales y mensuales para chat, herramientas, YouTube, imágenes y documentos.',lim:{chat:200000,tool:200000,yt:200000,img:250,chimg:250,chdoc:200,docgen:200}}
 ];
-const CHAT_MODELS_UI=[{id:'gemini-3.5-flash-lite',n:'Gemini 3.5 Flash-Lite'},{id:'gemini-3.6-flash',n:'Gemini 3.6 Flash'},{id:'gemini-3.8-flash',n:'Gemini 3.8 Flash'},{id:'gemini-4-hydrogen',n:'Gemini 4 Hydrogen'},{id:'glm-4.7-flash',n:'GLM 4.7 Flash (prueba)',solo:1},{id:'glm-4.5-flash',n:'GLM 4.5 Flash (prueba)',solo:1},{id:'glm-4.6v-flash',n:'GLM 4.6V Flash (prueba)',solo:1},{id:'tavily-basica',n:'Tavily básica (prueba)',solo:1},{id:'tavily-avanzada',n:'Tavily avanzada (prueba)',solo:1},{id:'tavily-noticias',n:'Tavily noticias (prueba)',solo:1}];
+const CHAT_MODELS_UI=[{id:'gemini-3.5-flash-lite',n:'Gemini 3.5 Flash-Lite'},{id:'gemini-3.6-flash',n:'Gemini 3.6 Flash'},{id:'gemini-3.8-flash',n:'Gemini 3.8 Flash'},{id:'gemini-4-hydrogen',n:'Gemini 4 Hydrogen'},{id:'glm-4.7-flash',n:'GLM 4.7 Flash'},{id:'glm-4.5-flash',n:'GLM 4.5 Flash'},{id:'glm-4.6v-flash',n:'GLM 4.6V Flash'}];
+const GLM_IDS=['glm-4.7-flash','glm-4.5-flash','glm-4.6v-flash'];
+const WEB_MODELS_UI=[{id:'tavily-basica',n:'Tavily básica'},{id:'tavily-avanzada',n:'Tavily avanzada'},{id:'tavily-noticias',n:'Tavily noticias'}];
+const WEB_GUARDADO=()=>{const g=localStorage.getItem('nx_websel');return WEB_MODELS_UI.some(m=>m.id===g)?g:'tavily-basica'};
+const curMode=()=>S.mode||'chat';
+function syncMode(){st.webmode=curMode()==='web';st.cmode=curMode()==='imagen'?'imagen':null}
 const MODELOS_PLAN={gratis:['gemini-3.5-flash-lite','gemini-3.6-flash'],semanal:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],basic:['gemini-3.5-flash-lite'],pro:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],ultra:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen'],blaze:['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-4-hydrogen']};
 // Modelos en pausa (igual que MODELOS_EN_PAUSA en worker.js). Vacía = ninguno en pausa.
 const MODELOS_EN_PAUSA=[];
 const MODELO_PREDETERMINADO='gemini-3.5-flash-lite';
-const MODELOS_OK=()=>OWNER?CHAT_MODELS_UI.map(m=>m.id):(MODELOS_PLAN[plan().id]||MODELOS_PLAN.gratis).filter(m=>!MODELOS_EN_PAUSA.includes(m));
+const MODELOS_OK=()=>OWNER?CHAT_MODELS_UI.map(m=>m.id):[...(MODELOS_PLAN[plan().id]||MODELOS_PLAN.gratis),...GLM_IDS].filter(m=>!MODELOS_EN_PAUSA.includes(m));
 const MODELO_GUARDADO=()=>{const g=localStorage.getItem('nx_model2');return MODELOS_OK().includes(g)?g:MODELO_PREDETERMINADO};
 // Modelos de imagen de prueba: solo el dueño los ve (ids iguales a IMG_MODELOS del Worker)
-const IMG_PRUEBA=[['sdxl','SDXL Lightning (prueba)'],['dreamshaper','DreamShaper 8 LCM (prueba)'],['klein9b','FLUX.2 klein 9B (prueba)'],['lucid','Leonardo Lucid Origin (prueba)'],['phoenix','Leonardo Phoenix 1.0 (prueba)']];
+const IMG_PRUEBA=[['sdxl','SDXL Lightning'],['dreamshaper','DreamShaper 8 LCM'],['klein9b','FLUX.2 klein 9B'],['lucid','Leonardo Lucid Origin'],['phoenix','Leonardo Phoenix 1.0']];
 // Búsqueda Tavily de prueba (solo dueño): se elige en el selector del chat y la consulta va a /buscar
 const TAVILY_PRUEBA={'tavily-basica':{depth:'basic',topic:'general'},'tavily-avanzada':{depth:'advanced',topic:'general'},'tavily-noticias':{depth:'basic',topic:'news'}};
 const IMG_MODELO_GUARDADO=()=>{const g=localStorage.getItem('nx_imgmodel');if(OWNER&&IMG_PRUEBA.some(p=>p[0]===g))return g;return plan().id==='semanal'||g==='klein'?'klein':'schnell'};
@@ -1111,8 +1116,8 @@ function toggleMic(){
 const chatMenu=()=>'<div class="pop cmenu"><button class="link" data-act="ren-chat">'+T('Renombrar chat')+'</button><button class="link" data-act="pin-chat">'+T(S.chatPin?'Quitar fijo':'Fijar chat')+'</button><button class="link danger" data-act="del-chat">'+T('Eliminar chat')+'</button></div>';
 const docsPanel=()=>{const items=S.chat.filter(m=>m.kind);return '<div class="pop docs"><div class="panelhead"><b>'+T('Documentos del chat')+'</b><button class="link" data-act="docs">×</button></div>'+(items.length?items.map(m=>'<div class="crow"><span>'+esc(m.img||'')+'</span><span class="muted">'+T(m.kind==='chdoc'?'Documento':'Imagen')+'</span></div>').join(''):'<p class="muted">'+T('Aún no hay archivos en este chat.')+'</p>')+'<p class="note">'+T('Solo se guarda el nombre del archivo.')+'</p></div>'};
 const chatTitle=m=>{const f=(m||[]).find(x=>x.role==='user'&&x.content);if(!f)return T('Nuevo chat');let t=String(f.content).replace(/\s+/g,' ').trim();const relleno=/^(por favor|porfa|hola|buenas|ayúdame|ayudame|ayúdeme|ayudeme|créame|creame|crea|hazme|haz|dame|quiero|necesito|puedes|me puedes|me ayudas|a|con|un|una|unos|unas|el|la|los|las)(\s+|$)/i;let prev;while(t&&t!==prev){prev=t;t=t.replace(relleno,'')}t=t.split(' ').slice(0,5).join(' ').replace(/[.,;:!?¿¡]+$/,'');if(!t)t=String(f.content).replace(/\s+/g,' ').trim().slice(0,40);return t.charAt(0).toUpperCase()+t.slice(1)};
-function archiveChat(){if(!S.chat.length)return;const id=S.chatId||String(Date.now());S.convs=[{id,title:S.chatName||chatTitle(S.chat),name:S.chatName||null,ts:Date.now(),pin:!!S.chatPin,m:S.chat.slice(-40)}].concat((S.convs||[]).filter(c=>c.id!==id)).slice(0,20)}
-function convList(){const cur=S.chat.length?[{id:S.chatId,title:S.chatName||chatTitle(S.chat),ts:S.chatTs||Date.now(),pin:!!S.chatPin,current:true}]:[];const all=(S.convs||[]).map(c=>Object.assign({current:false},c));return cur.concat(all).sort((a,b)=>(!!b.pin-!!a.pin)||(b.ts-a.ts))}
+function archiveChat(){if(!S.chat.length)return;const id=S.chatId||String(Date.now());S.convs=[{id,title:S.chatName||chatTitle(S.chat),name:S.chatName||null,ts:Date.now(),pin:!!S.chatPin,m:S.chat.slice(-40),mode:curMode()}].concat((S.convs||[]).filter(c=>c.id!==id)).slice(0,20)}
+function convList(){const cur=S.chat.length?[{id:S.chatId,title:S.chatName||chatTitle(S.chat),ts:S.chatTs||Date.now(),pin:!!S.chatPin,current:true}]:[];const all=(S.convs||[]).filter(c=>(c.mode||'chat')===curMode()).map(c=>Object.assign({current:false},c));return cur.concat(all).sort((a,b)=>(!!b.pin-!!a.pin)||(b.ts-a.ts))}
 var DRV=loadTok('nx.drv');
 function driveOK(){return !!(DRV&&DRV.exp>Date.now())}
 function driveConnect(){
@@ -1404,7 +1409,9 @@ const head=(title,back)=>(back?'<button class="back" data-act="go" data-id="'+ba
 const stopBtn=()=>'<button class="btn sm" type="button" data-act="stop">'+T('Detener')+'</button>';
 function greeting(){const n=S.settings.name||(ACC&&ACC.name?ACC.name.split(' ')[0]:'');return T('Bienvenido')+(n?', '+n:'')}
 function thinkHTML(est){return '<span class="think"><span class="tdots"><i></i><i></i><i></i></span><span>'+T(est==='web'?'Buscando en la web':est==='code'?'Ejecutando código':'Pensando')+'</span><span class="tsec">'+(st.thinkAt?Math.floor((Date.now()-st.thinkAt)/1000):0)+' s</span></span>'}
-function bubbles(){return S.chat.map((m,i)=>'<div class="msg '+(m.role==='user'?'me':'bot')+'">'+attsHTML(m,i)+'<div class="out">'+(m.content?md(m.content):(m.role==='assistant'?thinkHTML(m.estado):'<span class="muted">'+T('Pensando…')+'</span>'))+'</div>'+(m.role==='assistant'&&m.content?'<button class="link" data-act="copy-msg" data-id="'+i+'">'+T('Copiar')+'</button>':'')+(m.role==='assistant'&&m.docOut&&m.content?'<button class="link" data-act="dl-pdf" data-id="'+i+'">'+T('Descargar PDF')+'</button><button class="link" data-act="dl-word" data-id="'+i+'">'+T('Descargar Word')+'</button>':'')+(m.mail&&m.mail.status==='pending'?mailCard(i):'')+'</div>').join('')}
+const visibleEnModo=i=>{if(curMode()!=='imagen')return true;const m=S.chat[i];const conImg=x=>!!x&&(!x.content||/\(img:/.test(x.content));return m.role==='assistant'?conImg(m):conImg(S.chat[i+1])};
+function setMode(m){if(m===curMode()){st.cdrop=null;st.cmenu=false;render();return}if(st.busy)st.busy.abort();archiveChat();const c=(S.convs||[]).find(x=>(x.mode||'chat')===m);S.mode=m;if(c){S.convs=S.convs.filter(x=>x!==c);S.chat=c.m;S.chatId=c.id;S.chatName=c.name||null;S.chatPin=!!c.pin}else{S.chat=[];S.carry=null;S.chatName=null;S.chatId=String(Date.now());S.chatPin=false}S.chatTs=Date.now();st.cdrop=null;st.cmenu=false;st.docs=false;st.showList=false;st.view='chat';persist();saveChat();render()}
+function bubbles(){return S.chat.map((m,i)=>!visibleEnModo(i)?'':'<div class="msg '+(m.role==='user'?'me':'bot')+'">'+attsHTML(m,i)+'<div class="out">'+(m.content?md(m.content):(m.role==='assistant'?thinkHTML(m.estado):'<span class="muted">'+T('Pensando…')+'</span>'))+'</div>'+(m.role==='assistant'&&m.content?'<button class="link" data-act="copy-msg" data-id="'+i+'">'+T('Copiar')+'</button>':'')+(m.role==='assistant'&&m.docOut&&m.content?'<button class="link" data-act="dl-pdf" data-id="'+i+'">'+T('Descargar PDF')+'</button><button class="link" data-act="dl-word" data-id="'+i+'">'+T('Descargar Word')+'</button>':'')+(m.mail&&m.mail.status==='pending'?mailCard(i):'')+'</div>').join('')}
 function avisosChat(){
   const m=MODELO_GUARDADO();
   const sat=['gemini-3.8-flash','gemini-4-hydrogen'].includes(m);
@@ -1420,9 +1427,9 @@ const VIEWS={
   const modoRow='<div class="modorow" role="tablist"><button class="'+(modo==='chat'?'on':'')+'" data-act="modo" data-id="chat">'+T('Chat')+'</button><button class="'+(modo==='imagen'?'on':'')+'" data-act="modo" data-id="imagen">'+T('Imagen')+'</button><button class="'+(modo==='web'?'on':'')+'" data-act="modo" data-id="web">'+T('Investigador web')+'</button></div>';
   let h='<header class="top chead"><span class="hl"><button class="btn sm ham" data-act="togglechats" aria-label="'+T('Chats')+'">'+ICON_MENU+'</button></span><span class="hr"><button class="btn sm ico" data-act="docs" aria-label="'+T('Documentos')+'">'+ICON_DOC+'</button><button class="btn sm ico" data-act="newchat" aria-label="'+T('Nuevo chat')+'">'+ICON_NEW+'</button><button class="btn sm ico" data-act="chatmenu" aria-label="'+T('Opciones del chat')+'">'+ICON_DOTS+'</button></span></header>'+(st.cmenu?chatMenu():'')+(st.docs?docsPanel():'');
   h+=modoRow+connBanner();
-  if(!S.chat.length)h+='<div class="hello"><h1>'+esc(greeting())+'</h1><p>'+T('¿Qué creamos hoy?')+'</p><div class="chips">'+['Dame 5 ideas de videos','Ayúdame a escribir un guion','¿Cómo vendo más?'].map(x=>'<button class="chip" data-act="suggest" data-id="'+esc(x)+'">'+T(x)+'</button>').join('')+'</div></div>';
+  if(!S.chat.length)h+=curMode()==='imagen'?'<div class="hello"><h1>'+T('Crear imagen')+'</h1><p>'+T('¿Qué imagen creamos hoy?')+'</p></div>':curMode()==='web'?'<div class="hello"><h1>'+T('Investigación web')+'</h1><p>'+T('¿Qué investigamos hoy?')+'</p></div>':'<div class="hello"><h1>'+esc(greeting())+'</h1><p>'+T('¿Qué creamos hoy?')+'</p><div class="chips">'+['Dame 5 ideas de videos','Ayúdame a escribir un guion','¿Cómo vendo más?'].map(x=>'<button class="chip" data-act="suggest" data-id="'+esc(x)+'">'+T(x)+'</button>').join('')+'</div></div>';
   else h+='<div class="thread" id="thread">'+bubbles()+'</div>';
-  h+=avisosChat()+(chatLleno()?chatLlenoBox():'<div class="composer'+(st.cmode==='imagen'?' imgmode':'')+'">'+(left('chat')?'':limitBox())+''+'<div class="mrow"><select id="modelsel" class="modelsel" aria-label="'+T('Modelo')+'">'+CHAT_MODELS_UI.filter(m=>!m.solo||OWNER).map(m=>{const ok=MODELOS_OK().includes(m.id);return '<option value="'+m.id+'"'+(m.id===MODELO_GUARDADO()?' selected':'')+(ok?'':' disabled')+'>'+esc(m.n)+(ok?'':' · '+T('solo suscriptores'))+'</option>'}).join('')+'</select><select id="imgsel" class="modelsel" aria-label="'+T('Modelo de imagen')+'"><option value="schnell"'+(IMG_MODELO_GUARDADO()==='schnell'?' selected':'')+(plan().id==='semanal'?' disabled':'')+'>'+T('FLUX.1 schnell · 4/día')+'</option><option value="klein"'+(IMG_MODELO_GUARDADO()==='klein'?' selected':'')+'>'+(plan().id==='semanal'?T('FLUX.2 klein · 5/día'):T('FLUX.2 klein · 1/día'))+'</option></select></div>'+'<form data-form="chat">'+(st.atts.length?attHTML():'')+(recOn?'<button type="button" class="btn clipb" data-act="rec-cancel" aria-label="'+T('Descartar dictado')+'">'+ICON_X+'</button>':'<button type="button" class="btn clipb" data-act="attach" aria-label="'+T('Adjuntar imagen')+'">+</button><button type="button" class="btn clipb" data-act="pick-doc" aria-label="'+T('Adjuntar documento')+'">'+ICON_DOC+'</button><button type="button" class="btn clipb" data-act="mic" aria-label="'+T('Dictar')+'">'+ICON_MIC+'</button>')+'<input type="file" id="file" accept="image/*" multiple hidden><textarea id="msg" rows="1" placeholder="'+T('Escribe tu mensaje')+'">'+esc(st.draft||'')+'</textarea>'+(recOn?'<button type="button" class="stopbtn" data-act="mic" style="margin-left:auto" aria-label="'+T('Detener dictado')+'">'+ICON_STOP+'</button><button class="btn primary sendbtn" type="button" data-act="rec-send" style="margin-left:0" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>':(st.busy?'<button class="btn primary sendstop" type="button" data-act="stop" aria-label="'+T('Detener')+'">'+ICON_STOP+'</button>':'<button class="btn primary sendbtn" type="submit" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>'))+'<button class="btn clipb" type="button" data-act="call" aria-label="'+T('Llamar a Nepsus AI')+'" title="'+T('Llamar a Nepsus AI')+'">'+ICON_WAVE+'</button>'+'</form></div>');
+  h+=avisosChat()+(chatLleno()?chatLlenoBox():'<div class="composer'+(st.cmode==='imagen'?' imgmode':'')+(st.webmode?' webmode':'')+'">'+(left('chat')?'':limitBox())+''+'<div class="mrow">'+(OWNER?'<select id="websel" class="modelsel" aria-label="'+T('Búsqueda web')+'">'+WEB_MODELS_UI.map(m=>'<option value="'+m.id+'"'+(m.id===WEB_GUARDADO()?' selected':'')+'>'+esc(m.n)+'</option>').join('')+'</select>':'')+'<select id="modelsel" class="modelsel" aria-label="'+T('Modelo')+'">'+CHAT_MODELS_UI.filter(m=>!m.solo||OWNER).map(m=>{const ok=MODELOS_OK().includes(m.id);return '<option value="'+m.id+'"'+(m.id===MODELO_GUARDADO()?' selected':'')+(ok?'':' disabled')+'>'+esc(m.n)+(ok?'':' · '+T('solo suscriptores'))+'</option>'}).join('')+'</select><select id="imgsel" class="modelsel" aria-label="'+T('Modelo de imagen')+'"><option value="schnell"'+(IMG_MODELO_GUARDADO()==='schnell'?' selected':'')+(plan().id==='semanal'?' disabled':'')+'>'+T('FLUX.1 schnell · 4/día')+'</option><option value="klein"'+(IMG_MODELO_GUARDADO()==='klein'?' selected':'')+'>'+(plan().id==='semanal'?T('FLUX.2 klein · 5/día'):T('FLUX.2 klein · 1/día'))+'</option></select></div>'+'<form data-form="chat">'+(st.atts.length?attHTML():'')+(recOn?'<button type="button" class="btn clipb" data-act="rec-cancel" aria-label="'+T('Descartar dictado')+'">'+ICON_X+'</button>':'<button type="button" class="btn clipb" data-act="attach" aria-label="'+T('Adjuntar imagen')+'">+</button><button type="button" class="btn clipb" data-act="pick-doc" aria-label="'+T('Adjuntar documento')+'">'+ICON_DOC+'</button><button type="button" class="btn clipb" data-act="mic" aria-label="'+T('Dictar')+'">'+ICON_MIC+'</button>')+'<input type="file" id="file" accept="image/*" multiple hidden><textarea id="msg" rows="1" placeholder="'+T('Escribe tu mensaje')+'">'+esc(st.draft||'')+'</textarea>'+(recOn?'<button type="button" class="stopbtn" data-act="mic" style="margin-left:auto" aria-label="'+T('Detener dictado')+'">'+ICON_STOP+'</button><button class="btn primary sendbtn" type="button" data-act="rec-send" style="margin-left:0" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>':(st.busy?'<button class="btn primary sendstop" type="button" data-act="stop" aria-label="'+T('Detener')+'">'+ICON_STOP+'</button>':'<button class="btn primary sendbtn" type="submit" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>'))+'<button class="btn clipb" type="button" data-act="call" aria-label="'+T('Llamar a Nepsus AI')+'" title="'+T('Llamar a Nepsus AI')+'">'+ICON_WAVE+'</button>'+'</form></div>');
   return '<div class="chatgrid"><aside class="chatlist'+(st.showList?' open':'')+'">'+chatsPanel()+'</aside><section class="chatmain">'+h+'</section></div>';
  },
  crear(){
@@ -1564,7 +1571,7 @@ function grow(el){if(!el)return;el.style.height='auto';el.style.height=Math.min(
 function render(){setTimeout(hydrateImgs,0);render0();grow($('#msg'))}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='msg')grow(e.target)});
 var DRAFT_LOADED;
-function render0(){if(!DRAFT_LOADED){DRAFT_LOADED=true;setTimeout(loadDraftAtts,0);setTimeout(refreshArch,0);}
+function render0(){syncMode();if(!DRAFT_LOADED){DRAFT_LOADED=true;setTimeout(loadDraftAtts,0);setTimeout(refreshArch,0);}
   const sq=$('#seo-info');if(sq)sq.hidden=true;
   document.documentElement.lang=S.lang;
   document.documentElement.dataset.theme=(S.theme==='auto'||!S.theme)?'nepsus':S.theme;
@@ -1734,7 +1741,7 @@ function formatoTavily(d,cfg){
   return head+'\n\n'+(d.answer?'Respuesta: '+limpiarTextoTavily(d.answer)+'\n\n':'')+(res||'Sin resultados.');
 }
 async function tavilyChat(text){
-  const cfg=st.webmode?TAVILY_PRUEBA['tavily-basica']:TAVILY_PRUEBA[MODELO_GUARDADO()];
+  const cfg=TAVILY_PRUEBA[WEB_GUARDADO()];
   const chat=S.chat;const user={role:'user',content:text};const bot={role:'assistant',content:'Buscando…'};
   chat.push(user,bot);st.sending=true;if(st.view==='chat')render();
   try{
@@ -1749,8 +1756,7 @@ async function sendChat(text){
   if(recOn&&REC)REC.stop();text=text.trim();if((!text&&!st.atts.length)||st.busy||st.sending)return;
   if(st.conn){connSend(text);return}
   if(st.webmode&&OWNER){setDraftText('');st.atts=[];saveDraftAtts();tavilyChat(text);return}
-  if(OWNER&&TAVILY_PRUEBA[MODELO_GUARDADO()]){setDraftText('');st.atts=[];saveDraftAtts();tavilyChat(text);return}
-  if(st.cmode==='imagen'){if(!text.trim())return;st.draft='';chatImage(text);return}
+    if(st.cmode==='imagen'){if(!text.trim())return;st.draft='';chatImage(text);return}
   if(!st.atts.length&&chatImgIntent(text)){st.draft='';chatImage(text);return}
   if(chatLleno()){toast(T('Este chat ya está lleno. Continúa en un chat nuevo.'));return}
   const nI=st.atts.filter(a=>attKind(a)==='chimg').length,nD=st.atts.length-nI;if(!left('chat')){toast(T('Llegaste al límite de tu plan.'));return}if((nI&&left('chimg')<nI)||(nD&&left('chdoc')<nD)){toast(archivosLimitMsg());return}
@@ -2028,7 +2034,7 @@ const fail=()=>{};
 let pT;
 function saveProfile(){if(!CL)return;clearTimeout(pT);pT=setTimeout(()=>ref().set({settings:S.settings,lang:S.lang,theme:S.theme,interest:S.interest,testPlan:S.testPlan,paused:S.paused,use:S.use,del:S.del,ts:S.ts}).catch(fail),700)}
 function touch(){S.ts=Date.now();persist();saveProfile()}
-function saveChat(){if(CL)ref().collection('chat').doc('main').set({m:S.chat.slice(-40).map(m=>Object.assign({},m,{content:m.content.slice(0,m.docOut?40000:4000)})),ts:S.chatTs,chatId:S.chatId,convs:(S.convs||[]).slice(0,20).map(c=>({id:c.id,title:c.title,name:c.name||null,ts:c.ts,m:c.m.slice(-12).map(m=>Object.assign({},m,{content:(m.content||'').slice(0,2000)}))}))}).catch(fail)}
+function saveChat(){if(CL)ref().collection('chat').doc('main').set({m:S.chat.slice(-40).map(m=>Object.assign({},m,{content:m.content.slice(0,m.docOut?40000:4000)})),ts:S.chatTs,chatId:S.chatId,convs:(S.convs||[]).slice(0,20).map(c=>({id:c.id,title:c.title,name:c.name||null,ts:c.ts,mode:c.mode||'chat',m:c.m.slice(-12).map(m=>Object.assign({},m,{content:(m.content||'').slice(0,2000)}))}))}).catch(fail)}
 function saveItem(tool,title,text){const it={id:uid(),tool,title:String(title).slice(0,70),text,ts:Date.now(),fav:false};S.hist.unshift(it);while(S.hist.length>60)removeItem(S.hist[S.hist.length-1].id);persist();if(CL)ref().collection('hist').doc(it.id).set(it).catch(fail)}
 function removeItem(id){S.hist=S.hist.filter(h=>h.id!==id);S.del[id]=Date.now();persist();saveProfile();if(CL)ref().collection('hist').doc(id).delete().catch(fail)}
 async function initCloud(){
@@ -2075,11 +2081,11 @@ const ACT={
  zoom:()=>openZoom(st.img.url),zoomImg:async(id,el)=>openZoom(el.src||await getImg(id)),imgdl:()=>descargarImagen(),dlImg:async id=>{const u=await getImg(id);if(u)descargarImagen(u);else toast(T('No se pudo completar. Intenta otra vez.'))},delImg:(id,el)=>borrarImg(id,el),
  continuechat:()=>{const c=S.chat.filter(m=>m.content);const ult=r=>[...c].reverse().find(m=>m.role===r);const u=ult('user'),a=ult('assistant');const carry=(u||a)?{u:u?String(u.content).slice(0,4000):'',a:a?String(a.content).slice(0,4000):''}:null;ACT.newchat();S.carry=carry;persist()},
  cdrop:id=>{st.cdrop=st.cdrop===id?null:id;st.cmenu=false;st.docs=false;render()},
- pickchat:id=>{st.webmode=id==='web';st.cmode=null;st.cdrop=null;render()},
- modo:id=>{st.webmode=id==='web';st.cmode=id==='imagen'?'imagen':null;st.cdrop=null;render()},
- crearimg:()=>{st.cmode='imagen';st.webmode=false;st.cdrop=null;go('chat')},
- investigar:()=>{st.webmode=true;st.cmode=null;st.cdrop=null;go('chat')},
- pickcrear:id=>{st.cmode=id==='imagen'?'imagen':null;st.cdrop=null;render()},
+ pickchat:id=>setMode(id==='web'?'web':'chat'),
+ modo:id=>setMode(id),
+ crearimg:()=>{setMode('imagen');go('chat')},
+ investigar:()=>{setMode('web');go('chat')},
+ pickcrear:id=>setMode('imagen'),
  newchat:()=>{if(st.busy)st.busy.abort();archiveChat();S.chat=[];S.carry=null;S.chatName=null;st.cmenu=false;st.docs=false;st.view='chat';S.chatId=String(Date.now());S.chatPin=false;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
   'mic':()=>toggleMic(),
   'rec-cancel':()=>{recCancel=true;st.draft=recOrig;const x=$('#msg');if(x)x.value=recOrig;if(REC&&recOn)REC.stop();recOn=false;render()},
@@ -2148,6 +2154,7 @@ document.addEventListener('touchcancel',()=>{swD=null},{passive:true});
 document.addEventListener('pointerdown',e=>{if(st.showList&&!e.target.closest('.chatlist')&&!e.target.closest('.ham')){st.showList=false;render()}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='lang'){S.lang=t.value;touch();render()}
+  else if(t.id==='websel'){localStorage.setItem('nx_websel',t.value)}
   else if(t.id==='modelsel'){localStorage.setItem('nx_model2',t.value);const av=document.getElementById('aviso36');if(av)av.style.display=t.value==='gemini-3.6-flash'?'flex':'none';const as=document.getElementById('avisoSat');if(as)as.style.display=['gemini-3.8-flash','gemini-4-hydrogen'].includes(t.value)?'flex':'none'}
   else if(t.id==='avfile'){const x=t.files[0];if(x)setAvatar(x);t.value=''}else if(t.id==='file'){const list=[...t.files];t.value='';if(list.length)pickedFiles(list)}
   else if(t.id==='imodelo'||t.id==='imgsel'){st.img.modelo=t.value;localStorage.setItem('nx_imgmodel',t.value)}else if(t.id==='yto')st.yt.order=t.value;
