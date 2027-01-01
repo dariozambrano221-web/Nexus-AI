@@ -1738,15 +1738,15 @@ function limpiarTextoTavily(s){
 function formatoTavily(d,cfg){
   const res=(d.results||[]).map((x,i)=>(i+1)+'. '+limpiarTextoTavily(x.title||'Sin título')+'\n   '+(x.url||'')+'\n   '+limpiarTextoTavily(x.content||'')).join('\n\n');
   const head='Tavily · '+(cfg.topic==='news'?'noticias':'general')+' · profundidad '+(cfg.depth==='advanced'?'avanzada':'básica')+(d.response_time?' · '+d.response_time+' s':'')+(d.usage&&d.usage.credits?' · créditos: '+d.usage.credits:'');
-  return head+'\n\n'+(d.answer?'Respuesta: '+limpiarTextoTavily(d.answer)+'\n\n':'')+(res||'Sin resultados.');
+  return (OWNER?head+'\n\n':'')+(d.answer?'Respuesta: '+limpiarTextoTavily(d.answer)+'\n\n':'')+(res||'Sin resultados.');
 }
 async function tavilyChat(text){
-  const cfg=TAVILY_PRUEBA[WEB_GUARDADO()];
+  const cfg=OWNER?TAVILY_PRUEBA[WEB_GUARDADO()]:TAVILY_PRUEBA['tavily-avanzada'];
   const chat=S.chat;const user={role:'user',content:text};const bot={role:'assistant',content:'Buscando…'};
   chat.push(user,bot);st.sending=true;if(st.view==='chat')render();
   try{
     const res=await window.NXBUSCAR({query:text,max_results:5,search_depth:cfg.depth,topic:cfg.topic});
-    if(!res.ok)throw new Error('Tavily '+(res.data.error||'error')+(res.data.status?' '+res.data.status:''));
+    if(!res.ok){if(res.status===429)throw new Error(T('Llegaste al límite de búsquedas web de tu plan. Se reinicia más adelante.'));if(!OWNER)throw new Error(T('No se pudo investigar ahora. Intenta de nuevo.'));throw new Error('Tavily '+(res.data.error||'error')+(res.data.status?' '+res.data.status:''))}
     bot.content=formatoTavily(res.data,cfg);
   }catch(e){bot.content='No se pudo buscar: '+(e&&e.message?e.message:e)}
   st.sending=false;S.chatTs=Date.now();persist();saveChat();
@@ -1755,7 +1755,7 @@ async function tavilyChat(text){
 async function sendChat(text){
   if(recOn&&REC)REC.stop();text=text.trim();if((!text&&!st.atts.length)||st.busy||st.sending)return;
   if(st.conn){connSend(text);return}
-  if(st.webmode&&OWNER){setDraftText('');st.atts=[];saveDraftAtts();tavilyChat(text);return}
+  if(st.webmode){setDraftText('');st.atts=[];saveDraftAtts();tavilyChat(text);return}
     if(st.cmode==='imagen'){if(!text.trim())return;st.draft='';chatImage(text);return}
   if(!st.atts.length&&chatImgIntent(text)){st.draft='';chatImage(text);return}
   if(chatLleno()){toast(T('Este chat ya está lleno. Continúa en un chat nuevo.'));return}
@@ -1815,8 +1815,9 @@ async function makeImageCF(){
   catch(e){m.err=(e&&e.msg)||errText(e)}
   m.loading=false;if(st.view===''+T('imagen')+'')render();
 }
-function openZoom(u){if(!u)return;const o=document.createElement('div');o.setAttribute('style','position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:12px');o.innerHTML='<img src="'+u+'" alt="" style="max-width:100%;max-height:100%;object-fit:contain"><button type="button" data-z="x" aria-label="Cerrar" style="position:absolute;top:8px;left:10px;font-size:30px;background:none;border:0;color:#fff;padding:0 8px">×</button><button type="button" data-z="menu" aria-label="'+T('Más opciones')+'" style="position:absolute;top:8px;right:10px;font-size:28px;line-height:1;background:none;border:0;color:#fff;padding:0 10px">⋮</button><div data-z="panel" hidden style="position:absolute;top:46px;right:10px;background:#1c1f26;border-radius:12px;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.5)"><button type="button" data-z="dl" style="display:block;width:100%;background:none;border:0;color:#fff;padding:10px 14px;font-size:16px;text-align:left;white-space:nowrap">'+T('Descargar imagen')+'</button></div>';o.addEventListener('click',e=>{const t=e.target.closest('[data-z]');const k=t?t.dataset.z:'';if(k==='menu'){e.stopPropagation();const p=o.querySelector('[data-z="panel"]');p.hidden=!p.hidden;return}if(k==='dl'){e.stopPropagation();descargarImagen(u);o.remove();return}if(k==='x'||k===''){if(k==='')e.stopPropagation();o.remove();return}e.stopPropagation()});document.body.appendChild(o)}
-async function descargarImagen(u){u=u||st.img.url;if(!u)return;const nombre='nexus-ai-'+Date.now()+'.png';try{const blob=await(await fetch(u)).blob();if(DL){await DL.save({filename:nombre,data:blob});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();a.remove()}catch(e){if(!e||e.code!=='declined')toast(T('No se pudo completar. Intenta otra vez.'))}}
+function openZoom(u){if(!u)return;let listo=null;fetch(u).then(r=>r.blob()).then(b=>{listo=b}).catch(()=>{});const o=document.createElement('div');o.setAttribute('style','position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:12px');o.innerHTML='<img src="'+u+'" alt="" style="max-width:100%;max-height:100%;object-fit:contain"><button type="button" data-z="x" aria-label="Cerrar" style="position:absolute;top:8px;left:10px;font-size:30px;background:none;border:0;color:#fff;padding:0 8px">×</button><button type="button" data-z="dl" aria-label="'+T('Descargar imagen')+'" style="position:absolute;top:8px;right:10px;background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;font-weight:600;cursor:pointer">'+T('Descargar imagen')+'</button>';o.addEventListener('click',e=>{const t=e.target.closest('[data-z]');const k=t?t.dataset.z:'';if(k==='menu'){e.stopPropagation();const p=o.querySelector('[data-z="panel"]');p.hidden=!p.hidden;return}if(k==='dl'){e.stopPropagation();if(listo)guardarBlob(listo,'nexus-ai-'+Date.now()+'.png');else descargarImagen(u);return}if(k==='x'||k===''){if(k==='')e.stopPropagation();o.remove();return}e.stopPropagation()});document.body.appendChild(o)}
+function guardarBlob(blob,nombre){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},4000)}
+async function descargarImagen(u){u=u||st.img.url;if(!u)return;let blob=null;try{blob=await(await fetch(u)).blob()}catch(e){}if(!blob){window.open(u,'_blank');return}guardarBlob(blob,'nexus-ai-'+Date.now()+'.png')}
 async function permisoEfecto(){
  try{
   const u=auth.currentUser;if(!u){toast(T('Inicia sesión para descargar.'));return false}

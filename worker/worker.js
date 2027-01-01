@@ -874,7 +874,7 @@ async function rutaBuscar(request, env) {
   const body = await request.json().catch(() => null);
   const who = body && (await verifyUser(body.idToken));
   if (!who) return json({ error: 'auth' }, 401);
-  if (who.anon || who.uid !== OWNER_UID) return json({ error: 'plan' }, 403);
+  if (who.anon) return json({ error: 'plan' }, 403);
   if (!env.TAVILY_KEY) return json({ error: 'config' }, 500);
   // Cuando la investigación web se abra a todos: cada búsqueda descuenta 1 crédito (tope diario y semanal)
   const esDueno = who.uid === OWNER_UID;
@@ -887,7 +887,7 @@ async function rutaBuscar(request, env) {
   const query = String(body.query || '').trim().slice(0, 400);
   if (!query) return json({ error: 'query' }, 400);
   const max = Math.min(Math.max(parseInt(body.max_results, 10) || 5, 1), 10);
-  const depth = esDueno && body.search_depth === 'advanced' ? 'advanced' : 'basic';   // basic = 1 crédito; para usuarios siempre básica
+  const depth = body.search_depth === 'advanced' ? 'advanced' : 'basic';   // basic = 1 crédito; advanced = 2 créditos (para todos)
   const topic = body.topic === 'news' ? 'news' : 'general';
   const r = await fetch('https://api.tavily.com/search', {
     method: 'POST',
