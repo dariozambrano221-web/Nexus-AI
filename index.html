@@ -1748,13 +1748,13 @@ async function tavilyChat(text){
   try{
     const res=await window.NXBUSCAR({query:text,max_results:5,search_depth:cfg.depth,topic:cfg.topic});
     if(!res.ok){if(res.status===429)throw new Error(T('Llegaste al límite de búsquedas web de tu plan. Se reinicia más adelante.'));if(!OWNER)throw new Error(T('No se pudo investigar ahora. Intenta de nuevo.'));throw new Error('Tavily '+(res.data.error||'error')+(res.data.status?' '+res.data.status:''))}
-    bot.content=formatoTavily(res.data,cfg);
+    bot.content=formatoTavily(res.data,cfg);bot.web=true;
     guardarBusqueda(text,bot.content);
   }catch(e){bot.content='No se pudo buscar: '+(e&&e.message?e.message:e)}
   st.sending=false;S.chatTs=Date.now();persist();saveChat();
   if(st.view==='chat')render();
 }
-function guardarBusqueda(q,a){if(!a)return;const it={id:uid(),ts:Date.now(),q:String(q).slice(0,200),a:String(a).slice(0,8000)};S.busq=[it].concat(S.busq||[]).slice(0,10);persist();if(!CL)return;const col=ref().collection('websearch');col.doc(it.id).set({ts:it.ts,q:it.q,a:it.a}).then(()=>col.orderBy('ts','desc').get()).then(s=>{s.docs.slice(10).forEach(d=>d.ref.delete().catch(fail))}).catch(fail)}
+function guardarBusqueda(q,a){if(!a)return;const it={id:uid(),ts:Date.now(),q:String(q).slice(0,200),a:String(a).slice(0,40000)};S.busq=[it].concat(S.busq||[]).slice(0,10);persist();if(!CL)return;const col=ref().collection('websearch');col.doc(it.id).set({ts:it.ts,q:it.q,a:it.a}).then(()=>col.orderBy('ts','desc').get()).then(s=>{s.docs.slice(10).forEach(d=>d.ref.delete().catch(fail))}).catch(fail)}
 function cargarBusquedas(items){S.busq=items.slice().sort((a,b)=>b.ts-a.ts).slice(0,10);persist()}
 async function sendChat(text){
   if(recOn&&REC)REC.stop();text=text.trim();if((!text&&!st.atts.length)||st.busy||st.sending)return;
@@ -2039,7 +2039,7 @@ const fail=()=>{};
 let pT;
 function saveProfile(){if(!CL)return;clearTimeout(pT);pT=setTimeout(()=>ref().set({settings:S.settings,lang:S.lang,theme:S.theme,interest:S.interest,testPlan:S.testPlan,paused:S.paused,use:S.use,del:S.del,ts:S.ts}).catch(fail),700)}
 function touch(){S.ts=Date.now();persist();saveProfile()}
-function saveChat(){if(CL)ref().collection('chat').doc('main').set({m:S.chat.slice(-40).map(m=>Object.assign({},m,{content:m.content.slice(0,m.docOut?40000:4000)})),ts:S.chatTs,chatId:S.chatId,mode:S.mode||'chat',convs:(S.convs||[]).slice(0,20).map(c=>({id:c.id,title:c.title,name:c.name||null,ts:c.ts,mode:c.mode||'chat',m:c.m.slice(-12).map(m=>Object.assign({},m,{content:(m.content||'').slice(0,2000)}))}))}).catch(fail)}
+function saveChat(){if(CL)ref().collection('chat').doc('main').set({m:S.chat.slice(-40).map(m=>Object.assign({},m,{content:m.content.slice(0,m.docOut?40000:m.web?15000:4000)})),ts:S.chatTs,chatId:S.chatId,mode:S.mode||'chat',convs:(S.convs||[]).slice(0,20).map(c=>({id:c.id,title:c.title,name:c.name||null,ts:c.ts,mode:c.mode||'chat',m:c.m.slice(-12).map(m=>Object.assign({},m,{content:(m.content||'').slice(0,m.web?15000:2000)}))}))}).catch(fail)}
 function saveItem(tool,title,text){const it={id:uid(),tool,title:String(title).slice(0,70),text,ts:Date.now(),fav:false};S.hist.unshift(it);while(S.hist.length>60)removeItem(S.hist[S.hist.length-1].id);persist();if(CL)ref().collection('hist').doc(it.id).set(it).catch(fail)}
 function removeItem(id){S.hist=S.hist.filter(h=>h.id!==id);S.del[id]=Date.now();persist();saveProfile();if(CL)ref().collection('hist').doc(id).delete().catch(fail)}
 async function initCloud(){
@@ -2112,7 +2112,7 @@ const ACT={
  'pin-chat':()=>{S.chatPin=!S.chatPin;st.cmenu=false;persist();saveChat();render()},
  'del-chat':()=>{if(!window.confirm(T('¿Eliminar este chat?')))return;S.chat=[];S.chatName=null;S.chatPin=false;S.chatId=String(Date.now());st.cmenu=false;persist();saveChat();render()},
  'pinchat':id=>{if(id===S.chatId){S.chatPin=!S.chatPin}else{const c=(S.convs||[]).find(x=>x.id===id);if(c)c.pin=!c.pin}persist();saveChat();render()},
-  'openbusq':id=>{const b=(S.busq||[]).find(x=>x.id===id);if(!b)return;if(st.busy)st.busy.abort();archiveChat();S.mode='web';S.chat=[{role:'user',content:b.q},{role:'assistant',content:b.a}];S.chatId=b.id;S.chatName=null;S.chatPin=false;S.chatTs=Date.now();st.view='chat';st.showList=false;persist();saveChat();render()},
+  'openbusq':id=>{const b=(S.busq||[]).find(x=>x.id===id);if(!b)return;if(st.busy)st.busy.abort();archiveChat();S.mode='web';S.chat=[{role:'user',content:b.q},{role:'assistant',content:b.a,web:true}];S.chatId=b.id;S.chatName=null;S.chatPin=false;S.chatTs=Date.now();st.view='chat';st.showList=false;persist();saveChat();render()},
   'openchat':id=>{if(st.busy)st.busy.abort();const c=(S.convs||[]).find(x=>x.id===id);if(!c)return;archiveChat();S.mode=c.mode||'chat';S.convs=(S.convs||[]).filter(x=>x.id!==id);S.chat=c.m;S.chatId=c.id;S.chatName=c.name||null;S.chatPin=!!c.pin;S.chatTs=Date.now();st.showList=false;persist();saveChat();render()},
   'delchat':id=>{S.convs=(S.convs||[]).filter(x=>x.id!==id);persist();saveChat();render()},
  attach:()=>{if(!ATTACH_ON){toast(T('Por el momento no está disponible. Muy pronto estará disponible.'));return}if(!plan().lim.chimg){toast(T('Enviar imágenes está disponible en los planes de pago.'));return}if(!canImg){toast(T('Esta vista no permite enviar imágenes.'));return}if(!left('chimg')){toast(archivosLimitMsg());return}ACT['pick-img']()},
