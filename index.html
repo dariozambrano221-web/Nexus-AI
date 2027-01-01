@@ -131,11 +131,14 @@ body{background:var(--bg)!important}
 .cdi:hover,.cdi:focus-visible{background:var(--soft)}.cdi.on{font-weight:700;color:var(--accent)}
 @keyframes dropIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
-.chatlist.open{animation:slideIn .22s ease-out;overscroll-behavior:contain}
+.chatlist.open{overscroll-behavior:contain}
 .dnav-i,.crow,.cdi,.segb{transition:background .15s,transform .12s}
 .composer:not(.imgmode) #imgsel{display:none}.composer.imgmode #modelsel{display:none}
 .dnav-i:active,.cdi:active,.segb:active{transform:scale(.98)}
-.thread,.chatlist{scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.thread,.chatlist{-webkit-overflow-scrolling:touch}
+.modorow{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 12px 6px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px}
+.modorow button{font:inherit;font-size:14px;font-weight:600;line-height:1.15;border:0;background:transparent;color:var(--muted);border-radius:999px;padding:7px 4px;min-height:38px;cursor:pointer}
+.modorow button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .crow.cur{font-weight:700}
 .mailcard{margin:8px 0}
@@ -1413,11 +1416,10 @@ function avisosChat(){
 const FX=[['none','Original'],['bn',''+T('Blanco y negro')+''],['sepia','Sepia'],['vintage','Vintage'],['calido','Cálido'],['frio','Frío'],['vivido','Vívido'],['vineta','Viñeta'],['pastel','Pastel'],['cinematico','Cinemático'],['dramatico','Dramático'],['nordico','Nórdico'],['dorado','Dorado'],['rosa','Rosa'],['retro','Retro 70'],['mate','Mate'],['contraste','Alto contraste'],['negativo','Negativo'],['duotono','Duotono azul']];
 const VIEWS={
  chat(){
-  const cdChat=[['chatear','Chatear'],['web','Investigación web']].map(o=>'<button class="cdi'+((o[0]==='web')===!!st.webmode?' on':'')+'" data-act="pickchat" data-id="'+o[0]+'">'+T(o[1])+'</button>').join('');
-  const cdCrear='<button class="cdi'+(st.cmode==='imagen'?' on':'')+'" data-act="pickcrear" data-id="imagen">'+T('Crear imagen')+'</button>';
-  const segHTML='<div class="segwrap"><div class="seg"><button class="segb'+(st.cmode==='imagen'?'':' on')+'" data-act="cdrop" data-id="chat" aria-expanded="'+(st.cdrop==='chat')+'">'+T(st.webmode?'Investigación':'Chat')+' ▾</button><button class="segb'+(st.cmode==='imagen'?' on':'')+'" data-act="cdrop" data-id="crear" aria-expanded="'+(st.cdrop==='crear')+'">'+T(st.cmode==='imagen'?'Imagen':'Creatividad')+' ▾</button></div>'+(st.cdrop==='chat'?'<div class="cdrop" role="menu">'+cdChat+'</div>':st.cdrop==='crear'?'<div class="cdrop" role="menu">'+cdCrear+'</div>':'')+'</div>';
-  let h='<header class="top chead"><span class="hl"><button class="btn sm ham" data-act="togglechats" aria-label="'+T('Chats')+'">'+ICON_MENU+'</button>'+segHTML+'</span><span class="hr"><button class="btn sm ico" data-act="docs" aria-label="'+T('Documentos')+'">'+ICON_DOC+'</button><button class="btn sm ico" data-act="newchat" aria-label="'+T('Nuevo chat')+'">'+ICON_NEW+'</button><button class="btn sm ico" data-act="chatmenu" aria-label="'+T('Opciones del chat')+'">'+ICON_DOTS+'</button></span></header>'+(st.cmenu?chatMenu():'')+(st.docs?docsPanel():'');
-  h+=connBanner();
+  const modo=st.webmode?'web':(st.cmode==='imagen'?'imagen':'chat');
+  const modoRow='<div class="modorow" role="tablist"><button class="'+(modo==='chat'?'on':'')+'" data-act="modo" data-id="chat">'+T('Chat')+'</button><button class="'+(modo==='imagen'?'on':'')+'" data-act="modo" data-id="imagen">'+T('Imagen')+'</button><button class="'+(modo==='web'?'on':'')+'" data-act="modo" data-id="web">'+T('Investigador web')+'</button></div>';
+  let h='<header class="top chead"><span class="hl"><button class="btn sm ham" data-act="togglechats" aria-label="'+T('Chats')+'">'+ICON_MENU+'</button></span><span class="hr"><button class="btn sm ico" data-act="docs" aria-label="'+T('Documentos')+'">'+ICON_DOC+'</button><button class="btn sm ico" data-act="newchat" aria-label="'+T('Nuevo chat')+'">'+ICON_NEW+'</button><button class="btn sm ico" data-act="chatmenu" aria-label="'+T('Opciones del chat')+'">'+ICON_DOTS+'</button></span></header>'+(st.cmenu?chatMenu():'')+(st.docs?docsPanel():'');
+  h+=modoRow+connBanner();
   if(!S.chat.length)h+='<div class="hello"><h1>'+esc(greeting())+'</h1><p>'+T('¿Qué creamos hoy?')+'</p><div class="chips">'+['Dame 5 ideas de videos','Ayúdame a escribir un guion','¿Cómo vendo más?'].map(x=>'<button class="chip" data-act="suggest" data-id="'+esc(x)+'">'+T(x)+'</button>').join('')+'</div></div>';
   else h+='<div class="thread" id="thread">'+bubbles()+'</div>';
   h+=avisosChat()+(chatLleno()?chatLlenoBox():'<div class="composer'+(st.cmode==='imagen'?' imgmode':'')+'">'+(left('chat')?'':limitBox())+''+'<div class="mrow"><select id="modelsel" class="modelsel" aria-label="'+T('Modelo')+'">'+CHAT_MODELS_UI.filter(m=>!m.solo||OWNER).map(m=>{const ok=MODELOS_OK().includes(m.id);return '<option value="'+m.id+'"'+(m.id===MODELO_GUARDADO()?' selected':'')+(ok?'':' disabled')+'>'+esc(m.n)+(ok?'':' · '+T('solo suscriptores'))+'</option>'}).join('')+'</select><select id="imgsel" class="modelsel" aria-label="'+T('Modelo de imagen')+'"><option value="schnell"'+(IMG_MODELO_GUARDADO()==='schnell'?' selected':'')+(plan().id==='semanal'?' disabled':'')+'>'+T('FLUX.1 schnell · 4/día')+'</option><option value="klein"'+(IMG_MODELO_GUARDADO()==='klein'?' selected':'')+'>'+(plan().id==='semanal'?T('FLUX.2 klein · 5/día'):T('FLUX.2 klein · 1/día'))+'</option></select></div>'+'<form data-form="chat">'+(st.atts.length?attHTML():'')+(recOn?'<button type="button" class="btn clipb" data-act="rec-cancel" aria-label="'+T('Descartar dictado')+'">'+ICON_X+'</button>':'<button type="button" class="btn clipb" data-act="attach" aria-label="'+T('Adjuntar imagen')+'">+</button><button type="button" class="btn clipb" data-act="pick-doc" aria-label="'+T('Adjuntar documento')+'">'+ICON_DOC+'</button><button type="button" class="btn clipb" data-act="mic" aria-label="'+T('Dictar')+'">'+ICON_MIC+'</button>')+'<input type="file" id="file" accept="image/*" multiple hidden><textarea id="msg" rows="1" placeholder="'+T('Escribe tu mensaje')+'">'+esc(st.draft||'')+'</textarea>'+(recOn?'<button type="button" class="stopbtn" data-act="mic" style="margin-left:auto" aria-label="'+T('Detener dictado')+'">'+ICON_STOP+'</button><button class="btn primary sendbtn" type="button" data-act="rec-send" style="margin-left:0" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>':(st.busy?'<button class="btn primary sendstop" type="button" data-act="stop" aria-label="'+T('Detener')+'">'+ICON_STOP+'</button>':'<button class="btn primary sendbtn" type="submit" aria-label="'+T('Enviar mensaje')+'">'+ICON_UP+'</button>'))+'<button class="btn clipb" type="button" data-act="call" aria-label="'+T('Llamar a Nepsus AI')+'" title="'+T('Llamar a Nepsus AI')+'">'+ICON_WAVE+'</button>'+'</form></div>');
@@ -2074,6 +2076,7 @@ const ACT={
  continuechat:()=>{const c=S.chat.filter(m=>m.content);const ult=r=>[...c].reverse().find(m=>m.role===r);const u=ult('user'),a=ult('assistant');const carry=(u||a)?{u:u?String(u.content).slice(0,4000):'',a:a?String(a.content).slice(0,4000):''}:null;ACT.newchat();S.carry=carry;persist()},
  cdrop:id=>{st.cdrop=st.cdrop===id?null:id;st.cmenu=false;st.docs=false;render()},
  pickchat:id=>{st.webmode=id==='web';st.cmode=null;st.cdrop=null;render()},
+ modo:id=>{st.webmode=id==='web';st.cmode=id==='imagen'?'imagen':null;st.cdrop=null;render()},
  crearimg:()=>{st.cmode='imagen';st.webmode=false;st.cdrop=null;go('chat')},
  investigar:()=>{st.webmode=true;st.cmode=null;st.cdrop=null;go('chat')},
  pickcrear:id=>{st.cmode=id==='imagen'?'imagen':null;st.cdrop=null;render()},
