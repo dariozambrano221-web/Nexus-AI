@@ -1735,6 +1735,8 @@ function limpiarTextoTavily(s){
     .replace(/\*(.*?)\*/g,'$1')
     .replace(/`+/g,'')
     .replace(/^\s*[-*+]\s+/gm,'')
+    .replace(/<!--[\s\S]*?-->/g,' ')
+    .replace(/\b(Video\s+\d+:\d+)\1/g,'$1')
     .replace(/\\/g,'')
     .replace(/\s*\[\s*(?:\.{3}|…)\s*\]\s*/g,' … ')
     .replace(/\(\s*(?:\.{3}|…)?\s*\)/g,' ')

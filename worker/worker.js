@@ -971,7 +971,7 @@ async function rutaTraducir(request, env) {
   const who = body && (await verifyUser(body.idToken));
   if (!who) return json({ error: 'auth' }, 401);
   if (who.anon) return json({ error: 'plan' }, 403);
-  if (!env.GEMINI_TRADUCCION) return json({ error: 'config' }, 500);
+  if (!env.GEMINI_TRADUCCION) { console.log('traducir-sin-clave: falta el secreto GEMINI_TRADUCCION'); return json({ error: 'config' }, 500); }
   const texto = String((body && body.texto) || '');
   if (!texto.trim()) return json({ error: 'texto' }, 400);
   if (texto.length > TRAD_MAX_CARACTERES) return json({ error: 'largo', limite: TRAD_MAX_CARACTERES }, 413);
@@ -1004,10 +1004,12 @@ async function rutaTraducir(request, env) {
     // Solo se cambia el texto si el idioma original es distinto del idioma del lector (se compara el idioma, no el país)
     const hayQueTraducir = typeof out.traduccion === 'string' && out.traduccion.trim() !== '' && idioma !== baseDestino;
     if (hayQueTraducir || idioma === baseDestino) {
+      console.log('traducir-ok', modelo, 'idioma', idioma, 'destino', baseDestino, 'traducido', hayQueTraducir);
       return json({ texto: hayQueTraducir ? out.traduccion : texto, idioma, traducido: hayQueTraducir, modelo });
     }
     // El texto no es del idioma del lector, pero el modelo no devolvió traducción: se prueba el respaldo
   }
+  console.log('traducir-fallo: ningún modelo respondió bien');
   return json({ error: 'gemini' }, 502);
 }
 
