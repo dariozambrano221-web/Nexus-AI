@@ -139,6 +139,8 @@ body{background:var(--bg)!important}
 .modorow{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 12px 6px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px}
 .modorow button{font:inherit;font-size:14px;font-weight:600;line-height:1.15;border:0;background:transparent;color:var(--muted);border-radius:999px;padding:7px 4px;min-height:38px;cursor:pointer}
 .modorow button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+/* Tipografía de los títulos como "Ajustes": cursiva y negrita, sin cambiar el tamaño */
+.grp,.cxh span,.sec h4,.modorow button,#nav button{font-style:italic;font-weight:800}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .crow.cur{font-weight:700}
 .mailcard{margin:8px 0}
@@ -1284,7 +1286,7 @@ async function mailAct(i,how){
  }catch(e){toast(T('No se pudo enviar el correo.'))}
  persist();saveChat();render();
 }
-function chatsPanel(){const todas=convTodas();const all=todas.filter(c=>c.mode!=='web');const row=c=>'<div class="crow'+(c.current?' cur':'')+'"><button class="link ctitle" data-act="'+(c.current?'togglechats':'openchat')+'" data-id="'+esc(c.id)+'">'+(c.pin?'📌 ':'')+esc(c.title)+'</button><span class="cacts"><button class="link" data-act="pinchat" data-id="'+esc(c.id)+'">'+T(c.pin?'Quitar fijo':'Fijar')+'</button>'+(c.current?'':'<button class="link" data-act="delchat" data-id="'+esc(c.id)+'">'+T('Borrar')+'</button>')+'</span></div>';const pinned=all.filter(c=>c.pin).map(row).join('');const rec=all.filter(c=>!c.pin).map(row).join('');const webs=(S.busq||[]).map(b=>'<div class="crow"><button class="link ctitle" data-act="openbusq" data-id="'+esc(b.id)+'">'+esc(b.q)+'</button><span class="cacts"><span class="muted">'+esc(new Date(b.ts).toLocaleDateString('es-EC',{day:'numeric',month:'short'}))+'</span></span></div>').join('');const conn=connPanel();const nav=[['crear','Herramientas'],['imagen','Imagen'],['youtube','YouTube'],['config','Ajustes y perfil']].map(n=>'<button class="link dnav-i" data-act="go" data-id="'+n[0]+'">'+ICONS[n[0]]+'<span>'+T(n[1])+'</span></button>').join('');return '<div class="panelhead"><span></span><button class="link" data-act="togglechats" aria-label="'+T('Cerrar')+'">×</button></div>'+'<div class="sec dnav"><button class="btn full" data-act="newchat">'+ICON_NEW+'<span>'+T(curMode()==='web'?'Nuevo chat de investigación web':'Nuevo chat')+'</span></button>'+nav+'</div>'+'<div class="sec"><h3 class="cxh">'+ICON_PLUG+'<span>'+T('Conectores')+'</span></h3></div>'+'<div class="sec"><button class="btn full" data-act="go" data-id="tiktok">'+ICONS.tiktok+' TikTok</button></div>'+conn+'<div class="sec"><h3 class="grp">'+T('Mis chats')+'</h3><h4>'+T('Fijados')+'</h4>'+(pinned||'<p class="muted">'+T('Nada aquí todavía.')+'</p>')+'</div><div class="sec"><h4>'+T('Recientes')+'</h4>'+(rec||'<p class="muted">'+T('Aún no tienes chats guardados.')+'</p>')+'</div><div class="sec"><h3 class="grp">'+T('Mis búsquedas web')+'</h3>'+(webs||'<p class="muted">'+T('Aún no tienes búsquedas web guardadas.')+'</p>')+'</div>'}
+function chatsPanel(){const todas=convTodas();const all=todas.filter(c=>c.mode!=='web');const row=c=>'<div class="crow'+(c.current?' cur':'')+'"><button class="link ctitle" data-act="'+(c.current?'togglechats':'openchat')+'" data-id="'+esc(c.id)+'">'+(c.pin?'📌 ':'')+esc(c.title)+'</button><span class="cacts"><button class="link" data-act="pinchat" data-id="'+esc(c.id)+'">'+T(c.pin?'Quitar fijo':'Fijar')+'</button>'+(c.current?'':'<button class="link" data-act="delchat" data-id="'+esc(c.id)+'">'+T('Borrar')+'</button>')+'</span></div>';const pinned=all.filter(c=>c.pin).map(row).join('');const rec=all.filter(c=>!c.pin).map(row).join('');const webs=(S.busq||[]).map(b=>'<div class="crow"><button class="link ctitle" data-act="openbusq" data-id="'+esc(b.id)+'">'+esc(b.q)+'</button><span class="cacts"><span class="muted">'+esc(new Date(b.ts).toLocaleDateString('es-EC',{day:'numeric',month:'short'}))+'</span></span></div>').join('');const conn=connPanel();const nav=[['crear','Herramientas'],['imagen','Imagen'],['youtube','YouTube'],['config','Ajustes y perfil']].map(n=>'<button class="link dnav-i" data-act="go" data-id="'+n[0]+'">'+ICONS[n[0]]+'<span>'+T(n[1])+'</span></button>').join('');return '<div class="panelhead"><span></span><button class="link" data-act="togglechats" aria-label="'+T('Cerrar')+'">×</button></div>'+'<div class="sec dnav"><button class="btn full" data-act="newchat">'+ICON_NEW+'<span>'+T(curMode()==='web'?'Nuevo chat de investigación web':'Nuevo chat')+'</span></button>'+nav+'</div>'+'<div class="sec"><h3 class="cxh">'+ICON_PLUG+'<span>'+T('Conectores')+'</span></h3></div>'+'<div class="sec"><button class="btn full" data-act="go" data-id="tiktok">'+ICONS.tiktok+' TikTok</button></div>'+conn+'<div class="sec"><h3 class="grp">'+T('Mis búsquedas web')+'</h3>'+(webs||'<p class="muted">'+T('Aún no tienes búsquedas web guardadas.')+'</p>')+'</div><div class="sec"><h3 class="grp">'+T('Mis chats')+'</h3><h4>'+T('Fijados')+'</h4>'+(pinned||'<p class="muted">'+T('Nada aquí todavía.')+'</p>')+'</div><div class="sec"><h4>'+T('Recientes')+'</h4>'+(rec||'<p class="muted">'+T('Aún no tienes chats guardados.')+'</p>')+'</div>'}
 const resetTxt=k=>{if(window.NXH&&window.NXH.guest)return T('Nunca se restablece');const d=new Date();let r;if(PERIODO(k)==='d'){r=new Date(proxDiaNY())}else if(PERIODO(k)==='h2'){r=new Date((h2()+1)*2*36e5)}else if(PERIODO(k)==='h4'){r=new Date((h4()+1)*4*36e5)}else if(PERIODO(k)==='m'){r=new Date(d.getFullYear(),d.getMonth()+1,1)}else{const dow=(d.getUTCDay()+6)%7;r=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+(7-dow)))}const ms=Math.max(0,r-d);const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);return T('Se restablece en')+' '+(dd?dd+' '+T('días')+' ':'')+hh+' '+T('horas')+' '+mm+' '+T('minutos')};
 const TIPOS_USO=[['chat',''+T('Chat con Nepsus')+''],['tool','Herramientas'],['yt','YouTube'],['tiktok','TikTok']];
 const fmtSeg=x=>x>=60?Math.floor(x/60)+' min'+(x%60?' '+(x%60)+' s':''):x+' s';
@@ -1733,6 +1735,11 @@ function limpiarTextoTavily(s){
     .replace(/\*(.*?)\*/g,'$1')
     .replace(/`+/g,'')
     .replace(/^\s*[-*+]\s+/gm,'')
+    .replace(/\\/g,'')
+    .replace(/\s*\[\s*(?:\.{3}|…)\s*\]\s*/g,' … ')
+    .replace(/\(\s*(?:\.{3}|…)?\s*\)/g,' ')
+    .replace(/(^|\s)["“”«»'‘’]+(?=\s|$|[.,;:!?])/g,'$1')
+    .replace(/\s+([.,;:!?])/g,'$1')
     .replace(/\s+/g,' ')
     .trim();
 }
@@ -1741,6 +1748,16 @@ function formatoTavily(d,cfg){
   const head='Tavily · '+(cfg.topic==='news'?'noticias':'general')+' · profundidad '+(cfg.depth==='advanced'?'avanzada':'básica')+(d.response_time?' · '+d.response_time+' s':'')+(d.usage&&d.usage.credits?' · créditos: '+d.usage.credits:'');
   return (OWNER?head+'\n\n':'')+(d.answer?'Respuesta: '+limpiarTextoTavily(d.answer)+'\n\n':'')+(res||'Sin resultados.');
 }
+// Traduce el resultado al idioma y país del lector (navigator.language, p. ej. es-EC o en-US).
+// El Worker decide si hace falta: si el texto ya está en ese idioma, lo devuelve igual. Si algo falla, se muestra el original.
+async function traducirResultados(texto){
+  const destino=(navigator.language||S.lang||'es');
+  try{
+    const r=await window.NXTRADUCIR({texto,destino});
+    if(r.ok&&r.data&&typeof r.data.texto==='string'&&r.data.texto)return r.data.texto;
+  }catch(e){}
+  return texto;
+}
 async function tavilyChat(text){
   const cfg=OWNER?TAVILY_PRUEBA[WEB_GUARDADO()]:TAVILY_PRUEBA['tavily-avanzada'];
   const chat=S.chat;const user={role:'user',content:text};const bot={role:'assistant',content:'Buscando…'};
@@ -1748,7 +1765,7 @@ async function tavilyChat(text){
   try{
     const res=await window.NXBUSCAR({query:text,max_results:5,search_depth:cfg.depth,topic:cfg.topic});
     if(!res.ok){if(res.status===429)throw new Error(T('Llegaste al límite de búsquedas web de tu plan. Se reinicia más adelante.'));if(!OWNER)throw new Error(T('No se pudo investigar ahora. Intenta de nuevo.'));throw new Error('Tavily '+(res.data.error||'error')+(res.data.status?' '+res.data.status:''))}
-    bot.content=formatoTavily(res.data,cfg);bot.web=true;
+    bot.content=await traducirResultados(formatoTavily(res.data,cfg));bot.web=true;
     guardarBusqueda(text,bot.content);
   }catch(e){bot.content='No se pudo buscar: '+(e&&e.message?e.message:e)}
   st.sending=false;S.chatTs=Date.now();persist();saveChat();
@@ -2429,6 +2446,7 @@ async function boot(){
   }
   window.NXLIVE={start:startLive,stop:()=>cerrarLive()};
   // Llamada a /buscar (prueba de Tavily) desde el código principal: CONFIG y auth solo existen dentro de este módulo
+  window.NXTRADUCIR=async(body)=>{const u=auth.currentUser;if(!u)throw new Error('Inicia sesión');const idToken=await u.getIdToken();const r=await fetch(CONFIG.server+'/traducir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},body,{idToken}))});const data=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,data}};
   window.NXBUSCAR=async(body)=>{const u=auth.currentUser;if(!u)throw new Error('Inicia sesión');const idToken=await u.getIdToken();const r=await fetch(CONFIG.server+'/buscar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},body,{idToken}))});const data=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,data}};
   window.NXUSOFETCH=async()=>{try{const idToken=await auth.currentUser.getIdToken();const r=await fetch(CONFIG.server+'/uso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken})});return await r.json()}catch(e){return null}};
   const b64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});

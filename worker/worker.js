@@ -959,6 +959,80 @@ async function rutaUso(request, env) {
   return json({ plan: planId, total, limite: PLANES[planId].palabras, reinicia, tipos, semanal, gratis });
 }
 
+// Traducción de resultados de la investigación web con Gemini (clave GEMINI_TRADUCCION, separada del chat):
+// POST /traducir { idToken, texto, destino }. Gemini detecta el idioma y traduce solo si hace falta.
+// destino es el idioma del lector con su país (es-EC, en-US, pt-BR). Si el texto ya está en ese idioma, se devuelve igual.
+const TRAD_MAX_CARACTERES = 16000;   // lo más largo que se traduce de una vez (una respuesta web completa)
+const TRAD_MODELO = 'gemini-3.5-flash-lite';   // principal: el más liviano
+const TRAD_RESPALDO = 'gemini-3.6-flash';      // respaldo si el principal falla o no traduce
+const TRAD_GRATIS_DIA = 10;          // traducciones al día para cuentas gratuitas (el dueño no tiene límite)
+async function rutaTraducir(request, env) {
+  const body = await request.json().catch(() => null);
+  const who = body && (await verifyUser(body.idToken));
+  if (!who) return json({ error: 'auth' }, 401);
+  if (who.anon) return json({ error: 'plan' }, 403);
+  if (!env.GEMINI_TRADUCCION) return json({ error: 'config' }, 500);
+  const texto = String((body && body.texto) || '');
+  if (!texto.trim()) return json({ error: 'texto' }, 400);
+  if (texto.length > TRAD_MAX_CARACTERES) return json({ error: 'largo', limite: TRAD_MAX_CARACTERES }, 413);
+  const destino = /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})?$/.test(String(body.destino || '')) ? String(body.destino) : 'es';
+  const baseDestino = destino.split('-')[0].toLowerCase();
+
+  const esDueno = who.uid === OWNER_UID;
+  const clave = 'trad:' + who.uid + ':' + diaUTC(new Date());
+  const usadas = Number(await env.USAGE.get(clave)) || 0;
+  if (!esDueno && usadas >= TRAD_GRATIS_DIA) {
+    const manana = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 1);
+    return json({ error: 'limit', limite: TRAD_GRATIS_DIA, reset: manana }, 429);
+  }
+  // Se cuenta antes de llamar a Gemini: un intento fallido también gasta el cupo del día
+  await env.USAGE.put(clave, String(usadas + 1), { expirationTtl: 60 * 60 * 72 });
+
+  const prompt =
+    'Recibirás resultados de una búsqueda web. Tarea:\n' +
+    '1) Detecta el idioma principal del texto y dilo como código ISO 639-1 (por ejemplo: es, en, pt).\n' +
+    '2) Si el texto NO está en el idioma destino, traduce TODO el texto a ese idioma. Usa la variante del país del lector: ' +
+    'destino "' + destino + '" (por ejemplo en-US es inglés de Estados Unidos y pt-BR es portugués de Brasil).\n' +
+    '3) Conserva sin cambios las URLs, los números, las fechas, los nombres propios, la numeración y los saltos de línea.\n' +
+    '4) Si el texto ya está en el idioma destino, pon "traduccion": null.\n' +
+    'Responde solo con JSON válido: {"idioma": "código del texto original", "traduccion": "texto traducido o null"}.\n\nTEXTO:\n' + texto;
+  // Primero el modelo liviano; si falla, responde mal o no traduce algo que sí necesitaba, se prueba el respaldo
+  for (const modelo of [TRAD_MODELO, TRAD_RESPALDO]) {
+    const out = await pedirTraduccion(modelo, env.GEMINI_TRADUCCION, prompt);
+    if (!out) continue;
+    const idioma = String(out.idioma || '').toLowerCase().split('-')[0];
+    // Solo se cambia el texto si el idioma original es distinto del idioma del lector (se compara el idioma, no el país)
+    const hayQueTraducir = typeof out.traduccion === 'string' && out.traduccion.trim() !== '' && idioma !== baseDestino;
+    if (hayQueTraducir || idioma === baseDestino) {
+      return json({ texto: hayQueTraducir ? out.traduccion : texto, idioma, traducido: hayQueTraducir, modelo });
+    }
+    // El texto no es del idioma del lector, pero el modelo no devolvió traducción: se prueba el respaldo
+  }
+  return json({ error: 'gemini' }, 502);
+}
+
+// Una llamada a Gemini con el prompt de traducción. Devuelve { idioma, traduccion } o null si falla.
+async function pedirTraduccion(modelo, clave, prompt) {
+  let r;
+  try {
+    r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 8192 } }),
+    });
+  } catch (e) {
+    console.log('traduccion-red', modelo, e && e.message);
+    return null;
+  }
+  if (!r.ok) {
+    console.log('traduccion', modelo, r.status, (await r.text()).slice(0, 300));
+    return null;
+  }
+  const d = await r.json().catch(() => null);
+  const crudo = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text;
+  try { return JSON.parse(crudo || ''); } catch (e) { console.log('traduccion-formato', modelo); return null; }
+}
+
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
@@ -996,6 +1070,10 @@ export default {
     if (path === '/buscar' && request.method === 'POST') {
       if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
       return rutaBuscar(request, env);
+    }
+    if (path === '/traducir' && request.method === 'POST') {
+      if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'origin' }, 403);
+      return rutaTraducir(request, env);
     }
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
