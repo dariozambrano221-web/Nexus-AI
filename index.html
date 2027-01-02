@@ -1334,10 +1334,10 @@ async function cargarUso(){window.NXUSO_CARGANDO=true;try{window.NXUSO=(window.N
 function setAvatar(f){const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const c=document.createElement('canvas');const s=256/Math.max(i.width,i.height,1);c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);S.settings.avatar=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);touch();render();toast(T('Foto guardada'))};i.onerror=()=>toast(T('No se pudo usar esa imagen'));i.src=u}
 const wordsOf=t=>Math.max(1,(t||'').split(/\s+/).filter(Boolean).length);
 /* Cada chat se llena a las 3.500 palabras: hay que continuar en un chat nuevo */
-const CHAT_MAX_PALABRAS=3500;
-const chatPalabras=()=>(S.chat||[]).reduce((n,m)=>n+((m.content||'').split(/\s+/).filter(Boolean).length),0);
-const chatLleno=()=>chatPalabras()>=CHAT_MAX_PALABRAS;
-const chatLlenoBox=()=>'<div class="composer"><div class="banner"><span>'+T('Este chat ya está lleno (3.500 palabras). Para seguir chateando, continúa en un chat nuevo.')+'</span> <button class="btn sm primary" data-act="continuechat">'+T('Continuar en un chat nuevo')+'</button></div></div>';
+const CHAT_MAX_CARACTERES=23000;
+const chatCaracteres=()=>(S.chat||[]).reduce((n,m)=>n+String(m.content||'').length,0);
+const chatLleno=()=>!OWNER&&(plan().id==='gratis'||plan().id==='invitado')&&chatCaracteres()>=CHAT_MAX_CARACTERES;
+const chatLlenoBox=()=>'<div class="composer"><div class="banner"><span>'+(st.webmode?T('Esta sesión ya está llena (23.000 caracteres). Para seguir investigando, continúa en un chat nuevo.'):T('Este chat ya está lleno (23.000 caracteres). Para seguir chateando, continúa en un chat nuevo.'))+'</span> <button class="btn sm primary" data-act="continuechat">'+T('Continuar en un chat nuevo')+'</button></div></div>';
 const attKind=a=>a&&a.blob&&(/\.(pdf|docx)$/i.test(a.name||'')||a.blob.type==='application/pdf')?'chdoc':'chimg';
 const docCard=a=>{const pdf=/\.pdf$/i.test(a.name||'');return '<span class="attdoc">'+(a.thumb?'<img src="'+a.thumb+'" alt="">':'<b class="attdoc-ext">'+(pdf?'PDF':'DOCX')+'</b>')+'<span class="attdoc-meta"><b>'+esc(a.name||'')+'</b><small>'+(pdf?'PDF':'Word')+' · '+T('Documento adjunto')+'</small></span></span>'};
 const attWeight=()=>st.atts.reduce((w,a)=>w+(attKind(a)==='chdoc'?1.5:1),0);
